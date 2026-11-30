@@ -1,0 +1,121 @@
+# Decision Record
+
+Material decisions and deviations for PHYSICA (CLAUDE.md §3). Newest entries go at the bottom. Nothing in the handoff has been dropped. Where a requirement cannot be met on current hardware, it is recorded as **Blocked**, not removed.
+
+**Status values:**
+- **Proposed:** a recommendation by Claude Code that awaits owner approval.
+- **Approved:** the owner agreed.
+- **Open:** needs an owner answer, and no default is safe.
+- **Adopted:** follows directly from CLAUDE.md, so no approval is needed.
+
+Evidence for every environment fact lives in `ENVIRONMENT_AUDIT.md`.
+
+---
+
+## Toolchain and repository
+
+### D-001 Engine version: Unreal Engine 5.8.3. Status: **Approved** (owner, 2026-11-30)
+- **Recommendation:** Pin to UE 5.8.3 (CL 58210709), the promoted launcher build already installed.
+- **Why:** It is the only engine installed. It is a third hotfix of a stable release, not a preview. It bundles the OpenXR plugin. A C++ probe project built cleanly with it.
+- **Rule:** Do not upgrade mid-production without a new decision entry (docs/07 "Versioning").
+
+### D-002 C++ toolchain: VS Build Tools 2022 17.14.41 / MSVC 14.44.35229 / Windows SDK 10.0.22621.0. Status: **Approved** (owner, 2026-11-30)
+- **Why:** UBT selected exactly this combination and emitted no warnings.
+- **Note:** The MSVC *folder* is named 14.44.35207, which sits inside UE 5.8's banned range. UBT reads the binary version (14.44.35229), which is preferred. Do not "fix" this by installing a different toolset.
+- **Optional:** Install the Visual Studio 2022 IDE or JetBrains Rider for C++ debugging. Builds do not need it.
+
+### D-003 Blender 5.3.0 and the bpy 5.3 API. Status: **Approved** (owner, 2026-11-30)
+- Every Blender script targets the 5.3 Python API and is checked against it before use.
+- The package's starter `build_relativity_exhibit_blockout.py` was dry-run on 5.3.0 (headless, factory startup). It runs and creates 13 named meshes, 3 area lights and a camera.
+  - One deprecation warning: `Material.use_nodes` will be removed in Blender 6.0. Drop that line when the script is reworked.
+  - The `BLENDER_EEVEE_NEXT` engine ID does not exist in 5.3. The script's fallback to `BLENDER_EEVEE` works.
+  - It is a graybox only, as its own header says.
+- Rendering is Cycles on CPU only until a GPU machine is available (D-006).
+
+### D-004 Repository layout and version control. Status: **Approved** (owner, 2026-11-30)
+- **Repository root:** this folder (the extracted handoff). Specs stay in `docs/`, `planning/` and `config/`. Working records go in `Documentation/`.
+- **Unreal project:** `Physica/Physica.uproject` (the project folder name suggested in CLAUDE.md §5).
+- **Blender sources:** `Art/Source/<AssetID>/`, following the folder protocol in playbook §"Blender automation protocol".
+- **Git with Git LFS** for binaries. The full pattern list is in `.gitattributes`: Unreal assets, 3D sources, images, audio/video, fonts and archives.
+- **The 9 concept JPEGs** (about 6.7 MB) are stored in LFS.
+- **Branch policy:** `master` holds reviewed states that build. Each phase is worked on a `phase<N>/<topic>` branch, and the owner merges it into `master` after review. Commits are small, carry the backlog ID, and never contain secrets or user-profile paths.
+- **Line endings:** `* text=auto`. Note that `SHA256SUMS.txt` describes the original package bytes (LF). A fresh Windows checkout with `core.autocrlf=true` will not match it. The checksums were verified once at import (ENVIRONMENT_AUDIT §5).
+- **Hosting:** local only until the owner names a remote. Nothing is pushed anywhere without approval.
+
+### D-005 XR integration: engine-bundled OpenXR only. Status: **Adopted** (CLAUDE.md §1.6)
+- No vendor SDK or plugin (Meta, Pico, SteamVR-specific) until a headset is chosen (D-007).
+- The XR adapter is written against OpenXR. On this machine it can be compiled and unit-tested but not run.
+
+---
+
+## Decisions that need the owner
+
+### D-006 Development hardware for visual, audio and VR work. Status: **Open — blocking**
+**Finding:** This PC has only Intel UHD 630 integrated graphics (2020 driver), no monitor, no local audio device, and is used over Remote Desktop. It cannot run a PC VR headset. Art, lighting, VFX and performance work done on it would not be trustworthy.
+
+**Options:**
+1. **Install a discrete GPU in this PC**, plus a monitor, speakers/headphones and the headset attached locally. This is the simplest option because everything else here is already set up.
+   - VR-capable GPUs are roughly the RTX 4070 / RX 7800 XT class or better with 12 GB+ VRAM.
+   - Check the power supply and case before buying.
+2. **Run Claude Code on a different, GPU-equipped PC.** That PC would be audited the same way, and this machine stays a build/test box.
+3. **Split the work.** This machine carries the science core, tests, build automation and Blender scripting. A second machine does visual review, audio QA and headset testing.
+
+**Until decided:** Work continues only on items that do not need a GPU, speakers or a headset (see "Safe to start now" below). VR and performance acceptance items stay **Blocked** in `BUILD_STATUS.md`.
+
+### D-007 Target VR headset and runtime. Status: **Open**
+- Required before any device-specific tuning (CLAUDE.md §2.4, docs/06).
+- Typical choices are Meta Quest 3/3S via Quest Link or Steam Link (PC VR), Valve Index or other SteamVR headsets, or Pico 4 via streaming.
+- The answer sets the refresh-rate target (72/80/90/120 Hz) and the frame budget (docs/16).
+- **Until decided:** keep the OpenXR abstraction generic. Do not name a supported headset anywhere.
+
+### D-008 Commercial distribution. Status: **Open**
+- This determines which licences are acceptable (Fab Standard Personal vs. Professional tier, CC-BY attribution, music and voice usage scope).
+- **Proposed interim rule:** accept only assets whose licence allows commercial use and modification (CC0 preferred, then CC-BY, then Fab Standard **after** checking the tier). Record full licence metadata for every asset.
+- This keeps a commercial release possible without assuming a licence tier, which CLAUDE.md §2.3 forbids.
+
+### D-009 Narration voice source. Status: **Open**
+- CLAUDE.md §1.4 forbids shipping synthesized placeholder voice as final.
+- The vertical slice needs one fully produced narration lesson (A-010).
+- **Options:**
+  - Commission a human narrator (needs a performer agreement and a recording setup — none is attached to this machine).
+  - Decide a policy on licensed synthetic voice. Docs currently imply human; changing that is a material decision.
+- **Until decided:** captions, the script and the voice/caption system get built. The lesson's audio stays marked **Pending**.
+
+### D-010 Music and sound design source. Status: **Open**
+- Options: a commissioned composer, licensed music, or original work produced elsewhere.
+- Claude Code can source and log properly licensed SFX and ambience after per-file licence checks. Final mix approval needs listening on real speakers and headphones (D-006).
+
+---
+
+## Proposed working sequence
+
+### D-011 Phase 1 scope on current hardware. Status: **Approved** (owner, 2026-11-30)
+Proceed with these dependency-ready items, which need no GPU, speakers or headset:
+
+| ID | Task | Why it is safe here |
+|---|---|---|
+| P0-004 | Git + LFS repo, branch policy, baseline commit | Local and reversible |
+| P0-005 | Technical decision record | Documentation |
+| P0-006 | Science claim/source/review template | Documentation |
+| P1-001/002 | Create `Physica` C++ project, build scripts, clean build | Probe proved the toolchain works |
+| P1-003 | Core module: constants, units, logging, settings | Headless-testable |
+| P1-004 | Data-driven experiment definitions plus schema validation | Headless-testable |
+| P1-005 | Versioned save system | Headless-testable |
+| P1-006 | `IPhysicaInteractable` interface | Pure C++ |
+| P1-014 | Asset manifest validator | Script |
+| P1-015 | Test framework and a one-command local test run | Headless (see audit §4.2) |
+| P2-004 | E=mc² rest-energy and mass-defect calculator with reference tests | Pure C++, the core of A-007/A-008 |
+
+**Held until D-006 is settled:**
+- P1-007 visual review.
+- P1-008 and P1-013 on-device runs.
+- P1-009 visual sign-off.
+- P1-011 listening test.
+- All of P2-001 to P2-003 art.
+- P2-005 to P2-010.
+
+Code for the desktop and XR adapters can be written and compiled early, but it will not be marked done without on-device evidence (CLAUDE.md §7).
+
+### D-012 Project name. Status: **Approved** (owner, 2026-11-30)
+- The Unreal project, module prefix and folder are named `Physica`.
+- The product title "PHYSICA: THE LIVING UNIVERSE" remains a working name. A trademark review is needed before launch (docs/00).
