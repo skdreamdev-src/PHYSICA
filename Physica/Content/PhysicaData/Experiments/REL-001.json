@@ -1,0 +1,74 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "REL-001",
+  "version": "1.0.0",
+  "world_id": "W06_RELATIVITY",
+  "title": "Mass-Energy Observatory",
+  "review_status": "pending_review",
+  "learning_objectives": [
+    "Identify E as rest energy, m as rest mass, and c as the speed of light in vacuum.",
+    "Explain why squaring the very large speed of light makes the energy equivalent of a small mass very large.",
+    "Distinguish an object's rest energy from the energy released by a particular reaction.",
+    "Explain that reaction energy is associated with a difference in total initial and final rest mass, with conservation accounting."
+  ],
+  "constants": ["speed_of_light_vacuum"],
+  "display_significant_figures": {"default": 4, "min": 2, "max": 8},
+  "modes": [
+    {
+      "id": "rest_energy",
+      "title": "Rest energy",
+      "fidelity": "Scientifically Accurate Model",
+      "model_id": "relativity.rest_energy",
+      "equation": "E0 = m * c^2",
+      "inputs": [
+        {"id": "m_kg", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"]}
+      ],
+      "outputs": [
+        {"id": "E0_J", "unit": "J"}
+      ]
+    },
+    {
+      "id": "reaction_mass_defect",
+      "title": "Reaction mass difference",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "relativity.reaction_mass_defect",
+      "model_options": {"sign_convention": "positive_release_only"},
+      "equation": "E_release = (m_initial - m_final) * c^2",
+      "inputs": [
+        {"id": "m_initial_kg", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"]},
+        {"id": "m_final_kg", "type": "double", "unit": "kg", "default": 0.0009, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"]}
+      ],
+      "outputs": [
+        {"id": "mass_defect_kg", "unit": "kg"},
+        {"id": "E_release_J", "unit": "J"},
+        {"id": "mass_resolution_kg", "unit": "kg"}
+      ]
+    }
+  ],
+  "assumptions": [
+    "m is rest mass; E0 is the rest energy of that mass.",
+    "c is the exact SI value 299792458 m/s; no rounded value is used in the calculation.",
+    "In reaction mode, the initial and final masses account for every reactant and product, so their difference is the whole system's change in rest mass.",
+    "Calculations run in SI units (kg, J); other units are converted for display only."
+  ],
+  "limitations": [
+    "Rest energy is not the same as energy practically released by an ordinary object.",
+    "Reaction energy uses complete initial/final mass accounting.",
+    "Visual effects are explanatory, not literal physical transformations.",
+    "The default reaction values (1 g to 0.9 g) are a purely numerical example, not a specific reviewed reaction.",
+    "Mass differences at or below about 2.2e-16 of the larger mass are below double-precision resolution; the result reports mass_resolution_kg so the display can say so."
+  ],
+  "tests": [
+    {"name": "zero_mass_has_zero_rest_energy", "mode": "rest_energy", "input": {"m_kg": 0}, "expected": {"E0_J": 0}, "absolute_tolerance": 0},
+    {"name": "one_gram_rest_energy", "mode": "rest_energy", "input": {"m_kg": 0.001}, "expected": {"E0_J": 89875517873681.764}, "relative_tolerance": 1e-12},
+    {"name": "doubling_mass_doubles_rest_energy", "mode": "rest_energy", "input": {"m_kg": 0.002}, "expected": {"E0_J": 179751035747363.528}, "relative_tolerance": 1e-12},
+    {"name": "maximum_exhibit_mass", "mode": "rest_energy", "input": {"m_kg": 1000}, "expected": {"E0_J": 8.9875517873681764e19}, "relative_tolerance": 1e-12},
+    {"name": "negative_mass_rejected", "mode": "rest_energy", "input": {"m_kg": -1}, "expected_error": "below_minimum"},
+    {"name": "mass_above_exhibit_range_rejected", "mode": "rest_energy", "input": {"m_kg": 1000.5}, "expected_error": "above_maximum"},
+    {"name": "illustrative_mass_defect", "mode": "reaction_mass_defect", "input": {"m_initial_kg": 0.001, "m_final_kg": 0.0009}, "expected": {"mass_defect_kg": 0.0001, "E_release_J": 8987551787368.1764}, "relative_tolerance": 1e-12},
+    {"name": "equal_masses_release_nothing", "mode": "reaction_mass_defect", "input": {"m_initial_kg": 0.001, "m_final_kg": 0.001}, "expected": {"mass_defect_kg": 0, "E_release_J": 0}, "absolute_tolerance": 0},
+    {"name": "final_mass_above_initial_rejected", "mode": "reaction_mass_defect", "input": {"m_initial_kg": 0.0009, "m_final_kg": 0.001}, "expected_error": "final_mass_exceeds_initial"}
+  ],
+  "references": ["https://physics.nist.gov/cuu/Constants/Value/c.html"]
+}

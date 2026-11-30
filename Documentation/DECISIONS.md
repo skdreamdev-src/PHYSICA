@@ -119,3 +119,52 @@ Code for the desktop and XR adapters can be written and compiled early, but it w
 ### D-012 Project name. Status: **Approved** (owner, 2026-11-30)
 - The Unreal project, module prefix and folder are named `Physica`.
 - The product title "PHYSICA: THE LIVING UNIVERSE" remains a working name. A trademark review is needed before launch (docs/00).
+
+---
+
+## Phase 1 decisions
+
+### D-013 Experiment data schema version 2 and its location. Status: **Proposed** (in use; owner review requested)
+
+**Finding:** the handoff's example `config/experiments/e_mc2_mass_energy.json` does not pass the handoff's own `config/experiment_schema.json`:
+- `fidelity` is one combined string covering both modes, which is not one of the three allowed labels.
+- `inputs` and `outputs` are nested under `modes`, while the schema requires them at the top level.
+- The required `limitations` and `tests` fields are missing. The file has `caveats` and `reference_test` instead.
+
+**The conflict is real.** EXP-REL-001 has two modes with *different* fidelity labels (rest energy is a Scientifically Accurate Model; the reaction mass defect is a Simplified Educational Model). A single top-level label cannot express that.
+
+**Decision:** schema `physica.experiment` version 2.
+- Fidelity, inputs, outputs and equation move into each mode.
+- New fields:
+  - `model_id` and `model_options` link a mode to tested C++.
+  - `review_status` drives the release gate (SCIENTIFIC_REVIEW_LOG.md).
+  - `display_significant_figures` holds the spec's 2–8 range, default 4.
+- `tests` gain explicit `relative_tolerance` / `absolute_tolerance`, and `expected_error` for rejection cases.
+
+**Nothing from the handoff is dropped:**
+- The three `caveats` are kept word for word as the first three `limitations`.
+- `reference_test` became the `one_gram_rest_energy` test.
+- The six EXP-REL-001 acceptance tests that can be expressed as data are all present.
+- Learning objectives follow the EXP-REL-001 spec (4 objectives) rather than the config example (3), per CLAUDE.md §3 source-of-truth order (experiment spec #3 outranks config #6).
+
+**Not yet supported:** the handoff schema's `"enum"` input type. The validator rejects it with a clear message instead of ignoring it.
+
+**Location:**
+- Live data: `Physica/Content/PhysicaData/`, which is staged into packaged builds.
+- `config/` stays as the unmodified handoff record and is still checked by `validate_handoff.py`.
+- When the validator meets a file in the old format, its error points here.
+
+**To reverse:** convert the files back and adapt the parser. Everything is contained in `PhysicaExperimentParser.cpp`.
+
+### D-014 Short build path via the junction `D:\PHYSICA`. Status: **Adopted** (needed to build; owner may prefer to move the folder)
+
+**Problem:** the repository's real path is 124 characters. Unreal's build tool refused to run because two intermediate action paths reached 261–262 characters, over Windows' 260 limit.
+
+**Fix:** Claude Code created a directory junction `D:\PHYSICA` that points to the repository folder.
+- Nothing was moved or copied.
+- All builds and tests run through `D:\PHYSICA`.
+- The scripts refuse to run from a path longer than 60 characters.
+
+**Alternative:** move the repository permanently to a short path such as `D:\Dev\PHYSICA`, and delete the junction.
+
+**Removing the junction:** `cmd /c rmdir D:\PHYSICA`. Do **not** use `Remove-Item -Recurse` in Windows PowerShell 5.1, which may follow the link and delete the real files.
