@@ -68,3 +68,14 @@ function New-PhysicaRunDirectory([string]$Kind) {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     return $dir
 }
+
+# Native output captured with 2>&1 in Windows PowerShell 5.1 arrives as strings (stdout) and
+# ErrorRecords (stderr). An ErrorRecord's TargetObject is the original line; stringifying the
+# record instead turns blank stderr lines into "System.Management.Automation.RemoteException".
+function ConvertTo-PhysicaLogLine($Item) {
+    if ($Item -is [System.Management.Automation.ErrorRecord]) {
+        if ($null -ne $Item.TargetObject) { return [string]$Item.TargetObject }
+        return $Item.Exception.Message
+    }
+    return [string]$Item
+}

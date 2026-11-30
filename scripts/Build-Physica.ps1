@@ -47,7 +47,7 @@ $writer = New-Object System.IO.StreamWriter($log, $false, (New-Object System.Tex
 try {
     & (Join-Path $engine 'Engine\Build\BatchFiles\Build.bat') $targetName Win64 $Configuration "-Project=$project" -WaitMutex 2>&1 |
         ForEach-Object {
-            $line = "$_"
+            $line = ConvertTo-PhysicaLogLine $_
             $writer.WriteLine($line)
             if ($line -match 'error|warning C\d|Result:|Using Visual Studio') { Write-Host $line }
         }

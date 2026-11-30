@@ -40,10 +40,11 @@ function Invoke-Python([string[]]$Arguments, [string]$LogName) {
     $log = Join-Path $runDir $LogName
     Push-Location $root
     try {
-        # Native stderr would become PowerShell errors under 'Stop'; capture it as text instead.
+        # Native stderr would become PowerShell errors under 'Stop'; capture it as text instead,
+        # written as UTF-8 (5.1's redirection operators write UTF-16).
         $previous = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
-        & python -I @Arguments *> $log
+        & python -I @Arguments 2>&1 | ForEach-Object { ConvertTo-PhysicaLogLine $_ } | Out-File -FilePath $log -Encoding utf8
         $code = $LASTEXITCODE
         $ErrorActionPreference = $previous
     }
