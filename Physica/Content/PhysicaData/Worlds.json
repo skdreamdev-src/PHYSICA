@@ -1,0 +1,16 @@
+{
+  "project_id": "PHYSICA",
+  "project_title": "PHYSICA: THE LIVING UNIVERSE",
+  "schema_version": "1.0",
+  "platforms": ["WindowsPC", "VR_OpenXR"],
+  "worlds": [
+    {"id": "W01_MECHANICS", "title": "Mechanics", "document": "docs/worlds/WORLD_01_MECHANICS.md", "status": "planned"},
+    {"id": "W02_THERMODYNAMICS", "title": "Energy & Thermodynamics", "document": "docs/worlds/WORLD_02_ENERGY_THERMODYNAMICS.md", "status": "planned"},
+    {"id": "W03_ELECTROMAGNETISM", "title": "Electricity & Magnetism", "document": "docs/worlds/WORLD_03_ELECTROMAGNETISM.md", "status": "planned"},
+    {"id": "W04_LIGHT_WAVES", "title": "Light & Waves", "document": "docs/worlds/WORLD_04_LIGHT_WAVES.md", "status": "planned"},
+    {"id": "W05_QUANTUM", "title": "The Quantum World", "document": "docs/worlds/WORLD_05_QUANTUM.md", "status": "planned"},
+    {"id": "W06_RELATIVITY", "title": "Relativity", "document": "docs/worlds/WORLD_06_RELATIVITY.md", "status": "vertical_slice_priority"},
+    {"id": "W07_COSMOS", "title": "Cosmos & Astrophysics", "document": "docs/worlds/WORLD_07_COSMOS.md", "status": "planned"},
+    {"id": "W08_NUCLEAR_PARTICLE", "title": "Nuclear & Particle Physics", "document": "docs/worlds/WORLD_08_NUCLEAR_PARTICLE.md", "status": "planned"}
+  ]
+}
