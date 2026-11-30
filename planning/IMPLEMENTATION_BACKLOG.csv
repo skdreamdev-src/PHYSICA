@@ -1,0 +1,51 @@
+ID,Phase,Area,Task,Description,Dependencies,Priority,Definition_of_Done
+P0-001,Environment,Audit,Inspect local environment,"Record OS, CPU/GPU, driver, RAM, free disk, Unreal versions, Visual Studio/toolchain, Windows SDK, Blender and Python.",,P0,Environment audit committed.
+P0-002,Environment,Decision,Confirm deployment targets,Identify intended VR headset/runtime and whether commercial distribution is planned.,P0-001,P0,Decision record exists; unresolved items explicitly listed.
+P0-003,Environment,Versioning,Select stable toolchain,"Choose tested Unreal release, compiler, Blender and plugin versions based on audited environment.",P0-001;P0-002,P0,Version lock recorded and reproducible.
+P0-004,Repository,Git,Initialize repository,"Create Git repo, .gitignore, branch policy and baseline documentation.",,P0,Clean initial commit exists.
+P0-005,Architecture,Design,Create technical decision record,"Document module boundaries, data approach, XR approach and plugin rationale.",P0-003,P1,Decision record reviewed.
+P0-006,Content,Science,Create source/review workflow,Set claim/source/reviewer record for exhibit science.,,P1,Reference template adopted.
+P1-001,Core,Project,Create Unreal project,Create project using approved stable engine and verified template.,P0-003;P0-004,P0,Project opens and builds.
+P1-002,Core,Build,Set up C++ build pipeline,"Configure compiler, build scripts and clean build check.",P1-001,P0,Clean development build succeeds.
+P1-003,Core,Architecture,Implement shared core module,"Add logging, settings, unit/constants service and common IDs.",P1-001,P1,Unit tests pass.
+P1-004,Core,Data,Implement data-driven experiment definitions,Load and validate experiment/world data.,P1-003,P1,Invalid data fails with useful report.
+P1-005,Core,Save,Implement local save system,"Versioned save/load for settings, progress and resume state.",P1-003,P1,Save migration tests pass.
+P1-006,Interaction,Input,Implement common interactable interface,Create platform-independent focus/interact lifecycle.,P1-001,P0,Test object responds through interface.
+P1-007,Interaction,Desktop,Implement desktop interaction adapter,"Keyboard/mouse focus, click, drag, sliders and pause.",P1-006,P0,Desktop interaction test map passes.
+P1-008,Interaction,XR,Implement OpenXR interaction adapter,Controller ray/direct interaction and grab/select.,P1-003;P1-006,P0,XR test map works on target runtime if hardware available.
+P1-009,UI,Design system,Implement UI tokens,"Type scale, spacing, panels, world accents, focus states and contrast.",P1-001,P1,Sample UI reviewed on PC and VR.
+P1-010,UI,Subtitles,Implement caption/subtitle system,"Timed captions, transcript, size and contrast controls.",P1-009,P1,Captions work with voice disabled.
+P1-011,Audio,Routing,Implement audio buses and settings,Master/music/ambience/voice/UI/SFX buses and persistence.,P1-001,P1,Bus controls tested in package.
+P1-012,Audio,Voice,Implement voice playback,"Script/audio ID mapping, replay, pause, subtitle sync.",P1-010;P1-011,P1,Voice/caption synchronization reviewed.
+P1-013,XR,Comfort,Implement VR comfort settings,"Teleport, snap turn, seated/standing, recenter, optional smooth movement.",P1-008,P0,Comfort QA passes on headset.
+P1-014,Assets,Pipeline,Implement asset manifest validator,Validate asset register required fields and missing provenance.,P0-004,P1,Validator catches incomplete records.
+P1-015,Testing,Automation,Set up test framework,"Unit, data validation and basic functional automation.",P1-002,P1,CI/local test command works.
+P2-001,Vertical Slice,Environment,Build atrium blockout,"Establish navigation layout, scale and eight portal positions.",P1-001;P1-006,P0,PC and VR navigation paths validated.
+P2-002,Vertical Slice,Environment,Art-pass atrium,"Produce unique architecture, materials, lighting and wayfinding.",P2-001;P1-014,P1,In-engine art review passes.
+P2-003,Vertical Slice,Asset,Create Mass-Energy Observatory asset,Model original exhibit in Blender if no licensed asset meets brief.,P2-001;P1-014,P0,".blend, export, preview and inspection checklist complete."
+P2-004,Vertical Slice,Science,Implement mass-energy calculator,Implement rest energy and reaction mass-defect modes in tested C++.,P1-003;P1-015,P0,Reference and edge-case tests pass.
+P2-005,Vertical Slice,Experiment,Build exhibit controls,"Mass entry, unit selector, mode selector, run/reset and result summary.",P2-004;P1-007;P1-008,P0,PC and VR workflows pass.
+P2-006,Vertical Slice,Visualization,Build result visualization,"Proportional arc, mass accounting display, graph and fidelity label.",P2-004;P2-003,P1,Visual logic matches computed data.
+P2-007,Vertical Slice,Education,Produce guided lesson,"Create lesson script, objectives, captions, glossary links and challenge.",P2-004;P1-010,P1,Physics/editorial review passed.
+P2-008,Vertical Slice,Audio,Produce flagship audio,"Create ambience, music motif, SFX and final narration with rights.",P2-007;P1-012,P1,Audio/caption/rights QA passes.
+P2-009,Vertical Slice,VFX,Produce flagship Niagara effects,Build scalable activation/calculation/result states.,P2-006,P1,Effects profiled; reduced-effects mode works.
+P2-010,Vertical Slice,QA,Complete vertical slice acceptance,Run acceptance matrix on PC and target VR.,P2-001;P2-002;P2-003;P2-004;P2-005;P2-006;P2-007;P2-008;P2-009,P0,All blockers/critical defects closed; evidence stored.
+P3-01,World Production,World,Produce Mechanics,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P2-010,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-02,World Production,World,Produce Energy & Thermodynamics,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-01,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-03,World Production,World,Produce Electricity & Magnetism,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-02,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-04,World Production,World,Produce Light & Waves,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-03,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-05,World Production,World,Produce Quantum,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-04,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-06,World Production,World,Produce Relativity expansion,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-05,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-07,World Production,World,Produce Cosmos,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-06,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P3-08,World Production,World,Produce Nuclear & Particle Physics,"Complete science review, environment, unique hero assets, experiments, lessons, audio, VFX, PC/VR QA and world acceptance using the matching world document.",P3-07,P1,All exhibits pass acceptance; provenance and scientific review complete.
+P4-001,Completion,Library,Complete science library,"Implement glossary, units, references and exhibit cross-links.",P3-08,P1,All terms linked and reviewed.
+P4-002,Completion,Progress,Implement progress and challenges,"Persist progress, reflection prompts and optional achievements.",P3-08,P1,Progress and save tests pass.
+P4-003,Completion,Accessibility,Complete accessibility audit,"Review UI, captions, color, controls and VR comfort.",P4-001;P4-002,P1,Accessibility checklist signed off.
+P4-004,Completion,Localization,Prepare localization pipeline,Externalize learner-facing strings and subtitle tracks.,P1-009;P1-010,P2,Localization test build works.
+P4-005,Completion,Polish,Final audio and VFX pass,Replace temporary audio/effects and verify mixes/performance.,P3-08,P0,No placeholders in release candidate.
+P5-001,Release,Audit,Complete asset and audio rights audit,"Check every shipped asset, font, voice, music and SFX.",P4-005,P0,100% shipped assets have approved records.
+P5-002,Release,Science,Complete final scientific review,"Review equations, model labels, references and lesson statements.",P4-001,P0,Science review sign-off documented.
+P5-003,Release,Build,Create Windows release candidate,"Cook, package, install and fresh-machine test.",P5-001;P5-002;P4-003,P0,RC smoke and regression tests pass.
+P5-004,Release,VR,Create VR release candidate,Package for confirmed target runtime and test on real hardware.,P5-001;P5-002;P4-003,P0,Headset comfort/performance checks pass.
+P5-005,Release,Docs,Prepare user and release documentation,"Install guide, controls, comfort, credits, known issues and changelog.",P5-003;P5-004,P1,Release docs are complete.
+P5-006,Release,Signoff,Approve public release,Resolve blockers/critical issues and complete final evidence audit.,P5-005,P0,Formal release decision recorded.

@@ -1,0 +1,16 @@
+ID,Area,Acceptance_criterion,Required_evidence,Severity
+A-001,Project,Project opens in approved engine version and clean build succeeds,Build log + version record,Blocker
+A-002,Atrium,User can enter navigate and return to atrium on PC,Packaged PC test recording,Critical
+A-003,Atrium,User can navigate atrium with supported VR controls,Real headset recording,Critical
+A-004,Assets,Every shipped third-party asset has source and license record,Asset register audit,Blocker
+A-005,Models,Every hero model passes visual/technical inspection,Turntable; wireframe; UV; collision and LOD evidence,Major
+A-006,Science,Every experiment has fidelity label units assumptions and tests,Experiment spec + review record,Blocker
+A-007,REL-001,1 g rest-energy reference value is within defined tolerance,Unit test report,Blocker
+A-008,REL-001,Rest energy is distinguished from reaction energy release,Lesson review checklist,Critical
+A-009,Audio,Music ambience voice and SFX buses independently controlled,Packaged audio QA,Major
+A-010,Voice,Final voice has approved script subtitles and rights record,Voice register + sync test,Critical
+A-011,VFX,Reduced-effects mode preserves scientific meaning,Before/after capture,Major
+A-012,VR,Comfort settings available and no forced camera motion,Headset test checklist,Blocker
+A-013,UI,Text scale captions and contrast settings work,Accessibility test,Major
+A-014,Performance,Frame-time targets met on declared target devices/scenes,Profile report with device details,Critical
+A-015,Release,Fresh install launches and saves/loads correctly,Install/launch/save report,Blocker

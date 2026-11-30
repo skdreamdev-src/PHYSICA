@@ -1,0 +1,346 @@
+{
+  "package_name": "PHYSICA: THE LIVING UNIVERSE — Claude Code Handoff",
+  "package_version": "1.2.0",
+  "prepared_date": "2026-11-30",
+  "status": "Design and production specification with nine generated raster concept-art references; not a compiled game or finished asset collection",
+  "target_platforms": [
+    "Windows PC",
+    "VR via OpenXR (target headset must be confirmed)"
+  ],
+  "engine_family": "Unreal Engine 5 (exact stable version selected after environment audit)",
+  "implementation_agent": "Claude Code",
+  "original_3d_tool": "Blender",
+  "file_count": 66,
+  "total_content_bytes": 6872391,
+  "files": [
+    {
+      "path": ".gitignore",
+      "size_bytes": 194,
+      "sha256": "ceb15d395fceed853422b75d6dd2e88e652753e936550f28116cbaafeffbbc12"
+    },
+    {
+      "path": "CLAUDE.md",
+      "size_bytes": 13444,
+      "sha256": "0435d0a9ac8446fdacb5dfe56c9beb1bdbae859327927bd34ae8ee49876161e8"
+    },
+    {
+      "path": "LICENSES_AND_ATTRIBUTION.md",
+      "size_bytes": 771,
+      "sha256": "4f77fb8042f254555a21cb98f1392c1d9e4675fbb8672eb12d9149efb82c0132"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "size_bytes": 1766,
+      "sha256": "a766bb33e646986e6239bdff5dd949dbb366c12cada6274503eb4d7fd95757a0"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 5761,
+      "sha256": "0b82f38e4e6fda47c8576331290a00e4b9094f963a1e06cce324c5656963feab"
+    },
+    {
+      "path": "config/experiment_schema.json",
+      "size_bytes": 1759,
+      "sha256": "5fad9f4a1d7465fe386a469a889ad1009f233d303c78031c2c73769c642c9ab0"
+    },
+    {
+      "path": "config/experiments/e_mc2_mass_energy.json",
+      "size_bytes": 1609,
+      "sha256": "5e60cb92e43c787c7d446156764c99edfef8a1d3e325a014b109d7bb2a76f784"
+    },
+    {
+      "path": "config/units_and_constants.json",
+      "size_bytes": 810,
+      "sha256": "8c1ba49b415b51a44e14f40e7f3d3a7520d664907856248890dc9355406a0e62"
+    },
+    {
+      "path": "config/world_registry.json",
+      "size_bytes": 1264,
+      "sha256": "79e36598c7b4715140772c9d18481039b7646de87cae01050be12ec9f894630b"
+    },
+    {
+      "path": "docs/00_PROJECT_CHARTER.md",
+      "size_bytes": 4030,
+      "sha256": "cad7d37ba191155a64038912f13c0c6fb1dda8a7a8be8394666c7b9647226adb"
+    },
+    {
+      "path": "docs/01_MASTER_PRODUCTION_BIBLE.md",
+      "size_bytes": 4602,
+      "sha256": "e54e4c397a5675f7e29afd9796c162964b280b3c0524f342ba623fe690a3996e"
+    },
+    {
+      "path": "docs/02_GAMEPLAY_AND_LEARNING.md",
+      "size_bytes": 2111,
+      "sha256": "58f296c77bcdac5837735691efa6a33ea2cdedf9d11c719ee6a874fb8f30030d"
+    },
+    {
+      "path": "docs/03_VISUAL_ART_BIBLE.md",
+      "size_bytes": 3515,
+      "sha256": "0aeb2af2e38fa21f9f25cc427fdb47b28f1c9e42d2dfa434bc129f6b1121303b"
+    },
+    {
+      "path": "docs/04_AUDIO_VOICE_BIBLE.md",
+      "size_bytes": 4051,
+      "sha256": "9d9150591d30f3bafd919d3d91d173dd6385091331c7d7e7b3a4fcccebbbbb4d"
+    },
+    {
+      "path": "docs/05_VFX_ENVIRONMENT_BIBLE.md",
+      "size_bytes": 2561,
+      "sha256": "b16309cb0ec3eae77be544ffe8408507c32cb687634730adee2e1ff059097dfd"
+    },
+    {
+      "path": "docs/06_PC_VR_DESIGN.md",
+      "size_bytes": 3212,
+      "sha256": "8459aac4d8a32c6d76d21b720208d1de23bb6e8b8271a9c48efce45a6707c93c"
+    },
+    {
+      "path": "docs/07_TECHNICAL_ARCHITECTURE.md",
+      "size_bytes": 3594,
+      "sha256": "899c7447bcd163488db12ea90737e00431c91f510a0a01cb305833189fd61292"
+    },
+    {
+      "path": "docs/08_SCIENTIFIC_VALIDATION.md",
+      "size_bytes": 4069,
+      "sha256": "1b9a062effccb1635771b7cc38e954d208ae9ede9e24c033a12ac5baeff01ea7"
+    },
+    {
+      "path": "docs/09_ASSET_PIPELINE.md",
+      "size_bytes": 2434,
+      "sha256": "88155e9551920494838b2ecd8adfb30252da2cb815f4b3457a3cdde91a6c7e56"
+    },
+    {
+      "path": "docs/10_BLENDER_PIPELINE.md",
+      "size_bytes": 2738,
+      "sha256": "11b52723a7cc0afffcc4dc59c8941eeee3bad3b82c8a472f3c8f5e647b686720"
+    },
+    {
+      "path": "docs/11_UI_UX_SPEC.md",
+      "size_bytes": 1877,
+      "sha256": "dee275255ab1a016c4f7e2d3ed60ceba70b7700f03ca9fd158357dd1c35b62b3"
+    },
+    {
+      "path": "docs/12_QA_ACCEPTANCE.md",
+      "size_bytes": 1798,
+      "sha256": "ec6f9d9a36dda37962d2af504d7456f2a5f5ee1f30138fd5ab6acb4b04d709fc"
+    },
+    {
+      "path": "docs/13_PRODUCTION_ROADMAP.md",
+      "size_bytes": 2584,
+      "sha256": "b60a1cded8c887c8f911fd969ba6907250e2761dac1599ce2e31e0f920e7af90"
+    },
+    {
+      "path": "docs/14_RELEASE_AND_OPERATIONS.md",
+      "size_bytes": 1272,
+      "sha256": "8e69049bd18003d529cb4e1e8459b7d697b17cfd9cff982f97790e9ae25e5478"
+    },
+    {
+      "path": "docs/15_CLAUDE_CODE_EXECUTION_PLAYBOOK.md",
+      "size_bytes": 8871,
+      "sha256": "a0631b284c4e2c3590a3c7b586a8a3d756f955e5bd84ce2812391307adc29923"
+    },
+    {
+      "path": "docs/16_PLATFORM_PERFORMANCE_BUDGETS.md",
+      "size_bytes": 3201,
+      "sha256": "ac240b791044263cd193d02bbb9db1596445920e8184b2b1a231edc42fa6f808"
+    },
+    {
+      "path": "docs/17_WORLD_DELIVERY_MATRIX.md",
+      "size_bytes": 2755,
+      "sha256": "163643452d8a68d83b17fb088893998055e415e4a1f4e3723bf41f3bcb728b3a"
+    },
+    {
+      "path": "docs/FILE_INDEX.md",
+      "size_bytes": 2984,
+      "sha256": "a92021df4c986610757865dc1e28799a929f7d243d33bb53325126ba2ac868e0"
+    },
+    {
+      "path": "docs/assets/ASSET_REGISTER.csv",
+      "size_bytes": 170,
+      "sha256": "7f33437282b9f750b6ead412a27bfcc031e5c2fa61409d349ce5b991993924f0"
+    },
+    {
+      "path": "docs/assets/AUDIO_ASSET_REGISTER.csv",
+      "size_bytes": 189,
+      "sha256": "09ff584e9770a108e73136363a24ae6d15b44996b0780dc11f0495ce02704813"
+    },
+    {
+      "path": "docs/assets/CUSTOM_MODEL_BRIEFS.md",
+      "size_bytes": 6574,
+      "sha256": "4aecaf207710850e654e2d3f120cc3552f6575440d03c90e676ddd8fd0f971f5"
+    },
+    {
+      "path": "docs/assets/SOURCING_SHORTLIST.md",
+      "size_bytes": 2637,
+      "sha256": "48dfb0f6a8c72418189641439762a547d5e9029648622e1acb1615f589a13146"
+    },
+    {
+      "path": "docs/design_reference/CONCEPT_ART_PROMPTS.md",
+      "size_bytes": 3985,
+      "sha256": "e43217e19aebfc49b6b4267a055716e73d6dfad58863bc0a3138d223e95066dd"
+    },
+    {
+      "path": "docs/design_reference/GENERATED_IMAGE_REFERENCES.md",
+      "size_bytes": 3122,
+      "sha256": "28bbf7b2fa5af0a41f213f5e8590b5b60244af3961bad7ec8c330c88150c6251"
+    },
+    {
+      "path": "docs/design_reference/SESSION_DESIGN_CAPTURE.md",
+      "size_bytes": 2567,
+      "sha256": "a6c64d437929c75e025d2b7af2029d4973ac38c5eb91a89d85168cb7bfdbfdce"
+    },
+    {
+      "path": "docs/design_reference/generated_images/01_PHYSICA_Overview_Concept_Board.jpg",
+      "size_bytes": 717672,
+      "sha256": "9fc463262c45cd561d0753721165c4ffa40cc9a4f2a367d4412e3252533d2a45"
+    },
+    {
+      "path": "docs/design_reference/generated_images/02_Central_Atrium_and_Worlds_Overview.jpg",
+      "size_bytes": 749368,
+      "sha256": "47ab3a3c9a6f2e53f7238d15848607a103618b9c4f465a5ccccb51f474b9d3be"
+    },
+    {
+      "path": "docs/design_reference/generated_images/03_Scientific_Worlds_Concept_Board.jpg",
+      "size_bytes": 770269,
+      "sha256": "76ef5338e739c614824c7a446346019aae336f2785892d967ad3c90c1caf0d26"
+    },
+    {
+      "path": "docs/design_reference/generated_images/04_Museum_Atrium_Interior_Concept.jpg",
+      "size_bytes": 779958,
+      "sha256": "f1aca8d12b09e0ef0a9e41c3ba2f314d2286742343a61e18fc3c064b0f4bc001"
+    },
+    {
+      "path": "docs/design_reference/generated_images/05_E_MC2_Flagship_Exhibit.jpg",
+      "size_bytes": 676310,
+      "sha256": "85ba029a11c4ad4b87f3e346164776a01fd902be8d523872e9df8d0fb46cde7f"
+    },
+    {
+      "path": "docs/design_reference/generated_images/06_Alternate_Museum_Interior_Concept.jpg",
+      "size_bytes": 753457,
+      "sha256": "2c8d21485f4b19ae3b9f882515704d0f490f57f6cc0f4abc3e808bab2ddaa96a"
+    },
+    {
+      "path": "docs/design_reference/generated_images/07_Alternate_Project_Design_Board.jpg",
+      "size_bytes": 743274,
+      "sha256": "1f8aa270262de4d61eb15e7fad18b85003177b42dbb4a3081d32d04732e7b86a"
+    },
+    {
+      "path": "docs/design_reference/generated_images/08_Alternate_Feature_Infographic.jpg",
+      "size_bytes": 712146,
+      "sha256": "60b633c8b08ba698b127d72ea766556502e99d5d66131becf501e81f7e1f4700"
+    },
+    {
+      "path": "docs/design_reference/generated_images/09_Alternate_Planetarium_Overview.jpg",
+      "size_bytes": 794045,
+      "sha256": "5e23615b432caa3ab86c3f3535879b477a7d8ab2db2eee01ca5ca6bc92ff8719"
+    },
+    {
+      "path": "docs/experiments/EXP-REL-001_MASS_ENERGY_OBSERVATORY.md",
+      "size_bytes": 6309,
+      "sha256": "a598d7e45a794171d8e8063c437cce219d5fd5aafcfc985807354e1586a7f625"
+    },
+    {
+      "path": "docs/experiments/EXPERIMENT_CATALOG.md",
+      "size_bytes": 4455,
+      "sha256": "b28d7c1451646271da9fcff257271468084a55f2121d933e4ab7883fc085997a"
+    },
+    {
+      "path": "docs/references/REFERENCES.md",
+      "size_bytes": 2135,
+      "sha256": "85e1f265f5d95003a4a9ed43eb13a292543798febc6c2af40f1894f37fe93481"
+    },
+    {
+      "path": "docs/references/SCIENTIFIC_REFERENCE_PLAN.md",
+      "size_bytes": 1568,
+      "sha256": "fcadc203ac67e432aa4dcf36610e56106d0252b3c20aba0318c27e9ddd028f54"
+    },
+    {
+      "path": "docs/worlds/WORLD_01_MECHANICS.md",
+      "size_bytes": 3298,
+      "sha256": "8fefac32660a6bf45c5ec28af432676e7def641dda7c2437ba77afd9a95412fe"
+    },
+    {
+      "path": "docs/worlds/WORLD_02_ENERGY_THERMODYNAMICS.md",
+      "size_bytes": 3185,
+      "sha256": "8290a851a5d39b189d1933f02b8be0894e6136dea6b804e411a268097cc65afa"
+    },
+    {
+      "path": "docs/worlds/WORLD_03_ELECTROMAGNETISM.md",
+      "size_bytes": 2971,
+      "sha256": "746cedef2430a9337702028e377a0b8eb14a3a25d0ce76dc8716f0cde07c91d7"
+    },
+    {
+      "path": "docs/worlds/WORLD_04_LIGHT_WAVES.md",
+      "size_bytes": 2974,
+      "sha256": "168d68447270733d3ecff64b5c6415215d179782dfb8883364e2eb6e4744b3c9"
+    },
+    {
+      "path": "docs/worlds/WORLD_05_QUANTUM.md",
+      "size_bytes": 3285,
+      "sha256": "1b1369ba3738359b971ef10d761bd5c3c341aa4c51f53d6010112bd7a74700f2"
+    },
+    {
+      "path": "docs/worlds/WORLD_06_RELATIVITY.md",
+      "size_bytes": 3329,
+      "sha256": "807d8067f73b918a7529221dedd12cf4adf86b5f1e3af2a25dd8bf572ece8dd0"
+    },
+    {
+      "path": "docs/worlds/WORLD_07_COSMOS.md",
+      "size_bytes": 3060,
+      "sha256": "5a4de5602c635fd8f32c33b3c744cd886dae9d54eb2ecf26f1182574d7c18b6e"
+    },
+    {
+      "path": "docs/worlds/WORLD_08_NUCLEAR_PARTICLE.md",
+      "size_bytes": 3220,
+      "sha256": "709ed1f0682a847802cd6b3b7fe84d19c38410f539ea3ffc53ba292eaceb6344"
+    },
+    {
+      "path": "planning/ACCEPTANCE_MATRIX.csv",
+      "size_bytes": 1618,
+      "sha256": "e445a9aaf3b4ae64413d15155b32673ab63171bca240dc875a679a6bf8b32f85"
+    },
+    {
+      "path": "planning/CLAUDE_CODE_PHASE_PROMPTS.md",
+      "size_bytes": 3690,
+      "sha256": "a59d3d0cb0ec561e81b4f263f4e280b42adfab78ca2cca5a77ee33e3029c1fab"
+    },
+    {
+      "path": "planning/IMPLEMENTATION_BACKLOG.csv",
+      "size_bytes": 9614,
+      "sha256": "710dc336f896ff70a7d59dd84dfc3ed698c03ece16f52085a7598b21016ad0da"
+    },
+    {
+      "path": "scripts/blender/build_relativity_exhibit_blockout.py",
+      "size_bytes": 5480,
+      "sha256": "5abb4b44a28ba4c19dd334093ee27d87162411e9cb60c5721689335e7aaa5cf9"
+    },
+    {
+      "path": "scripts/validate_asset_register.py",
+      "size_bytes": 1782,
+      "sha256": "0c144e54debdea4c738843b8a0ab2c05371df813d9c7e8d0f57c292e11d70b20"
+    },
+    {
+      "path": "scripts/validate_handoff.py",
+      "size_bytes": 3381,
+      "sha256": "45eca76b270faa1df236cea165a5bd1b1c1e81a0e9858b820fb156c5d9b5dbc3"
+    },
+    {
+      "path": "templates/ASSET_SPEC_TEMPLATE.md",
+      "size_bytes": 601,
+      "sha256": "37677cf3a163fd67e77208ef7272d74e1f6465fa0650d4ff8b7a7be12ddf3f69"
+    },
+    {
+      "path": "templates/EXPERIMENT_SPEC_TEMPLATE.md",
+      "size_bytes": 610,
+      "sha256": "faf1dce447b42a2f99a1b7eb0d2c97a7893eb0bba7443bfcdd8946256cbc1d08"
+    },
+    {
+      "path": "templates/LESSON_TEMPLATE.md",
+      "size_bytes": 446,
+      "sha256": "6339854181b52edd9f39c26ada9e336c5d6f7479e231b4041ca8b8e1a999ef9d"
+    }
+  ],
+  "notes": [
+    "PACKAGE_MANIFEST.json is excluded from its own file hashes to avoid self-reference.",
+    "SHA256SUMS.txt lists hashes for all files except itself and PACKAGE_MANIFEST.json."
+  ]
+}

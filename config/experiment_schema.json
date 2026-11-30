@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physica.invalid/schemas/experiment.schema.json",
+  "title": "PHYSICA Experiment Definition",
+  "type": "object",
+  "required": ["id", "version", "world_id", "title", "fidelity", "learning_objectives", "inputs", "outputs", "assumptions", "limitations", "tests"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z]{2,5}-[0-9]{3}$"},
+    "version": {"type": "string"}, "world_id": {"type": "string"}, "title": {"type": "string"},
+    "fidelity": {"enum": ["Scientifically Accurate Model", "Simplified Educational Model", "Illustrative Visualization"]},
+    "learning_objectives": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "inputs": {"type": "array", "items": {"type": "object", "required": ["id", "type", "unit", "default"], "properties": {"id": {"type": "string"}, "type": {"enum": ["double", "integer", "boolean", "enum"]}, "unit": {"type": "string"}, "default": {}, "min": {"type": "number"}, "max": {"type": "number"}}}},
+    "outputs": {"type": "array", "items": {"type": "object", "required": ["id", "unit"], "properties": {"id": {"type": "string"}, "unit": {"type": "string"}}}},
+    "assumptions": {"type": "array", "items": {"type": "string"}}, "limitations": {"type": "array", "items": {"type": "string"}},
+    "tests": {"type": "array", "items": {"type": "object", "required": ["name", "input", "expected"], "properties": {"name": {"type": "string"}, "input": {"type": "object"}, "expected": {"type": "object"}, "tolerance": {"type": "number"}}}},
+    "references": {"type": "array", "items": {"type": "string", "format": "uri"}}, "lesson_id": {"type": "string"}, "audio_ids": {"type": "array", "items": {"type": "string"}}
+  }
+}

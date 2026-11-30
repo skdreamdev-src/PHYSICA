@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "internal_unit_system": "SI",
+  "constants": [{"id": "speed_of_light_vacuum", "symbol": "c", "value": 299792458, "unit": "m/s", "exact": true, "source": "https://physics.nist.gov/cuu/Constants/Value/c.html"}],
+  "units": [
+    {"quantity": "mass", "internal": "kg", "display_units": ["kg", "g", "mg", "t"]},
+    {"quantity": "energy", "internal": "J", "display_units": ["J", "kJ", "MJ", "GJ", "TJ"]},
+    {"quantity": "velocity", "internal": "m/s", "display_units": ["m/s", "km/s", "km/h"]},
+    {"quantity": "time", "internal": "s", "display_units": ["s", "ms", "min", "h"]},
+    {"quantity": "temperature", "internal": "K", "display_units": ["K", "°C"]}
+  ],
+  "policy": "All conversions are explicit and tested; display formatting never changes stored calculation values."
+}

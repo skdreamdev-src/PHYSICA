@@ -1,0 +1,15 @@
+{
+  "id": "REL-001",
+  "version": "1.0.0",
+  "world_id": "W06_RELATIVITY",
+  "title": "Mass-Energy Observatory",
+  "fidelity": "Scientifically Accurate Model (rest-energy calculation); Simplified Educational Model (reaction mass-defect demonstration)",
+  "learning_objectives": ["Define rest energy and identify the variables in E=mc^2", "Explain the effect of the large value of c^2", "Distinguish rest energy from reaction energy release"],
+  "constants": {"c_m_per_s": 299792458},
+  "modes": [
+    {"id": "rest_energy", "equation": "E0 = m_kg * c_m_per_s^2", "inputs": [{"id": "m_kg", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000}], "outputs": [{"id": "E0_J", "unit": "J"}]},
+    {"id": "reaction_mass_defect", "equation": "E_release = (m_initial_kg - m_final_kg) * c_m_per_s^2", "inputs": [{"id": "m_initial_kg", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000}, {"id": "m_final_kg", "type": "double", "unit": "kg", "default": 0.0009, "min": 0, "max": 1000}], "outputs": [{"id": "mass_defect_kg", "unit": "kg"}, {"id": "E_release_J", "unit": "J"}], "validation": "For positive-release mode, require m_initial_kg >= m_final_kg; if reversed, use a separately labeled energy-input convention or reject."}
+  ],
+  "caveats": ["Rest energy is not the same as energy practically released by an ordinary object.", "Reaction energy uses complete initial/final mass accounting.", "Visual effects are explanatory, not literal physical transformations."],
+  "reference_test": {"m_kg": 0.001, "expected_E0_J_approx": 89875517873681.76, "relative_tolerance": 1e-12}
+}

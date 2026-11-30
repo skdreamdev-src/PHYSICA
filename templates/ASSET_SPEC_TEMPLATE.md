@@ -1,0 +1,23 @@
+# Asset Specification Template
+
+- Asset ID:
+- World / exhibit:
+- Asset name:
+- Purpose / interaction:
+- Source decision: free asset / custom Blender / commissioned
+- Dimensions and scale:
+- Silhouette description:
+- Orthographic views required:
+- Primary forms and moving parts:
+- Material/texture list:
+- UV / texel-density target:
+- Collision requirements:
+- LOD plan:
+- Pivot/export orientation:
+- PC performance budget:
+- VR performance budget:
+- Scientific/function correctness notes:
+- License/provenance (if third-party):
+- Preview render path:
+- In-engine review path:
+- Acceptance checklist:

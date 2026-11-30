@@ -1,0 +1,22 @@
+# Lesson Template
+
+- Lesson ID / version:
+- Exhibit ID:
+- Audience / level:
+- Hook:
+- Learning objectives (1–3):
+- Prior knowledge:
+- Prediction question:
+- Guided steps:
+- Variables and units:
+- What the learner should observe:
+- Beginner explanation:
+- Deeper explanation:
+- Equations and definitions:
+- Assumptions / model limitations:
+- Transfer challenge:
+- Recap:
+- Narration script:
+- Subtitle file:
+- References:
+- Reviewer / approval:

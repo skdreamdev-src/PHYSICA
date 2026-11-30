@@ -1,0 +1,25 @@
+# Experiment Specification Template
+
+- Experiment ID / version:
+- World / exhibit:
+- Title:
+- Learning objectives:
+- Fidelity label:
+- Hook / question:
+- User interaction:
+- Inputs (type, unit, bounds, defaults):
+- Outputs (unit, precision):
+- Governing equations:
+- Constants and sources:
+- Assumptions:
+- Limitations:
+- Numerical method (if applicable):
+- Expected behavior:
+- Reference calculations:
+- Tests (nominal, boundary, invalid, extreme):
+- Visual mapping and legends:
+- Accessibility requirements:
+- Lesson script and assessment:
+- Narration/subtitle IDs:
+- Scientific reviewer:
+- Approval status:
