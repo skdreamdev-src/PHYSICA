@@ -11,7 +11,7 @@ public class PhysicaExperiments : ModuleRules
 		// /fp:precise but Game targets default to /fp:fast, which could make packaged results
 		// differ from tested ones (Documentation/TECHNICAL_DECISIONS.md).
 		FPSemantics = FPSemanticsMode.Precise;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "PhysicaCore" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "Json", "PhysicaPhysics" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Json", "PhysicaCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicaPhysics" });
 	}
 }

@@ -1,0 +1,57 @@
+{
+  "schema": "physica.glossary",
+  "schema_version": 1,
+  "terms": [
+    {
+      "id": "rest_mass",
+      "term": "Rest mass",
+      "definition": "The mass of an object measured by someone who is not moving relative to it. In E0 = mc², m is the rest mass.",
+      "symbol": "m",
+      "unit": "kg",
+      "related": ["rest_energy", "kilogram"]
+    },
+    {
+      "id": "rest_energy",
+      "term": "Rest energy",
+      "definition": "The energy an object has because of its rest mass: E0 = mc². It is not the energy that an ordinary process can release from the object.",
+      "symbol": "E0",
+      "unit": "J",
+      "related": ["rest_mass", "speed_of_light", "mass_difference"]
+    },
+    {
+      "id": "speed_of_light",
+      "term": "Speed of light in vacuum",
+      "definition": "The speed of light in empty space, written c. It is exactly 299,792,458 metres per second, because the metre is defined using it.",
+      "symbol": "c",
+      "unit": "m/s",
+      "related": ["rest_energy"]
+    },
+    {
+      "id": "mass_difference",
+      "term": "Mass difference (mass defect)",
+      "definition": "The amount by which the total rest mass of everything after a reaction is smaller than before. Multiplied by c², it equals the energy released, when every product is counted.",
+      "unit": "kg",
+      "related": ["rest_energy", "rest_mass"]
+    },
+    {
+      "id": "joule",
+      "term": "Joule",
+      "definition": "The SI unit of energy. One joule equals one kilogram metre squared per second squared (kg·m²/s²).",
+      "symbol": "J",
+      "related": ["kilogram"]
+    },
+    {
+      "id": "kilogram",
+      "term": "Kilogram",
+      "definition": "The SI unit of mass. One gram is one thousandth of a kilogram.",
+      "symbol": "kg",
+      "related": ["rest_mass", "joule"]
+    },
+    {
+      "id": "significant_figures",
+      "term": "Significant figures",
+      "definition": "The digits of a number that carry information about its precision. The exhibit rounds results to the number of significant figures you choose; the calculation itself is not rounded.",
+      "related": []
+    }
+  ]
+}

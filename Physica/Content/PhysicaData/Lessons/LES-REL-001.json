@@ -1,0 +1,72 @@
+{
+  "schema": "physica.lesson",
+  "schema_version": 1,
+  "id": "LES-REL-001",
+  "version": "0.1.0",
+  "experiment_id": "REL-001",
+  "title": "Mass and energy: what E = mc² really says",
+  "review_status": "pending_review",
+  "audience": "Curious learners aged about 12 and over; no prior physics needed. The Investigate layer is for advanced learners.",
+  "hook": "Mass and energy are connected. How much energy is the mass of a single gram equivalent to, and does that mean we can get it out?",
+  "objectives": [
+    "Identify E as rest energy, m as rest mass, and c as the speed of light in vacuum.",
+    "Explain why squaring the very large speed of light makes the energy equivalent of a small mass very large.",
+    "Distinguish an object's rest energy from the energy released in a reaction, which comes from a decrease in total rest mass."
+  ],
+  "glossary_terms": ["rest_mass", "rest_energy", "speed_of_light", "mass_difference", "joule", "kilogram", "significant_figures"],
+  "narration": [
+    {"id": "n01_welcome", "text": "Welcome to the Mass-Energy Observatory. Mass and energy are connected. Let's measure the energy equivalent of a mass."},
+    {"id": "n02_symbols", "text": "In E equals m c squared, E is rest energy, m is the rest mass of an object, and c is the speed of light in a vacuum: exactly 299,792,458 metres per second."},
+    {"id": "n03_choose_mass", "text": "The sample starts at one gram. You can change it with the slider or type a value, and choose milligrams, grams, kilograms or tonnes. Then press Run."},
+    {"id": "n04_why_square", "text": "The speed of light is a very large number, and the equation squares it. c squared is about 9 times 10 to the 16 in SI units, so even a small mass has a very large rest energy, measured in joules."},
+    {"id": "n05_test_double", "text": "Now test your prediction. Double the mass and run the calculation again. Compare the two results."},
+    {"id": "n06_reaction_mode", "text": "Rest energy is not the same as energy released. Switch to reaction mode. Here the exhibit compares the total mass of everything before a reaction with the total mass of everything after it."},
+    {"id": "n07_mass_difference", "text": "When the total rest mass after a reaction is smaller than before, that small difference, times c squared, equals the energy released, as long as every product is counted. Most of the mass is still there, in the products. Chemical reactions change the total mass far less than nuclear reactions do."},
+    {"id": "n08_recap", "text": "To recap: an object's rest energy is its mass times c squared. A reaction releases energy only when the total rest mass goes down, and only that difference counts. In ordinary processes, the energy equivalent of the whole object is not released."}
+  ],
+  "questions": [
+    {
+      "id": "double_mass",
+      "prompt": "If you double the mass, what happens to its rest energy?",
+      "options": [
+        {"id": "same", "text": "It stays the same.", "feedback": "Not quite. The equation multiplies the mass by c squared, so more mass means more rest energy. Try it and compare."},
+        {"id": "doubles", "text": "It doubles.", "feedback": "Yes. For a fixed c, rest energy is proportional to mass: twice the mass, twice the rest energy."},
+        {"id": "quadruples", "text": "It becomes four times as large.", "feedback": "A good thought, because there is a square in the equation. But it is c that is squared, not m, so doubling m doubles E."},
+        {"id": "halves", "text": "It halves.", "feedback": "Not quite. More mass means more rest energy, not less."}
+      ],
+      "correct": "doubles",
+      "explanation": "E0 = mc². With c fixed, E0 is proportional to m: doubling m doubles E0."
+    },
+    {
+      "id": "rest_vs_released",
+      "prompt": "In a reaction, the products have slightly less total rest mass than the reactants. Which is larger: the rest energy of the reactants, or the energy the reaction releases?",
+      "options": [
+        {"id": "rest_energy", "text": "The rest energy of the reactants.", "feedback": "Correct. The energy released comes only from the small mass difference. The rest energy counts all of the mass, so it is far larger."},
+        {"id": "released", "text": "The energy released by the reaction.", "feedback": "Not quite. Only the change in total rest mass corresponds to the energy released, and that change is a small part of the total mass."},
+        {"id": "equal", "text": "They are equal.", "feedback": "They would only be equal if all of the mass were gone afterwards. Here the products still have almost all of the mass."}
+      ],
+      "correct": "rest_energy",
+      "explanation": "Rest energy uses the whole mass (mc²). Released energy uses only the mass difference, (m_initial − m_final)c², which is much smaller."
+    }
+  ],
+  "steps": [
+    {"id": "welcome", "kind": "narration", "narration": "n01_welcome"},
+    {"id": "symbols", "kind": "explain", "narration": "n02_symbols"},
+    {"id": "first_run", "kind": "action", "narration": "n03_choose_mass", "action": {"type": "run_mode", "mode": "rest_energy"}},
+    {"id": "why_square", "kind": "explain", "narration": "n04_why_square"},
+    {"id": "predict_double", "kind": "prediction", "question": "double_mass"},
+    {"id": "test_double", "kind": "action", "narration": "n05_test_double", "action": {"type": "run_mode", "mode": "rest_energy"}},
+    {"id": "reaction_mode", "kind": "action", "narration": "n06_reaction_mode", "action": {"type": "run_mode", "mode": "reaction_mass_defect"}},
+    {"id": "mass_difference", "kind": "explain", "narration": "n07_mass_difference"},
+    {"id": "challenge", "kind": "challenge", "question": "rest_vs_released"},
+    {"id": "recap", "kind": "recap", "narration": "n08_recap"}
+  ],
+  "explanations": {
+    "discover": "Mass and energy are linked. Every object has a rest energy equal to its mass times the speed of light squared. Because the speed of light is so large, even a small mass has a very large rest energy. That does not mean the energy can be released: a reaction releases energy only from the small amount by which the total mass goes down.",
+    "explore": "E0 = mc². Rest energy E0 is in joules (J), rest mass m in kilograms (kg), and c in metres per second (m/s). For 1 g (0.001 kg), E0 ≈ 8.988 × 10¹³ J. Doubling m doubles E0, because E0 is proportional to m when c is fixed. In reaction mode, E_release = (m_initial − m_final)c², where m_initial and m_final are the total rest masses of everything before and after the reaction.",
+    "investigate": "Units: kg × (m/s)² = kg·m²/s², which is the joule. c is exactly 299,792,458 m/s by the definition of the metre, so the calculation uses it without rounding; results are rounded only for display, to the number of significant figures you choose. The reaction formula holds only when the initial and final masses include every particle and product. The released energy appears as kinetic energy of the products and as radiation. When the two masses differ by less than about 2 × 10⁻¹⁶ of the larger mass, the difference is below the precision of the calculation, and the exhibit says so. The default reaction values are a numerical example, not a real reaction."
+  },
+  "limitation_note": "Rest energy is not energy you can extract from an ordinary object. The exhibit's light effects explain the idea; they do not show mass turning into a cloud of energy, and the mass after a reaction is always shown.",
+  "recap": "Rest energy: E0 = mc², using the whole mass. Energy released in a reaction: (m_initial − m_final)c², using only the decrease in total rest mass. In ordinary processes, the energy equivalent of the whole object is not released.",
+  "references": ["https://physics.nist.gov/cuu/Constants/Value/c.html"]
+}

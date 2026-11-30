@@ -35,6 +35,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "PhysicaEducation",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "PhysicaTests",
 			"Type": "DeveloperTool",
 			"LoadingPhase": "Default"

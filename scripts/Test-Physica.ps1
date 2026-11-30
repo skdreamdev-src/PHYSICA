@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     1. Handoff structure validator.
-    2. Asset/audio provenance validator and its unit tests.
+    2. Asset/audio provenance validator and its unit tests; C++ sources must be ASCII-only.
     3. Editor build (skip with -SkipBuild).
     4. Unreal automation tests matching -Filter, run headless (-nullrhi).
     Results go to TestResults\test-<timestamp>\ (index.json and index.html from Unreal).
@@ -63,6 +63,9 @@ if (-not $SkipPython) {
 
     $r = Invoke-Python @('-m', 'unittest', 'discover', '-s', 'scripts\tests', '-t', 'scripts') 'python_unittest.log'
     Add-StepResult 'Register validator unit tests' ($r.Code -eq 0) $r.Tail
+
+    $r = Invoke-Python @('scripts\check_source_ascii.py') 'check_source_ascii.log'
+    Add-StepResult 'C++ sources ASCII-only' ($r.Code -eq 0) $r.Tail
 }
 
 if (-not $SkipBuild) {

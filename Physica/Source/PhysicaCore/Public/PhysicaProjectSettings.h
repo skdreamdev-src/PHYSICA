@@ -19,11 +19,21 @@ public:
 	UPROPERTY(config, EditAnywhere, Category = "Data")
 	FString WorldRegistryFile = TEXT("PhysicaData/Worlds.json");
 
+	/** Folder of lesson JSON files, relative to the project Content directory. */
+	UPROPERTY(config, EditAnywhere, Category = "Data")
+	FString LessonDataDirectory = TEXT("PhysicaData/Lessons");
+
+	/** Glossary JSON file, relative to the project Content directory. */
+	UPROPERTY(config, EditAnywhere, Category = "Data")
+	FString GlossaryFile = TEXT("PhysicaData/Glossary.json");
+
 	/** Local save file name, stored under Saved/SaveGames. */
 	UPROPERTY(config, EditAnywhere, Category = "Save")
 	FString SaveFileName = TEXT("PhysicaSave.json");
 
 	FString GetExperimentDataDirectoryPath() const;
 	FString GetWorldRegistryFilePath() const;
+	FString GetLessonDataDirectoryPath() const;
+	FString GetGlossaryFilePath() const;
 	FString GetSaveFilePath() const;
 };

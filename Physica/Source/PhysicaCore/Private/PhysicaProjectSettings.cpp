@@ -15,3 +15,13 @@ FString UPhysicaProjectSettings::GetSaveFilePath() const
 {
 	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), SaveFileName);
 }
+
+FString UPhysicaProjectSettings::GetLessonDataDirectoryPath() const
+{
+	return FPaths::Combine(FPaths::ProjectContentDir(), LessonDataDirectory);
+}
+
+FString UPhysicaProjectSettings::GetGlossaryFilePath() const
+{
+	return FPaths::Combine(FPaths::ProjectContentDir(), GlossaryFile);
+}
