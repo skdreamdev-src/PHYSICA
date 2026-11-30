@@ -280,9 +280,13 @@ namespace Physica::Experiments
 
 		void ParseInput(FReader& Reader, const FJsonObject& Object, const FString& Path, FPhysicaExperimentInput& Out)
 		{
-			Reader.CheckKnownKeys(Object, Path, { TEXT("id"), TEXT("type"), TEXT("unit"), TEXT("default"), TEXT("min"), TEXT("max"), TEXT("display_units") });
+			Reader.CheckKnownKeys(Object, Path, { TEXT("id"), TEXT("label"), TEXT("type"), TEXT("unit"), TEXT("default"), TEXT("min"), TEXT("max"), TEXT("display_units"), TEXT("default_display_unit") });
 
 			Reader.ReadLocalId(Object, Path, TEXT("id"), Out.Id);
+			if (Object.HasField(TEXT("label")))
+			{
+				Reader.ReadString(Object, Path, TEXT("label"), Out.Label, false);
+			}
 
 			FString Type;
 			if (Reader.ReadString(Object, Path, TEXT("type"), Type, true))
@@ -361,12 +365,33 @@ namespace Physica::Experiments
 			{
 				Out.DisplayUnits.Add(Out.Unit);
 			}
+
+			Out.DefaultDisplayUnit = Out.DisplayUnits.Contains(Out.Unit) ? Out.Unit : Out.DisplayUnits[0];
+			if (Object.HasField(TEXT("default_display_unit")))
+			{
+				EPhysicaUnit DefaultDisplayUnit;
+				if (Reader.ReadUnit(Object, Path, TEXT("default_display_unit"), DefaultDisplayUnit, false))
+				{
+					if (Out.DisplayUnits.Contains(DefaultDisplayUnit))
+					{
+						Out.DefaultDisplayUnit = DefaultDisplayUnit;
+					}
+					else
+					{
+						Reader.Error(ChildPath(Path, TEXT("default_display_unit")), TEXT("must be one of display_units"));
+					}
+				}
+			}
 		}
 
 		void ParseOutput(FReader& Reader, const FJsonObject& Object, const FString& Path, FPhysicaExperimentOutput& Out)
 		{
-			Reader.CheckKnownKeys(Object, Path, { TEXT("id"), TEXT("unit") });
+			Reader.CheckKnownKeys(Object, Path, { TEXT("id"), TEXT("label"), TEXT("unit") });
 			Reader.ReadLocalId(Object, Path, TEXT("id"), Out.Id);
+			if (Object.HasField(TEXT("label")))
+			{
+				Reader.ReadString(Object, Path, TEXT("label"), Out.Label, false);
+			}
 			Reader.ReadUnit(Object, Path, TEXT("unit"), Out.Unit, true);
 		}
 
@@ -414,7 +439,7 @@ namespace Physica::Experiments
 
 		void ParseMode(FReader& Reader, const FJsonObject& Object, const FString& Path, FPhysicaExperimentMode& Out)
 		{
-			Reader.CheckKnownKeys(Object, Path, { TEXT("id"), TEXT("title"), TEXT("fidelity"), TEXT("model_id"), TEXT("model_options"), TEXT("equation"), TEXT("inputs"), TEXT("outputs") });
+			Reader.CheckKnownKeys(Object, Path, { TEXT("id"), TEXT("title"), TEXT("fidelity"), TEXT("model_id"), TEXT("model_options"), TEXT("equation"), TEXT("equation_template"), TEXT("inputs"), TEXT("outputs") });
 
 			Reader.ReadLocalId(Object, Path, TEXT("id"), Out.Id);
 			Reader.ReadString(Object, Path, TEXT("title"), Out.Title, true);
@@ -431,6 +456,10 @@ namespace Physica::Experiments
 
 			const bool bNeedsEquation = Out.Fidelity != EPhysicaFidelity::IllustrativeVisualization;
 			Reader.ReadString(Object, Path, TEXT("equation"), Out.Equation, bNeedsEquation);
+			if (Object.HasField(TEXT("equation_template")))
+			{
+				Reader.ReadString(Object, Path, TEXT("equation_template"), Out.EquationTemplate, false);
+			}
 
 			const IPhysicaModel* Model = nullptr;
 			FString ModelId;
@@ -773,6 +802,31 @@ namespace Physica::Experiments
 				}
 				ModeIds.Add(Mode.Id);
 				OutDefinition.Modes.Add(MoveTemp(Mode));
+			}
+		}
+
+		// Equation templates may only name this mode's inputs and outputs and the declared constants.
+		for (int32 ModeIndex = 0; ModeIndex < OutDefinition.Modes.Num(); ++ModeIndex)
+		{
+			const FPhysicaExperimentMode& Mode = OutDefinition.Modes[ModeIndex];
+			if (Mode.EquationTemplate.IsEmpty())
+			{
+				continue;
+			}
+			const FString TemplatePath = ChildPath(ElementPath(TEXT("modes"), ModeIndex), TEXT("equation_template"));
+			TArray<FString> Placeholders;
+			if (!ExtractTemplatePlaceholders(Mode.EquationTemplate, Placeholders))
+			{
+				Reader.Error(TemplatePath, TEXT("has an unmatched '{' or '}'"));
+				continue;
+			}
+			for (const FString& Placeholder : Placeholders)
+			{
+				const FName Name(*Placeholder);
+				if (!Mode.FindInput(Name) && !Mode.FindOutput(Name) && !OutDefinition.ConstantIds.Contains(Placeholder))
+				{
+					Reader.Error(TemplatePath, FString::Printf(TEXT("placeholder {%s} is not an input, output or listed constant of this mode"), *Placeholder));
+				}
 			}
 		}
 

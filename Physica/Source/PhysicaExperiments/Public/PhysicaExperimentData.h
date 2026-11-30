@@ -13,6 +13,9 @@ namespace Physica::Experiments
 	inline constexpr const TCHAR* ExperimentSchemaName = TEXT("physica.experiment");
 	inline constexpr int32 ExperimentSchemaVersion = 2;
 
+	/** Collects the {name} placeholders in an equation template. Returns false for unbalanced braces. */
+	PHYSICAEXPERIMENTS_API bool ExtractTemplatePlaceholders(const FString& Template, TArray<FString>& OutNames);
+
 	/** Error codes produced by EvaluateMode itself (models add their own, e.g. "negative_mass"). */
 	namespace EvalErrors
 	{
@@ -70,6 +73,9 @@ namespace Physica::Experiments
 
 		bool IsValid() const { return Error.IsNone(); }
 	};
+
+	/** Type and bounds check for one input value (in the input's declared unit). Returns nullptr when valid. */
+	PHYSICAEXPERIMENTS_API const TCHAR* CheckInputValue(const FPhysicaExperimentInput& Input, double Value);
 
 	/**
 	 * Checks Inputs (in each input's declared unit) against the mode's types and bounds,

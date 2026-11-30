@@ -143,6 +143,9 @@ bool FPhysicaInvalidDefinitionsTest::RunTest(const FString& Parameters)
 		{ TEXT("ambiguous tolerance"), [](FJsonObject& R) { ArrayItem(R, TEXT("tests"), 0)->SetNumberField(TEXT("tolerance"), 1e-12); }, TEXT("tests[0].tolerance"), TEXT("ambiguous") },
 		{ TEXT("test names unknown mode"), [](FJsonObject& R) { ArrayItem(R, TEXT("tests"), 0)->SetStringField(TEXT("mode"), TEXT("nope")); }, TEXT("tests[0].mode"), TEXT("no mode") },
 		{ TEXT("test missing input"), [](FJsonObject& R) { ArrayItem(R, TEXT("tests"), 0)->SetObjectField(TEXT("input"), MakeShared<FJsonObject>()); }, TEXT("tests[0].input"), TEXT("is missing \"m_kg\"") },
+		{ TEXT("template names unknown value"), [](FJsonObject& R) { ArrayItem(R, TEXT("modes"), 0)->SetStringField(TEXT("equation_template"), TEXT("E0 = {mass} c^2")); }, TEXT("modes[0].equation_template"), TEXT("placeholder {mass}") },
+		{ TEXT("template unbalanced braces"), [](FJsonObject& R) { ArrayItem(R, TEXT("modes"), 0)->SetStringField(TEXT("equation_template"), TEXT("E0 = {m_kg c^2")); }, TEXT("modes[0].equation_template"), TEXT("unmatched") },
+		{ TEXT("default display unit not offered"), [](FJsonObject& R) { ArrayItem(*ArrayItem(R, TEXT("modes"), 0), TEXT("inputs"), 0)->SetStringField(TEXT("default_display_unit"), TEXT("g")); }, TEXT("modes[0].inputs[0].default_display_unit"), TEXT("must be one of display_units") },
 		{ TEXT("non-http reference"), [](FJsonObject& R) { R.SetArrayField(TEXT("references"), { MakeShared<FJsonValueString>(TEXT("ftp://example.org/c")) }); }, TEXT("references[0]"), TEXT("http(s)") },
 	};
 

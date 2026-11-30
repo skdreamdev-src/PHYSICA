@@ -9,6 +9,59 @@
 
 namespace Physica::Experiments
 {
+	bool ExtractTemplatePlaceholders(const FString& Template, TArray<FString>& OutNames)
+	{
+		OutNames.Reset();
+		int32 Open = INDEX_NONE;
+		for (int32 Index = 0; Index < Template.Len(); ++Index)
+		{
+			const TCHAR C = Template[Index];
+			if (C == TEXT('{'))
+			{
+				if (Open != INDEX_NONE)
+				{
+					return false;
+				}
+				Open = Index;
+			}
+			else if (C == TEXT('}'))
+			{
+				if (Open == INDEX_NONE || Index == Open + 1)
+				{
+					return false;
+				}
+				OutNames.AddUnique(Template.Mid(Open + 1, Index - Open - 1));
+				Open = INDEX_NONE;
+			}
+		}
+		return Open == INDEX_NONE;
+	}
+
+	const TCHAR* CheckInputValue(const FPhysicaExperimentInput& Input, double Value)
+	{
+		if (!FMath::IsFinite(Value))
+		{
+			return EvalErrors::NonFiniteInput;
+		}
+		if (Input.Type == EPhysicaValueType::Integer && Value != FMath::FloorToDouble(Value))
+		{
+			return EvalErrors::NotAnInteger;
+		}
+		if (Input.Type == EPhysicaValueType::Boolean && Value != 0.0 && Value != 1.0)
+		{
+			return EvalErrors::NotABoolean;
+		}
+		if (Input.bHasMin && Value < Input.Min)
+		{
+			return EvalErrors::BelowMinimum;
+		}
+		if (Input.bHasMax && Value > Input.Max)
+		{
+			return EvalErrors::AboveMaximum;
+		}
+		return nullptr;
+	}
+
 	namespace
 	{
 		FModeEvaluation Fail(const TCHAR* Error, const FString& Detail)
@@ -46,25 +99,9 @@ namespace Physica::Experiments
 			{
 				return Fail(EvalErrors::MissingInput, InputName);
 			}
-			if (!FMath::IsFinite(*Value))
+			if (const TCHAR* InputError = CheckInputValue(Input, *Value))
 			{
-				return Fail(EvalErrors::NonFiniteInput, InputName);
-			}
-			if (Input.Type == EPhysicaValueType::Integer && *Value != FMath::FloorToDouble(*Value))
-			{
-				return Fail(EvalErrors::NotAnInteger, InputName);
-			}
-			if (Input.Type == EPhysicaValueType::Boolean && *Value != 0.0 && *Value != 1.0)
-			{
-				return Fail(EvalErrors::NotABoolean, InputName);
-			}
-			if (Input.bHasMin && *Value < Input.Min)
-			{
-				return Fail(EvalErrors::BelowMinimum, InputName);
-			}
-			if (Input.bHasMax && *Value > Input.Max)
-			{
-				return Fail(EvalErrors::AboveMaximum, InputName);
+				return Fail(InputError, InputName);
 			}
 
 			const FPhysicaModelPort* Port = Signature.FindInput(Input.Id);

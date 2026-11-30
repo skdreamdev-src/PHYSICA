@@ -38,6 +38,10 @@ struct PHYSICAEXPERIMENTS_API FPhysicaExperimentInput
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	FName Id;
 
+	/** Learner-facing name, e.g. "Rest mass". Falls back to Id when empty. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
+	FString Label;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	EPhysicaValueType Type = EPhysicaValueType::Double;
 
@@ -63,6 +67,10 @@ struct PHYSICAEXPERIMENTS_API FPhysicaExperimentInput
 	/** Units offered in the UI unit selector; all share this input's quantity. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	TArray<EPhysicaUnit> DisplayUnits;
+
+	/** Unit selected when the exhibit starts; one of DisplayUnits. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
+	EPhysicaUnit DefaultDisplayUnit = EPhysicaUnit::Dimensionless;
 };
 
 USTRUCT(BlueprintType)
@@ -72,6 +80,10 @@ struct PHYSICAEXPERIMENTS_API FPhysicaExperimentOutput
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	FName Id;
+
+	/** Learner-facing name, e.g. "Rest energy". Falls back to Id when empty. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
+	FString Label;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	EPhysicaUnit Unit = EPhysicaUnit::Dimensionless;
@@ -101,6 +113,13 @@ struct PHYSICAEXPERIMENTS_API FPhysicaExperimentMode
 	/** Equation as shown to learners in the Investigate layer. Display only; never parsed. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	FString Equation;
+
+	/**
+	 * Optional equation with substituted values, e.g. "E0 = {m_kg} x ({speed_of_light_vacuum})^2 = {E0_J}".
+	 * Placeholders name an input, an output or a constant ID; FPhysicaExperimentSession fills them.
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
+	FString EquationTemplate;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Physica|Experiment")
 	TArray<FPhysicaExperimentInput> Inputs;

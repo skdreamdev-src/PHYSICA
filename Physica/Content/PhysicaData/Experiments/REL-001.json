@@ -21,11 +21,12 @@
       "fidelity": "Scientifically Accurate Model",
       "model_id": "relativity.rest_energy",
       "equation": "E0 = m * c^2",
+      "equation_template": "E0 = {m_kg} × ({speed_of_light_vacuum})² = {E0_J}",
       "inputs": [
-        {"id": "m_kg", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"]}
+        {"id": "m_kg", "label": "Rest mass", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"], "default_display_unit": "g"}
       ],
       "outputs": [
-        {"id": "E0_J", "unit": "J"}
+        {"id": "E0_J", "label": "Rest energy", "unit": "J"}
       ]
     },
     {
@@ -35,14 +36,15 @@
       "model_id": "relativity.reaction_mass_defect",
       "model_options": {"sign_convention": "positive_release_only"},
       "equation": "E_release = (m_initial - m_final) * c^2",
+      "equation_template": "E_release = ({m_initial_kg} - {m_final_kg}) × ({speed_of_light_vacuum})² = {E_release_J}",
       "inputs": [
-        {"id": "m_initial_kg", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"]},
-        {"id": "m_final_kg", "type": "double", "unit": "kg", "default": 0.0009, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"]}
+        {"id": "m_initial_kg", "label": "Total initial mass", "type": "double", "unit": "kg", "default": 0.001, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"], "default_display_unit": "g"},
+        {"id": "m_final_kg", "label": "Total final mass", "type": "double", "unit": "kg", "default": 0.0009, "min": 0, "max": 1000, "display_units": ["mg", "g", "kg", "t"], "default_display_unit": "g"}
       ],
       "outputs": [
-        {"id": "mass_defect_kg", "unit": "kg"},
-        {"id": "E_release_J", "unit": "J"},
-        {"id": "mass_resolution_kg", "unit": "kg"}
+        {"id": "mass_defect_kg", "label": "Mass difference", "unit": "kg"},
+        {"id": "E_release_J", "label": "Energy released", "unit": "J"},
+        {"id": "mass_resolution_kg", "label": "Numerical mass resolution", "unit": "kg"}
       ]
     }
   ],
