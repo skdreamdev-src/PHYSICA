@@ -2,7 +2,7 @@
 
 **Updated:** 2026-11-30
 **Milestone:** Phase 1 foundation, headless-safe subset (DECISIONS D-011)
-**Branch:** `phase1/foundation`, not merged into `master`; it awaits owner review
+**Branch:** `phase1/foundation` was merged into `master` by the owner on 2026-11-30 (merge commit `976bad3`). The merged tree is identical to the tested branch tip `0f456e2`, so the results below apply to `master`.
 **Overall:** the core foundation builds and its automated tests pass. **No visual, audio or VR work has started**, because development hardware is blocked (D-006). Nothing here is close to "complete".
 
 ---
@@ -118,5 +118,4 @@ No measurements. This machine (Intel UHD 630, SM5 only, Remote Desktop) is not r
 
 1. Decide D-006 to D-010.
 2. Review D-013 and `TECHNICAL_DECISIONS.md`.
-3. Review and merge `phase1/foundation` into `master`.
-4. Optionally, move the repository to a short path instead of using the `D:\PHYSICA` junction (D-014).
+3. Optionally, move the repository to a short path instead of using the `D:\PHYSICA` junction (D-014).
