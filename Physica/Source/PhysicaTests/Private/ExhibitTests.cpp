@@ -73,7 +73,7 @@ bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// The hero model is assembled from the three imported meshes, moving parts at their pivots.
+	// The hero model is assembled from the imported meshes, moving parts at their pivots.
 	TestNotNull(TEXT("base mesh assigned"), Exhibit->GetBaseMesh()->GetStaticMesh().Get());
 	TestNotNull(TEXT("carousel mesh assigned"), Exhibit->GetCarouselMesh()->GetStaticMesh().Get());
 	TestNotNull(TEXT("beam mesh assigned"), Exhibit->GetBeamMesh()->GetStaticMesh().Get());
@@ -90,9 +90,10 @@ bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
 	if (const UWidgetComponent* Screen = Exhibit->GetConsoleScreen())
 	{
 		const double Tilt = FMath::DegreesToRadians(20.0);
-		TestTrue(TEXT("console screen on the screen face"), Screen->GetRelativeLocation().Equals(FVector(-28.0, 270.24, 93.16), 0.05));
+		TestTrue(TEXT("console screen on the screen face"), Screen->GetRelativeLocation().Equals(FVector(-30.0, 264.76, 95.15), 0.05));
 		TestTrue(TEXT("console screen faces the visitor"), Screen->GetForwardVector().Equals(FVector(0.0, FMath::Sin(Tilt), FMath::Cos(Tilt)), 1e-4));
-		TestTrue(TEXT("console screen is 56 x 26 cm"), (Screen->GetDrawSize() * Screen->GetRelativeScale3D().Y).Equals(FVector2D(56.0, 26.0), 1e-3));
+		TestTrue(TEXT("console screen is 60 x 35 cm (VIS-005)"), (Screen->GetDrawSize() * Screen->GetRelativeScale3D().Y).Equals(FVector2D(60.0, 35.0), 1e-3));
+		TestTrue(TEXT("console screen keeps redrawing off view, so it never shows a stale result (VIS-022)"), Screen->GetTickWhenOffscreen() && Screen->GetRedrawTime() <= 0.1f);
 	}
 	else
 	{

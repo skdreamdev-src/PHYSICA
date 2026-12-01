@@ -53,6 +53,11 @@
 			"Name": "PhysicaTests",
 			"Type": "DeveloperTool",
 			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "PhysicaEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
 		}
 	]
 }

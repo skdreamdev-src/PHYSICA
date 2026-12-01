@@ -131,8 +131,8 @@ bool FPhysicaRel001ImportTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// The base, the sample carousel, the balance beam and the pan (used for both pans).
-	TestEqual(TEXT("four exported meshes"), (*Exports)->Values.Num(), 4);
+	// The base, carousel, beam, pan (both pans), arc segment (24), dial (4) and button (2).
+	TestEqual(TEXT("seven exported meshes"), (*Exports)->Values.Num(), 7);
 	int32 TotalTriangles = 0;
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Export : (*Exports)->Values)
 	{

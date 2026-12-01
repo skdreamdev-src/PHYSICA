@@ -58,6 +58,16 @@ namespace Physica::Visualization
 		return Scale;
 	}
 
+	int32 MakeLitSegmentCount(const FProportionalScale& Scale, int32 NumSegments)
+	{
+		if (!Scale.bHasValue || NumSegments <= 0 || !FMath::IsFinite(Scale.Fraction))
+		{
+			return 0;
+		}
+		// Nearest whole segment, but never none for a non-zero value: an empty arc would read as "no energy".
+		return FMath::Clamp(FMath::RoundToInt32(Scale.Fraction * NumSegments), 1, NumSegments);
+	}
+
 	FMassAccounting MakeMassAccounting(double InitialKg, double FinalKg, double ResolutionKg)
 	{
 		FMassAccounting Result;

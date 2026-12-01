@@ -29,6 +29,14 @@ namespace Physica::Visualization
 	/** Builds a shared scale for Value and an optional ComparisonValue (the larger magnitude sets the scale). */
 	PHYSICAPRESENTATION_API FProportionalScale MakeProportionalScale(double Value, double ComparisonValue = 0.0);
 
+	/**
+	 * Lit segments of a segmented gauge (the REL-001 energy arc) for a scale: Fraction x NumSegments
+	 * rounded to the nearest segment, at least one for any non-zero value, none without a value.
+	 * With "nice" full scales the fraction is at least 0.4 for the gauge's own value, so the arc
+	 * always shows between 40% and 100% of its segments for a result.
+	 */
+	PHYSICAPRESENTATION_API int32 MakeLitSegmentCount(const FProportionalScale& Scale, int32 NumSegments);
+
 	/** Bars for the reaction balance: initial, final and the difference, all relative to the initial mass. */
 	struct FMassAccounting
 	{

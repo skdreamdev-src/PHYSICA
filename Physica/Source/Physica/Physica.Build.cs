@@ -8,6 +8,7 @@ public class Physica : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicaCore", "PhysicaPhysics", "PhysicaExperiments", "PhysicaInteraction", "PhysicaPresentation", "PhysicaEducation", "PhysicaAudio", "PhysicaXR" });
+		// Slate, SlateCore and UMG: the desktop panel and hint overlays (APhysicaPlayerController).
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "UMG", "PhysicaCore", "PhysicaPhysics", "PhysicaExperiments", "PhysicaInteraction", "PhysicaPresentation", "PhysicaEducation", "PhysicaAudio", "PhysicaXR" });
 	}
 }

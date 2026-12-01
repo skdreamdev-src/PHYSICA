@@ -1,4 +1,4 @@
-"""PH-REL-001 Mass-Energy Observatory: procedural detail blockout (v0.2) for Blender 5.3.
+"""PH-REL-001 Mass-Energy Observatory: procedural detail blockout (v0.3) for Blender 5.3.
 
 Run (headless):
   blender -b --factory-startup --python-exit-code 1 --python Art/Source/PH-REL-001_MassEnergyObservatory/model.py
@@ -6,6 +6,7 @@ Run (headless):
 Writes next to this script:
   source.blend                                  editable source
   export/SM_REL001_MassEnergyObservatory.fbx     Unreal import (UCX_ collision included)
+  export/SM_REL001_<Part>.fbx                    parts Unreal moves or lights on their own (see PARTS)
   export/SM_REL001_MassEnergyObservatory.glb     glTF review copy
   preview/preview.png                            Cycles CPU render, three-quarter view
   validation.json                                geometry/material report
@@ -179,11 +180,16 @@ torus("GEO_CalibrationRing", 1.85, 0.035, (0, 0, 1.5), M_TITANIUM)
 tick_ring("DETAIL_CalibrationRingScale", 1.82, 1.54, 120, 6, M_GOLD)
 
 # Segmented energy arc: 24 segments over 270 degrees, open towards the console (visitors stand at -Y).
+# Segments are numbered in the order they light: 01 at the visitor's left (225 degrees), sweeping
+# clockwise over the back to 24 at the visitor's right (-45 degrees), like a dial gauge.
 ARC_START, ARC_SPAN, SEGMENTS, GAP = math.radians(-45), math.radians(270), 24, math.radians(1.6)
+ARC_R_IN, ARC_R_OUT, ARC_Z0, ARC_Z1 = 1.48, 1.58, 1.02, 1.16
+ARC_CENTRES = []
 for i in range(SEGMENTS):
-    a0 = ARC_START + ARC_SPAN * i / SEGMENTS + GAP / 2
-    a1 = ARC_START + ARC_SPAN * (i + 1) / SEGMENTS - GAP / 2
-    annular_sector(f"GEO_EnergyArc_{i + 1:02d}", 1.48, 1.58, 1.02, 1.16, a0, a1, 6, M_ARC)
+    a1 = ARC_START + ARC_SPAN * (SEGMENTS - i) / SEGMENTS - GAP / 2
+    a0 = ARC_START + ARC_SPAN * (SEGMENTS - i - 1) / SEGMENTS + GAP / 2
+    annular_sector(f"GEO_EnergyArc_{i + 1:02d}", ARC_R_IN, ARC_R_OUT, ARC_Z0, ARC_Z1, a0, a1, 6, M_ARC)
+    ARC_CENTRES.append((a0 + a1) / 2)
 annular_sector("GEO_EnergyArcCarrier", 1.45, 1.61, 0.96, 1.02, ARC_START, ARC_START + ARC_SPAN, 96, M_GRAPHITE)
 
 # ---------------------------------------------------------------- balance, carousel, capsule chamber
@@ -247,37 +253,75 @@ box("GEO_ConsoleDesk", (1.4, 0.55, 0.06), (0, CONSOLE_Y, 0.85), M_GRAPHITE, beve
 for x in (-0.62, 0.62):
     box(f"GEO_ConsoleLeg_{'L' if x < 0 else 'R'}", (0.08, 0.45, 0.82), (x, CONSOLE_Y, 0.41), M_GRAPHITE, bevel=0.006)
 panel_tilt = math.radians(20)
-box("GEO_ConsolePanel", (1.25, 0.42, 0.03), (0, CONSOLE_Y + 0.02, 0.9), M_POLYMER, bevel=0.006, rotation=(panel_tilt, 0, 0))
-box("GEO_ConsoleScreen", (0.56, 0.26, 0.012), (-0.28, CONSOLE_Y + 0.05, 0.925), M_SCREEN, bevel=0.002, rotation=(panel_tilt, 0, 0))
+# The panel's frame: origin at its v0.2 centre, X across, Y up the slope, Z out of the panel.
+# Everything on the panel is placed in this frame, at a distance S up the slope.
+PANEL_CENTRE = Vector((0, CONSOLE_Y + 0.02, 0.9))
+panel_rotation = Matrix.Rotation(panel_tilt, 4, "X")
+PANEL_TOP = 0.015  # half the panel's thickness: its top face in the frame's Z
+# The panel is set into the desk: below S = -0.10 it is under the desk top (z 0.88), so nothing can
+# be placed there (visual review: the enlarged screen and the button labels were buried, VIS-016).
+# v0.3 extends the panel 8 cm up the slope (S from -0.21 to 0.29), leaving 39 cm visible.
+PANEL_VISIBLE_FROM = -0.10
+box("GEO_ConsolePanel", (1.25, 0.50, 0.03), PANEL_CENTRE + panel_rotation.to_3x3() @ Vector((0, 0.04, 0)), M_POLYMER,
+    bevel=0.006, rotation=(panel_tilt, 0, 0))
+# Screen 60 x 35 cm (was 56 x 26): large enough for text of about 1 degree from a seated visitor's
+# eye in VR (VIS-005). From S = -0.08 (2 cm above the desk) to 0.27 (2 cm below the panel's top edge).
+SCREEN_SIZE = (0.60, 0.35)
+SCREEN_CENTRE = PANEL_CENTRE + panel_rotation.to_3x3() @ Vector((-0.30, 0.095, 0.0132))
+box("GEO_ConsoleScreen", (*SCREEN_SIZE, 0.012), SCREEN_CENTRE, M_SCREEN, bevel=0.002, rotation=(panel_tilt, 0, 0))
+# Dials and buttons are separate meshes so Unreal can turn and press them (VIS-006). Each dial has
+# a white pointer on its top face pointing up the slope (12 o'clock), so its turn is visible.
+# Rows on the right half: dials at S = 0.12 (labels 6 cm below them), buttons at S = -0.035 (labels
+# 5 cm below them, just above the desk line).
+DIAL_LOCATIONS, BUTTON_LOCATIONS = [], {}
 for i in range(4):  # mass dial, unit selector, mode selector, precision dial
-    x = 0.12 + 0.13 * i
-    cylinder(f"GEO_ConsoleDial_{i + 1:02d}", 0.04, 0.035, (x, CONSOLE_Y + 0.04, 0.935), M_TITANIUM, vertices=32,
-             rotation=(panel_tilt, 0, 0))
+    location = PANEL_CENTRE + panel_rotation.to_3x3() @ Vector((0.12 + 0.13 * i, 0.12, 0.026))
+    dial = cylinder(f"GEO_ConsoleDial_{i + 1:02d}", 0.04, 0.035, location, M_TITANIUM, vertices=32, rotation=(panel_tilt, 0, 0))
+    pointer = box(f"DETAIL_ConsoleDialPointer_{i + 1:02d}", (0.007, 0.03, 0.003),
+                  location + panel_rotation.to_3x3() @ Vector((0, 0.021, 0.0185)), M_CERAMIC, collection="DETAIL", bevel=0.0,
+                  rotation=(panel_tilt, 0, 0))
+    pointer.parent = dial
+    pointer.matrix_parent_inverse = dial.matrix_world.inverted()
+    DIAL_LOCATIONS.append(location)
+# Buttons sit on the sloped panel, base 2 mm into its top face. In v0.2 they were placed at the
+# panel centre's height, which left them floating 1.6 cm above the surface (VIS-013).
 for i, label in enumerate(("Run", "Reset")):
-    box(f"GEO_ConsoleButton_{label}", (0.11, 0.07, 0.02), (0.18 + 0.2 * i, CONSOLE_Y - 0.1, 0.9), M_CERAMIC, bevel=0.004,
-        rotation=(panel_tilt, 0, 0))
+    location = PANEL_CENTRE + panel_rotation.to_3x3() @ Vector((0.18 + 0.2 * i, -0.035, PANEL_TOP + 0.01 - 0.002))
+    box(f"GEO_ConsoleButton_{label}", (0.11, 0.07, 0.02), location, M_CERAMIC, bevel=0.004, rotation=(panel_tilt, 0, 0))
+    BUTTON_LOCATIONS[label] = location
 
 # ---------------------------------------------------------------- collision proxies (Unreal UCX_ convention)
 
-def collision(index, owner, size=None, cyl=None, location=(0, 0, 0)):
+def collision(index, owner, size=None, cyl=None, location=(0, 0, 0), rotation=(0, 0, 0), parent=None):
     # Unreal matches UCX_<render mesh>_NN to a render mesh by name, also when it combines
     # the meshes into one asset, so each proxy is named after the part it encloses.
     name = f"UCX_{owner}_{index:02d}"
     if cyl:
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=cyl[0], depth=cyl[1], location=location)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=cyl[0], depth=cyl[1], location=location, rotation=rotation)
     else:
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=location, rotation=rotation)
         bpy.context.active_object.scale = size
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     obj = bpy.context.active_object
     obj.name = name
     obj.display_type = "WIRE"
+    if parent is not None:  # exported with its part
+        obj.parent = parent
+        obj.matrix_parent_inverse = parent.matrix_world.inverted()
     return link(obj, "COLLISION")
 
 
 collision(0, "GEO_Plinth", cyl=(PLINTH_R, 0.24), location=(0, 0, 0.12))
 collision(1, "GEO_CentralColumn", cyl=(0.35, 1.75), location=(0, 0, 0.975))
-collision(2, "GEO_ConsoleDesk", size=(1.4, 0.55, 0.95), location=(0, CONSOLE_Y, 0.475))
+# Up to the desk top only: the panel, dials and buttons above it must stay reachable by the
+# interaction ray (the dials and buttons have their own proxies).
+collision(2, "GEO_ConsoleDesk", size=(1.4, 0.55, 0.88), location=(0, CONSOLE_Y, 0.44))
+for i, location in enumerate(DIAL_LOCATIONS):
+    collision(0, f"GEO_ConsoleDial_{i + 1:02d}", cyl=(0.042, 0.045), location=location, rotation=(panel_tilt, 0, 0),
+              parent=bpy.data.objects[f"GEO_ConsoleDial_{i + 1:02d}"])
+for label, location in BUTTON_LOCATIONS.items():
+    collision(0, f"GEO_ConsoleButton_{label}", size=(0.112, 0.072, 0.024), location=location, rotation=(panel_tilt, 0, 0),
+              parent=bpy.data.objects[f"GEO_ConsoleButton_{label}"])
 
 # ---------------------------------------------------------------- UVs
 
@@ -328,23 +372,42 @@ scene.render.resolution_y = 720
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.view_transform = "AgX"
 
-# ---------------------------------------------------------------- moving parts and sockets
+# ---------------------------------------------------------------- parts and sockets
 
-# The carousel, the balance beam and the pans move in Unreal, so each is exported as its own mesh
-# with its pivot at the origin. The base mesh carries a SOCKET_ empty at each pivot; Unreal's FBX
-# importer turns these into static mesh sockets the exhibit places the moving parts at.
-# export name: (root object, socket name, pivot). The two pans are identical, so one mesh serves
-# both; the right pan is not exported but still has its own hook socket.
-MOVING_PARTS = {
-    "SM_REL001_SampleCarousel": ("GEO_SampleCarousel", "Carousel", bpy.data.objects["GEO_SampleCarousel"].location.copy()),
-    "SM_REL001_BalanceBeam": ("GEO_BalanceBeam", "BalancePivot", bpy.data.objects["GEO_BalanceBeam"].location.copy()),
-    "SM_REL001_BalancePan": ("GEO_BalancePan_L", "PanHook_L", Vector((-0.6, 0, PAN_HOOK_Z))),
+# Parts Unreal moves or lights on their own are exported as separate meshes; the base mesh carries
+# a SOCKET_ empty where each copy goes, which Unreal's FBX importer turns into a static mesh socket.
+# export name: (exported root, export rotation, [(socket, root, pivot), ...]).
+# Copies of one part are identical, so only the first is exported (pivot at the origin, the export
+# rotation undoing its placement); Unreal places every copy at its own socket. Unreal uses socket
+# positions only (validation.md), so the exhibit code applies each copy's rotation itself:
+# the console's panel tilt for dials and buttons, the arc angle for arc segments.
+IDENTITY = Matrix.Identity(4)
+UNTILT = Matrix.Rotation(-panel_tilt, 4, "X")
+ARC_R_MID, ARC_Z_MID = (ARC_R_IN + ARC_R_OUT) / 2, (ARC_Z0 + ARC_Z1) / 2
+PARTS = {
+    "SM_REL001_SampleCarousel": ("GEO_SampleCarousel", IDENTITY,
+                                 [("Carousel", "GEO_SampleCarousel", bpy.data.objects["GEO_SampleCarousel"].location.copy())]),
+    "SM_REL001_BalanceBeam": ("GEO_BalanceBeam", IDENTITY,
+                              [("BalancePivot", "GEO_BalanceBeam", bpy.data.objects["GEO_BalanceBeam"].location.copy())]),
+    # The pans hang from hooks under the beam ends.
+    "SM_REL001_BalancePan": ("GEO_BalancePan_L", IDENTITY,
+                             [("PanHook_L", "GEO_BalancePan_L", Vector((-0.6, 0, PAN_HOOK_Z))),
+                              ("PanHook_R", "GEO_BalancePan_R", Vector((0.6, 0, PAN_HOOK_Z)))]),
+    # Exported centred on +X; Unreal turns each copy to its socket's angle about the column axis.
+    "SM_REL001_EnergyArcSegment": ("GEO_EnergyArc_01", Matrix.Rotation(-ARC_CENTRES[0], 4, "Z"),
+                                   [(f"ArcSegment_{i + 1:02d}", f"GEO_EnergyArc_{i + 1:02d}",
+                                     Vector((math.cos(a) * ARC_R_MID, math.sin(a) * ARC_R_MID, ARC_Z_MID)))
+                                    for i, a in enumerate(ARC_CENTRES)]),
+    # Exported with the turning axis on +Z and the pointer on +Y; Unreal tilts them onto the panel.
+    "SM_REL001_ConsoleDial": ("GEO_ConsoleDial_01", UNTILT,
+                              [(f"ConsoleDial_{i + 1:02d}", f"GEO_ConsoleDial_{i + 1:02d}", loc) for i, loc in enumerate(DIAL_LOCATIONS)]),
+    "SM_REL001_ConsoleButton": ("GEO_ConsoleButton_Run", UNTILT,
+                                [(f"ConsoleButton_{label}", f"GEO_ConsoleButton_{label}", loc) for label, loc in BUTTON_LOCATIONS.items()]),
 }
-EXTRA_SOCKETS = {"PanHook_R": ("GEO_BalancePan_R", Vector((0.6, 0, PAN_HOOK_Z)))}
 # Fixed points: the centre of the console screen's top face, 1 mm above it, where Unreal shows the
 # exhibit panel. The screen is tilted by panel_tilt towards the visitor; Unreal uses that angle too.
 SCREEN_NORMAL = Vector((0, -math.sin(panel_tilt), math.cos(panel_tilt)))
-STATIC_SOCKETS = {"ConsoleScreen": Vector((-0.28, CONSOLE_Y + 0.05, 0.925)) + SCREEN_NORMAL * (0.006 + 0.001)}
+STATIC_SOCKETS = {"ConsoleScreen": SCREEN_CENTRE + SCREEN_NORMAL * (0.006 + 0.001)}
 
 
 def family(root_name):
@@ -352,9 +415,14 @@ def family(root_name):
     return [root] + [o for o in root.children_recursive if o.type == "MESH"]
 
 
+def export_matrix(rotation, pivot):
+    """World to export space: the export rotation, then the pivot to the origin."""
+    return Matrix.Translation(-(rotation @ pivot)) @ rotation
+
+
 sockets = []
-for socket_name, location in ([(n, pivot) for _, n, pivot in MOVING_PARTS.values()]
-                              + [(n, loc) for n, (_, loc) in EXTRA_SOCKETS.items()] + list(STATIC_SOCKETS.items())):
+for socket_name, location in ([(name, pivot) for _, _, placements in PARTS.values() for name, _, pivot in placements]
+                              + list(STATIC_SOCKETS.items())):
     socket = bpy.data.objects.new(f"SOCKET_{socket_name}", None)
     socket.empty_display_type = "ARROWS"
     socket.empty_display_size = 0.15
@@ -374,7 +442,7 @@ def mesh_report(obj):
     return tris, non_manifold
 
 
-report = {"asset": ASSET, "blender": bpy.app.version_string, "status": "procedural detail blockout v0.2 - not final art",
+report = {"asset": ASSET, "blender": bpy.app.version_string, "status": "procedural detail blockout v0.3 - not final art",
           "objects": {}, "totals": {}, "problems": []}
 min_corner = Vector((1e9, 1e9, 1e9))
 max_corner = Vector((-1e9, -1e9, -1e9))
@@ -406,31 +474,41 @@ report["totals"] = {"render_tris": total_tris, "mesh_objects": len(report["objec
                     "bounds_m": [round(v, 3) for v in size], "materials": sorted(m.name for m in bpy.data.materials)}
 
 
-def export_report(objects, pivot):
-    """Triangles, size, materials and bounds minimum relative to the export's pivot."""
+def export_report(objects, to_export):
+    """Triangles, size, materials and bounds minimum in export space (to_export: world to export)."""
     lo, hi, tris, mats = Vector((1e9, 1e9, 1e9)), Vector((-1e9, -1e9, -1e9)), 0, set()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
     for o in objects:
         if o.name.startswith("UCX_"):
             continue
         tris += report["objects"][o.name]["tris"]
         mats.update(m.name for m in o.data.materials if m)
-        for corner in o.bound_box:
-            w = o.matrix_world @ Vector(corner) - pivot
+        # Vertices, not bound_box corners: a rotated export's box of corners is larger than the
+        # mesh's own bounds, which is what Unreal reports.
+        evaluated = o.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        transform = to_export @ o.matrix_world
+        for v in mesh.vertices:
+            w = transform @ v.co
             lo, hi = Vector(map(min, lo, w)), Vector(map(max, hi, w))
+        evaluated.to_mesh_clear()
     return {"render_tris": tris, "bounds_m": [round(v, 3) for v in hi - lo], "bounds_min_m": [round(v, 3) for v in lo],
             "materials": sorted(mats),
             "collision_proxies": sum(1 for o in objects if o.name.startswith("UCX_"))}
 
 
-moving_roots = [root_name for root_name, _, _ in MOVING_PARTS.values()] + [root for root, _ in EXTRA_SOCKETS.values()]
-moving_names = {o.name for root_name in moving_roots for o in family(root_name)}
-base_objects = [o for o in scene.objects if o.type == "MESH" and o.name not in moving_names]
-report["exports"] = {ASSET: export_report(base_objects, Vector((0, 0, 0)))}
-for export_name, (root_name, _, pivot) in MOVING_PARTS.items():
-    report["exports"][export_name] = export_report(family(root_name), pivot)
-# How many times Unreal places each mesh: the pan mesh serves both pans.
-for export_name, entry in report["exports"].items():
-    entry["instances"] = 2 if export_name == "SM_REL001_BalancePan" else 1
+part_names = {o.name for _, _, placements in PARTS.values() for _, root_name, _ in placements for o in family(root_name)}
+base_objects = [o for o in scene.objects if o.type == "MESH" and o.name not in part_names]
+report["exports"] = {ASSET: export_report(base_objects, IDENTITY)}
+report["exports"][ASSET]["instances"] = 1
+for export_name, (root_name, rotation, placements) in PARTS.items():
+    entry = export_report(family(root_name), export_matrix(rotation, placements[0][2]))
+    # How many times Unreal places this mesh (each copy has its own socket).
+    entry["instances"] = len(placements)
+    report["exports"][export_name] = entry
+    for _, copy_root, _ in placements[1:]:
+        if export_report(family(copy_root), IDENTITY)["render_tris"] != entry["render_tris"]:
+            report["problems"].append(f"{copy_root}: not an identical copy of {root_name}")
 report["sockets"] = {s.name[len("SOCKET_"):]: [round(v, 4) for v in s.location] for s in sockets}
 
 # ---------------------------------------------------------------- save, export, render
@@ -454,13 +532,13 @@ def export_fbx(name, objects):
 
 
 export_fbx(ASSET, base_objects + sockets)
-for export_name, (root_name, _, pivot) in MOVING_PARTS.items():
+for export_name, (root_name, rotation, placements) in PARTS.items():
     root = bpy.data.objects[root_name]
-    original = root.location.copy()
-    root.location = original - pivot  # pivot to the origin; children follow their parent
+    original = root.matrix_world.copy()
+    root.matrix_world = export_matrix(rotation, placements[0][2]) @ original  # children follow their parent
     bpy.context.view_layer.update()
     export_fbx(export_name, family(root_name))
-    root.location = original
+    root.matrix_world = original
     bpy.context.view_layer.update()
 
 export_objects = [o for o in scene.objects if o.type == "MESH"]

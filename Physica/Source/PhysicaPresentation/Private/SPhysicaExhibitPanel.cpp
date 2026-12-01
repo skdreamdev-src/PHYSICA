@@ -64,6 +64,99 @@ namespace
 		}
 		return !Text.IsEmpty() && LexTryParseString(Out, *Text) && FMath::IsFinite(Out);
 	}
+
+	/** Raised exponents are drawn at this fraction of the text size. */
+	constexpr float SuperscriptScale = 0.7f;
+
+	using FWrapGroup = TArray<FTextRun>;
+
+	/** The group's last piece that is not only spaces, or null. */
+	const FTextRun* LastVisiblePiece(const FWrapGroup& Group)
+	{
+		for (int32 Index = Group.Num() - 1; Index >= 0; --Index)
+		{
+			if (!Group[Index].Text.TrimStartAndEnd().IsEmpty())
+			{
+				return &Group[Index];
+			}
+		}
+		return nullptr;
+	}
+
+	/** A unit written after a number, e.g. "J", "kg", "m/s": short and starting with a letter. */
+	bool IsUnitWord(const FString& Word)
+	{
+		const FString Trimmed = Word.TrimStartAndEnd();
+		return !Trimmed.IsEmpty() && Trimmed.Len() <= 4 && FChar::IsAlpha(Trimmed[0]);
+	}
+
+	/**
+	 * Groups of pieces that must stay on one line when text with exponents wraps: a quantity such
+	 * as "4.494 x 10^13 J" never breaks (not around the multiplication sign, not between 10 and
+	 * its exponent, not before the unit); other words break at spaces. A first render wrapped the
+	 * unit of a result onto a line of its own (visual review 2026-12-01).
+	 */
+	TArray<FWrapGroup> MakeWrapGroups(const TArray<FTextRun>& Runs)
+	{
+		constexpr TCHAR Times = TCHAR(0x00D7);
+		TArray<FWrapGroup> Groups;
+		auto Glue = [&Groups, Times](const FString& Word)
+		{
+			if (Groups.Num() == 0)
+			{
+				return false;
+			}
+			const FString Trimmed = Word.TrimStartAndEnd();
+			const FTextRun* Previous = LastVisiblePiece(Groups.Last());
+			return Trimmed.IsEmpty()
+				|| (Previous && Previous->Text.TrimEnd().EndsWith(FString(1, &Times)))
+				|| Trimmed.StartsWith(FString(1, &Times))
+				|| (Previous && Previous->bSuperscript && IsUnitWord(Word));
+		};
+		for (const FTextRun& Run : Runs)
+		{
+			if (Run.bSuperscript)
+			{
+				// An exponent belongs to the number before it unless a space separates them.
+				if (Groups.Num() > 0 && Groups.Last().Num() > 0 && !Groups.Last().Last().Text.EndsWith(TEXT(" ")))
+				{
+					Groups.Last().Add(Run);
+				}
+				else
+				{
+					Groups.Add({ Run });
+				}
+				continue;
+			}
+			FString Word;
+			auto Flush = [&]()
+			{
+				if (Word.IsEmpty())
+				{
+					return;
+				}
+				if (Glue(Word))
+				{
+					Groups.Last().Add({ Word, false });
+				}
+				else
+				{
+					Groups.Add({ FTextRun{ Word, false } });
+				}
+				Word.Reset();
+			};
+			for (const TCHAR Character : Run.Text)
+			{
+				Word.AppendChar(Character);
+				if (Character == TEXT(' '))
+				{
+					Flush();
+				}
+			}
+			Flush();
+		}
+		return Groups;
+	}
 }
 
 void SPhysicaExhibitPanel::Construct(const FArguments& InArgs)
@@ -71,7 +164,7 @@ void SPhysicaExhibitPanel::Construct(const FArguments& InArgs)
 	Exhibit = InArgs._Exhibit;
 	TextScale = FMath::Clamp(InArgs._TextScale, Physica::Tokens::MinTextScale, Physica::Tokens::MaxTextScale);
 	bHighContrast = InArgs._bHighContrast;
-	bWide = InArgs._bWide;
+	Layout = InArgs._Layout;
 	const FLinearColor Focus = Color(EPhysicaColorRole::Focus).GetSpecifiedColor();
 	NormalButtonStyle = MakeButtonStyle(Color(EPhysicaColorRole::SurfaceRaised).GetSpecifiedColor(), Color(EPhysicaColorRole::TextSecondary).GetSpecifiedColor(), Focus);
 	SelectedButtonStyle = MakeButtonStyle(Focus, Focus, Color(EPhysicaColorRole::TextPrimary).GetSpecifiedColor());
@@ -115,6 +208,12 @@ void SPhysicaExhibitPanel::Refresh()
 	Model = Target ? Target->GetPanelModel() : MakeUnavailablePanelModel(TEXT(""));
 	Root->ClearChildren();
 
+	if (Layout == EPhysicaPanelLayout::Console)
+	{
+		BuildConsoleLayout();
+		return;
+	}
+
 	Root->AddSlot().AutoHeight()[ MakeText(Model.Title, EPhysicaTextStyle::Title, EPhysicaColorRole::TextPrimary, true) ];
 	if (!Model.FidelityLabel.IsEmpty())
 	{
@@ -123,35 +222,11 @@ void SPhysicaExhibitPanel::Refresh()
 			MakeText(FText::Format(LOCTEXT("Fidelity", "Model: {0}"), Model.FidelityLabel), EPhysicaTextStyle::Caption, EPhysicaColorRole::TextSecondary)
 		];
 	}
-
 	if (Model.Status == EPanelStatus::Unavailable)
 	{
 		Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeStatusSection() ];
 		return;
 	}
-
-	if (bWide)
-	{
-		Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)
-		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0, 0, Spacing(4), 0)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ MakeModeSection() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeInputSection() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeActionSection() ]
-			]
-			+ SHorizontalBox::Slot().FillWidth(1.f)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ MakeStatusSection() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeResultSection() ]
-			]
-		];
-		return;
-	}
-
 	Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeModeSection() ];
 	Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeInputSection() ];
 	Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeActionSection() ];
@@ -159,13 +234,132 @@ void SPhysicaExhibitPanel::Refresh()
 	Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeResultSection() ];
 }
 
+void SPhysicaExhibitPanel::BuildConsoleLayout()
+{
+	// Large type only (VIS-005): labels and messages at the Title size, values the dial changes at
+	// the Display size. The dials and buttons below the screen are the controls, so the screen
+	// marks which value the mass dial changes instead of drawing buttons.
+	constexpr EPhysicaTextStyle Text = EPhysicaTextStyle::Title;
+	const FPanelModeOption* Mode = Model.Modes.FindByPredicate([](const FPanelModeOption& M) { return M.bSelected; });
+
+	TSharedRef<SWrapBox> Header = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(Spacing(3), 0.f));
+	Header->AddSlot()[ MakeText(Mode ? Mode->Title : Model.Title, Text, EPhysicaColorRole::TextPrimary, true) ];
+	if (!Model.FidelityLabel.IsEmpty())
+	{
+		Header->AddSlot()[ MakeText(Model.FidelityLabel, Text, EPhysicaColorRole::TextSecondary) ];
+	}
+	Root->AddSlot().AutoHeight()[ Header ];
+
+	if (Model.Status == EPanelStatus::Unavailable)
+	{
+		Root->AddSlot().AutoHeight().Padding(0, Spacing(3), 0, 0)[ MakeStatusSection() ];
+		return;
+	}
+
+	TSharedRef<SVerticalBox> Inputs = SNew(SVerticalBox);
+	for (const FPanelInputRow& Row : Model.Inputs)
+	{
+		TSharedRef<SHorizontalBox> Heading = SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ MakeText(Row.Label, Text, EPhysicaColorRole::TextSecondary) ];
+		if (Row.Id == Model.DialInputId)
+		{
+			// Text and a filled tag, not colour alone (docs/03).
+			Heading->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Spacing(1), 0, 0, 0)
+			[
+				SNew(SBorder)
+				.BorderImage(&WhiteBrush())
+				.BorderBackgroundColor(Color(EPhysicaColorRole::Focus))
+				.Padding(FMargin(Spacing(1), 0.f))
+				[
+					MakeText(LOCTEXT("DialTag", "Mass dial"), Text, EPhysicaColorRole::Background, true)
+				]
+			];
+		}
+		Inputs->AddSlot().AutoHeight()[ Heading ];
+		Inputs->AddSlot().AutoHeight()[ MakeText(Row.ValueText, EPhysicaTextStyle::Display, EPhysicaColorRole::TextPrimary, true) ];
+		if (Row.bHasProblem)
+		{
+			Inputs->AddSlot().AutoHeight()[ MakeText(FText::Format(LOCTEXT("Problem", "! {0}"), Row.ProblemMessage), Text, EPhysicaColorRole::Error) ];
+		}
+		Inputs->AddSlot().AutoHeight()[ SNew(SBox).HeightOverride(Spacing(1)) ];
+	}
+	Inputs->AddSlot().AutoHeight()
+	[
+		MakeText(FText::Format(LOCTEXT("SigFigs", "Significant figures: {0}"), FText::AsNumber(Model.SignificantFigures)), Text, EPhysicaColorRole::TextSecondary)
+	];
+
+	TSharedRef<SVerticalBox> Results = SNew(SVerticalBox);
+	for (const FPanelOutputRow& Row : Model.Outputs)
+	{
+		Results->AddSlot().AutoHeight()[ MakeText(Row.Label, Text, EPhysicaColorRole::TextSecondary) ];
+		Results->AddSlot().AutoHeight().Padding(0, 0, 0, Spacing(1))[ MakeText(Row.ValueText, Text, EPhysicaColorRole::TextPrimary, true) ];
+	}
+
+	Root->AddSlot().AutoHeight().Padding(0, Spacing(2), 0, 0)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0, 0, Spacing(4), 0)[ Inputs ]
+		+ SHorizontalBox::Slot().FillWidth(1.f)[ Results ]
+	];
+	if (!Model.SubstitutedEquation.IsEmpty())
+	{
+		Root->AddSlot().AutoHeight().Padding(0, Spacing(1), 0, 0)[ MakeText(Model.SubstitutedEquation, Text, EPhysicaColorRole::TextPrimary) ];
+	}
+	if (!Model.ArcScaleText.IsEmpty())
+	{
+		Root->AddSlot().AutoHeight().Padding(0, Spacing(1), 0, 0)[ MakeText(Model.ArcScaleText, Text, EPhysicaColorRole::TextSecondary) ];
+	}
+	Root->AddSlot().AutoHeight().Padding(0, Spacing(1), 0, 0)[ MakeStatusSection() ];
+}
+
+float SPhysicaExhibitPanel::FontPx(EPhysicaTextStyle Style) const
+{
+	return Physica::Tokens::GetFontSizePx(Style, TextScale) * (Layout == EPhysicaPanelLayout::Console ? ConsoleTextFactor : 1.f);
+}
+
+float SPhysicaExhibitPanel::GetSmallestFontPx() const
+{
+	// Console: everything is Title or Display. Desktop: captions are the smallest.
+	return FontPx(Layout == EPhysicaPanelLayout::Console ? EPhysicaTextStyle::Title : EPhysicaTextStyle::Caption);
+}
+
+FSlateFontInfo SPhysicaExhibitPanel::Font(EPhysicaTextStyle Style, bool bBold, float Factor) const
+{
+	return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", PointsFromPixels(FontPx(Style) * Factor));
+}
+
 TSharedRef<SWidget> SPhysicaExhibitPanel::MakeText(const FText& Text, EPhysicaTextStyle Style, EPhysicaColorRole Role, bool bBold) const
 {
-	return SNew(STextBlock)
-		.Text(Text)
-		.Font(FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", PointsFromPixels(Physica::Tokens::GetFontSizePx(Style, TextScale))))
-		.ColorAndOpacity(Color(Role))
-		.AutoWrapText(true);
+	const TArray<FTextRun> Runs = SplitExponents(Text.ToString());
+	if (!Runs.ContainsByPredicate([](const FTextRun& Run) { return Run.bSuperscript; }))
+	{
+		return SNew(STextBlock)
+			.Text(Text)
+			.Font(Font(Style, bBold))
+			.ColorAndOpacity(Color(Role))
+			.AutoWrapText(true);
+	}
+
+	// Raised exponents (VIS-007): "10" followed by a smaller exponent aligned to the top of the line.
+	TSharedRef<SWrapBox> Box = SNew(SWrapBox).UseAllottedSize(true);
+	for (const TArray<FTextRun>& Group : MakeWrapGroups(Runs))
+	{
+		TSharedRef<SHorizontalBox> Pieces = SNew(SHorizontalBox);
+		for (const FTextRun& Piece : Group)
+		{
+			Pieces->AddSlot().AutoWidth().VAlign(Piece.bSuperscript ? VAlign_Top : VAlign_Bottom)
+			[
+				SNew(STextBlock)
+				.Text(FText::FromString(Piece.Text))
+				.Font(Font(Style, bBold, Piece.bSuperscript ? SuperscriptScale : 1.f))
+				.ColorAndOpacity(Color(Role))
+			];
+		}
+		Box->AddSlot()[ Pieces ];
+	}
+	// Screen readers and tooltips get the plain text with "^", which reads unambiguously.
+	Box->SetToolTipText(Text);
+	return Box;
 }
 
 TSharedRef<SWidget> SPhysicaExhibitPanel::MakeButton(const FText& Label, bool bSelected, bool bEnabled, TFunction<void()> OnClick) const
@@ -239,7 +433,7 @@ TSharedRef<SWidget> SPhysicaExhibitPanel::MakeInputSection() const
 			[
 				SNew(SEditableTextBox)
 				.Text(FText::FromString(FString::SanitizeFloat(Row.DisplayValue)))
-				.Font(FCoreStyle::GetDefaultFontStyle("Regular", PointsFromPixels(Physica::Tokens::GetFontSizePx(EPhysicaTextStyle::Body, TextScale))))
+				.Font(Font(EPhysicaTextStyle::Body, false))
 				.SelectAllTextWhenFocused(true)
 				.ToolTipText(Row.ValueText)
 				.OnTextCommitted_Lambda([this, Id](const FText& Text, ETextCommit::Type) { CommitInput(Id, Text); })
@@ -301,7 +495,7 @@ TSharedRef<SWidget> SPhysicaExhibitPanel::MakeStatusSection() const
 	const EPhysicaColorRole Role = bProblem ? EPhysicaColorRole::Error
 		: Model.Status == EPanelStatus::Succeeded ? EPhysicaColorRole::Success : EPhysicaColorRole::TextSecondary;
 	const FText Message = bProblem ? FText::Format(LOCTEXT("Problem", "! {0}"), Model.StatusMessage) : Model.StatusMessage;
-	return MakeText(Message, EPhysicaTextStyle::Body, Role);
+	return MakeText(Message, Layout == EPhysicaPanelLayout::Console ? EPhysicaTextStyle::Title : EPhysicaTextStyle::Body, Role);
 }
 
 TSharedRef<SWidget> SPhysicaExhibitPanel::MakeResultSection() const
@@ -325,6 +519,10 @@ TSharedRef<SWidget> SPhysicaExhibitPanel::MakeResultSection() const
 	{
 		Box->AddSlot().AutoHeight().Padding(0, Spacing(2), 0, 0)[ MakeText(Model.SubstitutedEquation, EPhysicaTextStyle::Body, EPhysicaColorRole::TextPrimary) ];
 	}
+	if (!Model.ArcScaleText.IsEmpty())
+	{
+		Box->AddSlot().AutoHeight().Padding(0, Spacing(1), 0, 0)[ MakeText(Model.ArcScaleText, EPhysicaTextStyle::Caption, EPhysicaColorRole::TextSecondary) ];
+	}
 	return Box;
 }
 
@@ -335,7 +533,7 @@ FSlateColor SPhysicaExhibitPanel::Color(EPhysicaColorRole Role) const
 
 float SPhysicaExhibitPanel::Spacing(int32 Step) const
 {
-	return Physica::Tokens::GetSpacingPx(Step) * TextScale;
+	return Physica::Tokens::GetSpacingPx(Step) * TextScale * (Layout == EPhysicaPanelLayout::Console ? ConsoleTextFactor : 1.f);
 }
 
 void SPhysicaExhibitPanel::CommitInput(FName InputId, const FText& Text) const

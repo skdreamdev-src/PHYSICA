@@ -12,18 +12,19 @@ CLAUDE.md §5 lists nine logical systems. All nine now exist as modules (Physica
 
 | Module | Type | Depends on | Responsibility |
 |---|---|---|---|
-| `Physica` | Runtime (primary) | Engine, InputCore, EnhancedInput, all Physica modules (private) | Framework assembly: game mode, pawns, maps. Contains nothing yet. |
+| `Physica` | Runtime (primary) | Engine, InputCore, EnhancedInput; Slate, SlateCore, UMG and all Physica modules (private) | Framework assembly: `APhysicaGameMode` (the project default), the desktop visitor `APhysicaVisitorCharacter` with its Enhanced Input bindings, and `APhysicaPlayerController` (cursor, desktop panel, control hints). |
 | `PhysicaCore` | Runtime | Core, CoreUObject, DeveloperSettings; Json and JsonUtilities (private) | Constants, units, display formatting, IDs, `LogPhysica`, project settings, versioned save system. Does **not** depend on Engine. |
 | `PhysicaPhysics` | Runtime | Core, PhysicaCore | Pure calculation services: `Relativity/MassEnergy` (REL-001) and `PhysicaWorldPhysics` (one signature experiment per world, D-016), with shared error codes in `PhysicaPhysicsError.h`. Has no UObjects and no presentation code. |
 | `PhysicaExperiments` | Runtime | Core, CoreUObject, PhysicaCore; Json and PhysicaPhysics (private) | Experiment definitions, validation, model registry, evaluation, data-driven tests. |
 | `PhysicaInteraction` | Runtime | Core, CoreUObject, PhysicaCore | `IPhysicaInteractable` and the platform-independent `FPhysicaInteractionDriver`. |
-| `PhysicaPresentation` | Runtime | Core, CoreUObject, Engine, Slate, SlateCore, UMG, PhysicaCore, PhysicaExperiments; PhysicaEducation, Json, RHI (private) | UI design tokens with WCAG contrast rules; the data mappings behind exhibit visuals (proportional energy scale, mass accounting, graphs, beam tilt); the exhibit panel model and its Slate widget (desktop overlay and world-space console screen); exhibit actors (`APhysicaMassEnergyExhibit`) that apply them to the hero models; the dev-only `Physica.Showcase` capture command (compiled out of Shipping, D-017). Uses precise floating point. |
+| `PhysicaPresentation` | Runtime | Core, CoreUObject, Engine, Slate, SlateCore, UMG, PhysicaCore, PhysicaExperiments, PhysicaInteraction; PhysicaEducation, Json, RHI (private) | UI design tokens with WCAG contrast rules; the data mappings behind exhibit visuals (proportional energy scale and arc segments, mass accounting, graphs, beam tilt); the exhibit panel model and its Slate widget (desktop and console layouts, raised exponents); exhibit actors (`APhysicaMassEnergyExhibit`) that apply them to the hero models; the console controls (`UPhysicaConsoleControlComponent`); the material-state contract (`PhysicaMaterialState.h`); the dev-only `Physica.Showcase` capture command (compiled out of Shipping, D-017). Uses precise floating point. |
 | `PhysicaEducation` | Runtime | Core, CoreUObject, Engine, PhysicaCore, PhysicaExperiments; Json (private) | WebVTT captions, narration-line status, lesson and glossary data, `FPhysicaLessonRunner`, the release gate, and the content catalog (`FPhysicaContentCatalog`, loaded once per game instance by `UPhysicaContentSubsystem`). |
 | `PhysicaAudio` | Runtime | Core, CoreUObject, Engine, DeveloperSettings, PhysicaCore | Bus gain rules (master, mute, optional ducking) and routing to Sound Classes through a Sound Mix configured in project settings. |
 | `PhysicaXR` | Runtime | Core, PhysicaCore | VR comfort rules: snap turn, teleport validation, constant-speed locomotion, opt-in vignette. No XR plugin until D-007. |
-| `PhysicaTests` | DeveloperTool | all of the above, plus Engine | Automation tests. Never part of a Shipping build. |
+| `PhysicaEditor` | Editor | Engine, RHI, UnrealEd, MaterialEditor, AssetRegistry, Json, PhysicaCore, PhysicaPresentation | Commandlets that build assets from repository data: `PhysicaBuildMaterials` (master materials and an exhibit's material instances) and `PhysicaBuildSliceMap` (the slice map). Never part of a Game or Shipping build. |
+| `PhysicaTests` | DeveloperTool | all of the above, plus Engine, EngineSettings, InputCore, EnhancedInput | Automation tests. Never part of a Shipping build. |
 
-Dependencies only point downward: Core ← Physics ← Experiments ← Education ← Presentation, and Core ← Interaction, Audio, XR. Nothing depends on the primary module. Physics calculations live in exactly one place (CLAUDE.md §4), and Blueprints never hold equations.
+Dependencies only point downward: Core ← Physics ← Experiments ← Education ← Presentation, and Core ← Interaction ← Presentation, Audio, XR. Only the tests depend on the primary module. Physics calculations live in exactly one place (CLAUDE.md §4), and Blueprints never hold equations.
 
 ## 2. Experiment data
 
@@ -92,7 +93,9 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
 ## 5. Interaction
 
 - **One driver per input source:** `FPhysicaInteractionDriver` runs the lifecycle for the mouse or for each VR hand.
-- **Thin adapters:** the desktop and OpenXR adapters (P1-007, P1-008) will only translate input into driver calls, so exhibit logic is written once against `IPhysicaInteractable`.
+- **Thin adapters:** the desktop and OpenXR adapters (P1-007, P1-008) only translate input into driver calls, so exhibit logic is written once against `IPhysicaInteractable`.
+- **Desktop adapter (P1-007, 2026-12-01):** `APhysicaVisitorCharacter` points its `UPhysicaRayInteractorComponent` through the mouse cursor (the view centre for a gamepad). Its Enhanced Input actions and key mappings are created in code, so there are no input assets to keep in step; a rebinding screen would need them as assets later. The cursor stays visible so the desktop panel and the exhibit's own controls can both be clicked.
+- **Several controls per actor:** each console dial and button is a `UPhysicaConsoleControlComponent` that implements the interface itself, so the ray picks the component rather than the exhibit (the rule the ray interactor already had).
 - **Guarantees:**
   - A begun interaction always receives exactly one `EndInteraction`, with a cancelled flag.
   - The interaction survives focus changes, so a slider drag keeps working off the handle.
@@ -110,6 +113,10 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
   - Each import starts clean, because re-importing over an existing asset keeps its old options.
   - A test per asset compares the result with the Blender report: `Physica.Assets.*`, editor only.
   - Imported meshes keep Nanite off and one LOD until the target hardware is known.
+- **Materials (2026-12-01):** the `PhysicaBuildMaterials` commandlet (module `PhysicaEditor`, run by `scripts/Build-ArtMaterials.ps1`) builds three master materials in C++ (opaque surface, translucent glass, emissive indicator) and one instance per Blender material from the asset's `unreal_materials.json`. No Python editor plugin is needed.
+  - The exhibit swaps the importer's flat materials for these instances by slot name at construction, so a re-import never loses them.
+  - Per-component state (an arc segment lit, a control's focus accent) is one **custom primitive data** value read by the masters (`PhysicaMaterialState.h`), so no dynamic material instances are created.
+- **Slice map:** `PhysicaBuildSliceMap` (`scripts/Build-SliceMap.ps1`) builds `/Game/Maps/L_REL001_Observatory` from the engine's lit template: the exhibit, the player start, and review lighting for World 06 (deep blue backdrop, dark floor, key light). The map holds placement only.
 - **Rendering:** the template defaults are kept: DX12, SM6 targeted, virtual shadow maps on, no static lighting.
   - The choices of forward vs. deferred shading and Lumen/Nanite for VR wait for D-006 and D-007.
   - Consequence: packaged builds cook SM6 shaders only, so **a packaged build will not render on this machine's Intel UHD 630**, which supports SM5 only. The editor runs here at SM5.
@@ -124,6 +131,7 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
 - **Commands:**
   - `D:\PHYSICA\scripts\Build-Physica.ps1 [-Target Editor|Game] [-Configuration ...] [-Clean]`
   - `D:\PHYSICA\scripts\Test-Physica.ps1 [-Filter Physica.] [-SkipBuild] [-SkipPython]`
+  - Content, in order: `Import-ArtAsset.ps1 -Asset <folder>`, `Build-ArtMaterials.ps1 -Asset <folder>`, `Build-SliceMap.ps1`; then `Capture-Showcase.ps1 [-Set desktop|vr|play|all]` to render (D-017).
 - **Logs and reports:** these go to `TestResults/<kind>-<timestamp>/`, which Git ignores.
 
 ## 8. Source hygiene

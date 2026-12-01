@@ -119,6 +119,48 @@ namespace Physica::Presentation
 		return Model;
 	}
 
+	TArray<FTextRun> SplitExponents(const FString& Text)
+	{
+		TArray<FTextRun> Runs;
+		FString Plain;
+		auto IsSign = [](TCHAR C) { return C == TEXT('-') || C == TEXT('+') || C == TCHAR(0x2212); };
+		int32 Index = 0;
+		while (Index < Text.Len())
+		{
+			if (Text[Index] == TEXT('^'))
+			{
+				int32 End = Index + 1;
+				if (End < Text.Len() && IsSign(Text[End]))
+				{
+					++End;
+				}
+				const int32 DigitsStart = End;
+				while (End < Text.Len() && FChar::IsDigit(Text[End]))
+				{
+					++End;
+				}
+				if (End > DigitsStart)
+				{
+					if (!Plain.IsEmpty())
+					{
+						Runs.Add({ MoveTemp(Plain), false });
+						Plain.Reset();
+					}
+					Runs.Add({ Text.Mid(Index + 1, End - Index - 1), true });
+					Index = End;
+					continue;
+				}
+			}
+			Plain.AppendChar(Text[Index]);
+			++Index;
+		}
+		if (!Plain.IsEmpty())
+		{
+			Runs.Add({ MoveTemp(Plain), false });
+		}
+		return Runs;
+	}
+
 	FExhibitPanelModel MakeUnavailablePanelModel(const FString& ExperimentId)
 	{
 		FExhibitPanelModel Model;

@@ -2,7 +2,7 @@
 """Turn a Capture-Showcase run into gallery assets for review (D-017).
 
 For TestResults/visual-<stamp>/ it writes gallery/:
-  * <shot>.jpg for each desktop shot (max 1600 px wide);
+  * <shot>.jpg for each desktop and play shot (max 1600 px wide);
   * <pair>.jpg for each VR pair: left and right eye side by side (cross-check stereo);
   * gallery.json: one record per image with the manifest's camera and exhibit state.
 
@@ -29,7 +29,9 @@ def save_jpeg(image: Image.Image, path: Path) -> None:
 
 def record(shot: dict, file_name: str, **extra) -> dict:
     keys = ("description", "mode", "beam_tilt_deg", "panel_status", "panel_message", "fidelity", "inputs", "outputs",
-            "equation", "eye_cm", "target_cm", "horizontal_fov_deg", "desktop_panel_shown")
+            "equation", "eye_cm", "target_cm", "horizontal_fov_deg", "desktop_panel_shown", "arc_lit_segments",
+            "arc_scale", "mass_dial_input", "carousel_yaw_deg", "console_min_text_deg", "material_slots",
+            "material_slots_built", "pressed", "pointer_focus", "pawn", "map")
     entry = {"file": file_name, "name": shot["name"]}
     entry.update({k: shot[k] for k in keys if k in shot})
     entry.update(extra)
@@ -46,18 +48,18 @@ def main() -> int:
     entries = []
     renderer = None
 
-    for set_name in ("desktop", "vr"):
+    for set_name in ("desktop", "vr", "play"):
         manifest_path = run / set_name / "manifest.json"
         if not manifest_path.is_file():
             continue
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         renderer = renderer or f"{manifest.get('rhi', '?')} on {manifest.get('adapter', '?')}"
         shots = manifest["shots"]
-        if set_name == "desktop":
+        if set_name in ("desktop", "play"):
             for shot in shots:
                 name = f"{shot['name']}.jpg"
                 save_jpeg(Image.open(run / set_name / shot["file"]), out / name)
-                entries.append(record(shot, name, set="desktop"))
+                entries.append(record(shot, name, set=set_name))
             continue
         # VR: pair <name>_L / <name>_R into one side-by-side image.
         by_pair: dict[str, dict[str, dict]] = {}

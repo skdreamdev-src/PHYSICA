@@ -3,7 +3,10 @@
     "export/SM_REL001_MassEnergyObservatory.fbx",
     "export/SM_REL001_SampleCarousel.fbx",
     "export/SM_REL001_BalanceBeam.fbx",
-    "export/SM_REL001_BalancePan.fbx"
+    "export/SM_REL001_BalancePan.fbx",
+    "export/SM_REL001_EnergyArcSegment.fbx",
+    "export/SM_REL001_ConsoleDial.fbx",
+    "export/SM_REL001_ConsoleButton.fbx"
   ],
   "destination": "/Game/Art/Exhibits/REL001",
   "validation_test": "Physica.Assets.REL001",

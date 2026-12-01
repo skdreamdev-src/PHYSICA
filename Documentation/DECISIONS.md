@@ -277,3 +277,15 @@ Code for the desktop and XR adapters can be written and compiled early, but it w
 - Audio of any kind.
 
 **Consequence:** visual work can now be reviewed from screenshots (CLAUDE.md §1.3: "inspected" means these images were looked at, and the review says so). A release still needs at least one run on target-class hardware and a headset before the VR rows of the acceptance matrix can pass.
+
+**Update (2026-12-01, later the same day):**
+- Renders now use the slice map `L_REL001_Observatory`. It has review lighting for World 06: a deep blue backdrop, a dark floor, a 10-lux key light and a fixed exposure, so the images do not change with auto exposure.
+- A third set, **play**, renders the game as a desktop visitor sees it: the visitor's own camera, the HUD and the panel. It presses a console button through the visitor's own interaction ray.
+- Each shot's manifest now also records:
+  - the arc reading;
+  - the input the mass dial changes;
+  - how many material slots use built materials;
+  - the apparent size of the console's smallest text from that eye, in degrees.
+
+  So legibility is measured, not estimated.
+- `-Offscreen` renders without a window. A windowed capture blocks at start-up while the Remote Desktop session is disconnected, so unattended renders use this switch.

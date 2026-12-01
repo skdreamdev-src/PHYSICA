@@ -2,7 +2,7 @@
 
 **Source brief:** docs/assets/CUSTOM_MODEL_BRIEFS.md PH-REL-001.
 **Exhibit:** EXP-REL-001 (World 06 Relativity, flagship).
-**Status:** v0.2 procedural detail blockout. Not final hero art (CLAUDE.md 1.1).
+**Status:** v0.3 procedural detail blockout (arc segments, dials and buttons are separate meshes Unreal drives). Not final hero art (CLAUDE.md 1.1).
 
 ## Purpose
 
@@ -20,7 +20,7 @@ A circular precision instrument where visitors set a mass and compare initial an
 | Balance beam, pans and counterweights | Compares initial and final mass | Tilts about its centre (own pivot) |
 | Capsule chamber: thin-walled glass with end caps and stays | Transparent protective enclosure around the sample | No |
 | Sample capsule | The mass being measured | Swappable |
-| Console: desk 0.85 m with knee space, angled panel, screen, 4 dials (mass, unit, mode, precision), Run and Reset | Tactile controls; usable standing or seated | Dials and buttons are separate meshes |
+| Console: desk 0.85 m with knee space, angled panel, 60 × 35 cm screen, 4 dials (mass, unit, mode, precision), Run and Reset | Tactile controls; usable standing or seated; they operate the experiment (VIS-006) | Dials turn and buttons press (separate meshes) |
 
 ## Scale and orientation
 

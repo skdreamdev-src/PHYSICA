@@ -1,7 +1,7 @@
 {
   "asset": "SM_REL001_MassEnergyObservatory",
   "blender": "5.3.0",
-  "status": "procedural detail blockout v0.2 - not final art",
+  "status": "procedural detail blockout v0.3 - not final art",
   "objects": {
     "DETAIL_CalibrationRingScale": {
       "collection": "DETAIL",
@@ -99,6 +99,46 @@
       "non_manifold_edges": 0,
       "materials": [
         "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ConsoleDialPointer_01": {
+      "collection": "DETAIL",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ConsoleDialPointer_02": {
+      "collection": "DETAIL",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ConsoleDialPointer_03": {
+      "collection": "DETAIL",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ConsoleDialPointer_04": {
+      "collection": "DETAIL",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
       ],
       "uv_layers": 1,
       "scale_applied": true
@@ -691,9 +731,57 @@
       "uv_layers": 1,
       "scale_applied": true
     },
+    "UCX_GEO_ConsoleButton_Reset_00": {
+      "collection": "COLLISION",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_GEO_ConsoleButton_Run_00": {
+      "collection": "COLLISION",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
     "UCX_GEO_ConsoleDesk_02": {
       "collection": "COLLISION",
       "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_GEO_ConsoleDial_01_00": {
+      "collection": "COLLISION",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_GEO_ConsoleDial_02_00": {
+      "collection": "COLLISION",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_GEO_ConsoleDial_03_00": {
+      "collection": "COLLISION",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_GEO_ConsoleDial_04_00": {
+      "collection": "COLLISION",
+      "tris": 44,
       "non_manifold_edges": 0,
       "materials": [],
       "uv_layers": 1,
@@ -709,9 +797,9 @@
     }
   },
   "totals": {
-    "render_tris": 32508,
-    "mesh_objects": 71,
-    "collision_proxies": 3,
+    "render_tris": 32556,
+    "mesh_objects": 81,
+    "collision_proxies": 9,
     "bounds_m": [
       4.2,
       5.125,
@@ -727,19 +815,22 @@
       "M_REL001_SatinTitanium",
       "M_REL001_TactilePolymer"
     ],
-    "export/SM_REL001_MassEnergyObservatory.fbx": 1263292,
+    "export/SM_REL001_MassEnergyObservatory.fbx": 829132,
     "export/SM_REL001_SampleCarousel.fbx": 88844,
     "export/SM_REL001_BalanceBeam.fbx": 43196,
     "export/SM_REL001_BalancePan.fbx": 30076,
-    "export/SM_REL001_MassEnergyObservatory.glb": 1315208,
-    "preview/preview.png": 998134,
-    "preview/preview_clay.png": 1038292,
-    "source.blend": 356394
+    "export/SM_REL001_EnergyArcSegment.fbx": 29548,
+    "export/SM_REL001_ConsoleDial.fbx": 31324,
+    "export/SM_REL001_ConsoleButton.fbx": 24988,
+    "export/SM_REL001_MassEnergyObservatory.glb": 1321504,
+    "preview/preview.png": 998362,
+    "preview/preview_clay.png": 1037702,
+    "source.blend": 362617
   },
   "problems": [],
   "exports": {
     "SM_REL001_MassEnergyObservatory": {
-      "render_tris": 27556,
+      "render_tris": 20348,
       "bounds_m": [
         4.2,
         5.125,
@@ -753,7 +844,6 @@
       "materials": [
         "M_REL001_Ceramic",
         "M_REL001_ConsoleScreen",
-        "M_REL001_EnergyArcData",
         "M_REL001_EngravedGold",
         "M_REL001_GraphiteComposite",
         "M_REL001_ProtectiveGlass",
@@ -768,12 +858,12 @@
       "bounds_m": [
         1.24,
         1.24,
-        0.092
+        0.093
       ],
       "bounds_min_m": [
         -0.62,
         -0.62,
-        -0.017
+        -0.018
       ],
       "materials": [
         "M_REL001_Ceramic",
@@ -818,6 +908,61 @@
       ],
       "collision_proxies": 0,
       "instances": 2
+    },
+    "SM_REL001_EnergyArcSegment": {
+      "render_tris": 228,
+      "bounds_m": [
+        0.105,
+        0.265,
+        0.14
+      ],
+      "bounds_min_m": [
+        -0.055,
+        -0.133,
+        -0.07
+      ],
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "collision_proxies": 0,
+      "instances": 24
+    },
+    "SM_REL001_ConsoleDial": {
+      "render_tris": 392,
+      "bounds_m": [
+        0.08,
+        0.08,
+        0.037
+      ],
+      "bounds_min_m": [
+        -0.04,
+        -0.04,
+        -0.017
+      ],
+      "materials": [
+        "M_REL001_Ceramic",
+        "M_REL001_SatinTitanium"
+      ],
+      "collision_proxies": 1,
+      "instances": 4
+    },
+    "SM_REL001_ConsoleButton": {
+      "render_tris": 108,
+      "bounds_m": [
+        0.11,
+        0.07,
+        0.02
+      ],
+      "bounds_min_m": [
+        -0.055,
+        -0.035,
+        -0.01
+      ],
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "collision_proxies": 1,
+      "instances": 2
     }
   },
   "sockets": {
@@ -841,10 +986,160 @@
       0.0,
       1.21
     ],
+    "ArcSegment_01": [
+      -1.1827,
+      -0.9706,
+      1.09
+    ],
+    "ArcSegment_02": [
+      -1.3493,
+      -0.7212,
+      1.09
+    ],
+    "ArcSegment_03": [
+      -1.4641,
+      -0.4441,
+      1.09
+    ],
+    "ArcSegment_04": [
+      -1.5226,
+      -0.15,
+      1.09
+    ],
+    "ArcSegment_05": [
+      -1.5226,
+      0.15,
+      1.09
+    ],
+    "ArcSegment_06": [
+      -1.4641,
+      0.4441,
+      1.09
+    ],
+    "ArcSegment_07": [
+      -1.3493,
+      0.7212,
+      1.09
+    ],
+    "ArcSegment_08": [
+      -1.1827,
+      0.9706,
+      1.09
+    ],
+    "ArcSegment_09": [
+      -0.9706,
+      1.1827,
+      1.09
+    ],
+    "ArcSegment_10": [
+      -0.7212,
+      1.3493,
+      1.09
+    ],
+    "ArcSegment_11": [
+      -0.4441,
+      1.4641,
+      1.09
+    ],
+    "ArcSegment_12": [
+      -0.15,
+      1.5226,
+      1.09
+    ],
+    "ArcSegment_13": [
+      0.15,
+      1.5226,
+      1.09
+    ],
+    "ArcSegment_14": [
+      0.4441,
+      1.4641,
+      1.09
+    ],
+    "ArcSegment_15": [
+      0.7212,
+      1.3493,
+      1.09
+    ],
+    "ArcSegment_16": [
+      0.9706,
+      1.1827,
+      1.09
+    ],
+    "ArcSegment_17": [
+      1.1827,
+      0.9706,
+      1.09
+    ],
+    "ArcSegment_18": [
+      1.3493,
+      0.7212,
+      1.09
+    ],
+    "ArcSegment_19": [
+      1.4641,
+      0.4441,
+      1.09
+    ],
+    "ArcSegment_20": [
+      1.5226,
+      0.15,
+      1.09
+    ],
+    "ArcSegment_21": [
+      1.5226,
+      -0.15,
+      1.09
+    ],
+    "ArcSegment_22": [
+      1.4641,
+      -0.4441,
+      1.09
+    ],
+    "ArcSegment_23": [
+      1.3493,
+      -0.7212,
+      1.09
+    ],
+    "ArcSegment_24": [
+      1.1827,
+      -0.9706,
+      1.09
+    ],
+    "ConsoleDial_01": [
+      0.12,
+      -2.6261,
+      0.9655
+    ],
+    "ConsoleDial_02": [
+      0.25,
+      -2.6261,
+      0.9655
+    ],
+    "ConsoleDial_03": [
+      0.38,
+      -2.6261,
+      0.9655
+    ],
+    "ConsoleDial_04": [
+      0.51,
+      -2.6261,
+      0.9655
+    ],
+    "ConsoleButton_Run": [
+      0.18,
+      -2.7708,
+      0.9096
+    ],
+    "ConsoleButton_Reset": [
+      0.38,
+      -2.7708,
+      0.9096
+    ],
     "ConsoleScreen": [
-      -0.28,
-      -2.7024,
-      0.9316
+      -0.3,
+      -2.6476,
+      0.9515
     ]
   }
 }

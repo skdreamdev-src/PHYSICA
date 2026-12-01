@@ -1,0 +1,24 @@
+{
+  "comment": "Unreal material instances for PH-REL-001, one per Blender material slot. Colours (linear), metallic and roughness copy model.py (checked by scripts/tests/test_art_materials.py). Opacity, EdgeOpacity and the emissive strengths have no Blender equivalent: they were set by visual review in Unreal (Documentation/VISUAL_REVIEW.md) and are not final art. Built by scripts/Build-ArtMaterials.ps1.",
+  "destination": "/Game/Art/Exhibits/REL001/Materials",
+  "instances": [
+    {"slot": "M_REL001_GraphiteComposite", "master": "Surface",
+     "vectors": {"BaseColor": [0.035, 0.045, 0.06]}, "scalars": {"Metallic": 0.2, "Roughness": 0.55}},
+    {"slot": "M_REL001_SatinTitanium", "master": "Surface",
+     "vectors": {"BaseColor": [0.55, 0.57, 0.6]}, "scalars": {"Metallic": 1.0, "Roughness": 0.32}},
+    {"slot": "M_REL001_EngravedGold", "master": "Surface",
+     "vectors": {"BaseColor": [0.83, 0.62, 0.27]}, "scalars": {"Metallic": 1.0, "Roughness": 0.28}},
+    {"slot": "M_REL001_Ceramic", "master": "Surface",
+     "vectors": {"BaseColor": [0.82, 0.83, 0.85]}, "scalars": {"Metallic": 0.0, "Roughness": 0.38}},
+    {"slot": "M_REL001_TactilePolymer", "master": "Surface",
+     "vectors": {"BaseColor": [0.09, 0.1, 0.12]}, "scalars": {"Metallic": 0.0, "Roughness": 0.75}},
+    {"slot": "M_REL001_ProtectiveGlass", "master": "Glass",
+     "vectors": {"BaseColor": [0.92, 0.95, 1.0]}, "scalars": {"Roughness": 0.03, "Opacity": 0.06, "EdgeOpacity": 0.4}},
+    {"slot": "M_REL001_EnergyArcData", "master": "Indicator",
+     "vectors": {"BaseColor": [0.05, 0.25, 0.55], "EmissiveColor": [0.25, 0.55, 1.0]},
+     "scalars": {"Roughness": 0.3, "IdleStrength": 0.15, "LitStrength": 1.5}},
+    {"slot": "M_REL001_ConsoleScreen", "master": "Surface",
+     "vectors": {"BaseColor": [0.01, 0.02, 0.04], "EmissiveColor": [0.2, 0.35, 0.6]},
+     "scalars": {"Roughness": 0.15, "EmissiveStrength": 1.2}}
+  ]
+}

@@ -8,15 +8,23 @@
 // heights. This is a stand-in for headset review, not a replacement: no lens distortion, no
 // head motion, no frame timing.
 //
-// Usage (dev builds only):  Physica.Showcase [desktop|vr] [quit]
+// The "play" set instead keeps the player's own view, HUD and panel, and presses a console
+// button through the visitor's own interaction ray: the game as a desktop visitor sees it.
+//
+// Usage (dev builds only):  Physica.Showcase [desktop|vr|play] [quit]
 // Output: <Project>/Saved/Showcase/<set>/<shot>.png and manifest.json
 
 #if !UE_BUILD_SHIPPING
 
 #include "PhysicaMassEnergyExhibit.h"
 #include "PhysicaExhibitPanel.h"
+#include "PhysicaRayInteractorComponent.h"
+#include "PhysicaUITokens.h"
 #include "SPhysicaExhibitPanel.h"
+#include "Components/WidgetComponent.h"
+#include "EngineUtils.h"
 #include "Engine/GameViewportClient.h"
+#include "Materials/MaterialInterface.h"
 #include "Widgets/Layout/SBox.h"
 #include "PhysicaLog.h"
 #include "Camera/CameraActor.h"
@@ -48,10 +56,16 @@ namespace
 
 	struct FExhibitState
 	{
+		/** None: leave the exhibit as it is (the play set starts from the exhibit's own state). */
 		FName Mode;
 		/** Display-unit values (grams) keyed by input ID. */
 		TArray<TPair<FName, double>> Inputs;
 		bool bRun = true;
+		/** Console use before Run, through the real control components: presses, then turns. */
+		TArray<EPhysicaConsoleControl> Presses;
+		TArray<TPair<EPhysicaConsoleControl, int32>> Turns;
+		/** A control shown with its focus accent (as when a pointer or controller ray rests on it). */
+		TOptional<EPhysicaConsoleControl> Focus;
 	};
 
 	struct FShot
@@ -65,6 +79,12 @@ namespace
 		FExhibitState State;
 		/** Include the desktop panel overlay in the screenshot. */
 		bool bShowUI = false;
+		/** Play set: the player's own camera, HUD and pawn instead of the review camera. */
+		bool bPlayerView = false;
+		/** Play set: turn the player to look at this control, with the mouse cursor at the view centre. */
+		TOptional<EPhysicaConsoleControl> AimAt;
+		/** Play set: press and release through the visitor's interaction ray once it points at AimAt. */
+		bool bPress = false;
 	};
 
 	FExhibitState RestEnergy()
@@ -76,6 +96,16 @@ namespace
 	{
 		return { APhysicaMassEnergyExhibit::ReactionModeId,
 			{ { APhysicaMassEnergyExhibit::InitialMassInputId, InitialGrams }, { APhysicaMassEnergyExhibit::FinalMassInputId, FinalGrams } } };
+	}
+
+	/** Reaction 1 g -> 0.5 g, then the visitor uses the console: the mass dial moves to the final mass and turns it down. */
+	FExhibitState ConsoleUse()
+	{
+		FExhibitState State = Reaction(1.0, 0.5);
+		State.Presses = { EPhysicaConsoleControl::MassDial };
+		State.Turns = { { EPhysicaConsoleControl::MassDial, -3 } };
+		State.Focus = EPhysicaConsoleControl::MassDial;
+		return State;
 	}
 
 	TArray<FShot> DesktopShots()
@@ -93,6 +123,10 @@ namespace
 				FVector(0, 230, 128), FVector(0, 0, 118), 60.f, Reaction(1.0, 0.9) },
 			{ TEXT("D06_console"), TEXT("Console close-up from the visitor position"),
 				FVector(0, 385, 155), FVector(0, 275, 90), 60.f, Reaction(1.0, 0.5) },
+			{ TEXT("D07_capsule"), TEXT("Capsule chamber close-up: the sample through the protective glass"),
+				FVector(70, 135, 170), FVector(0, 0, 155), 45.f, RestEnergy() },
+			{ TEXT("D08_console_controls"), TEXT("Dials and buttons in use: mass dial pressed (marks the final mass), turned down 3 detents, Run"),
+				FVector(30, 345, 140), FVector(25, 270, 93), 50.f, ConsoleUse() },
 		};
 	}
 
@@ -118,9 +152,32 @@ namespace
 			FVector(0, 330, 165), FVector(0, 0, 115), Reaction(1.0, 0.5));
 		AddPair(TEXT("V02_seated_reaction_50pct"), TEXT("Seated visitor or wheelchair user, eye height 120 cm"),
 			FVector(0, 330, 120), FVector(0, 0, 105), Reaction(1.0, 0.5));
-		AddPair(TEXT("V03_standing_console"), TEXT("Standing visitor looking down at the console"),
-			FVector(0, 345, 165), FVector(0, 270, 88), Reaction(1.0, 0.5));
+		AddPair(TEXT("V03_standing_console"), TEXT("Standing visitor reading the console screen"),
+			FVector(0, 345, 165), FVector(-30, 265, 95), Reaction(1.0, 0.5));
+		AddPair(TEXT("V04_seated_console"), TEXT("Seated visitor reading the console screen, eye 120 cm high, about 70 cm away"),
+			FVector(0, 335, 120), FVector(-30, 265, 95), Reaction(1.0, 0.5));
 		return Eyes;
+	}
+
+	TArray<FShot> PlayShots()
+	{
+		auto Play = [](const TCHAR* Name, const TCHAR* Description, TOptional<EPhysicaConsoleControl> AimAt, bool bPress)
+		{
+			FShot Shot;
+			Shot.Name = Name;
+			Shot.Description = Description;
+			Shot.bShowUI = true;
+			Shot.bPlayerView = true;
+			Shot.AimAt = AimAt;
+			Shot.bPress = bPress;
+			Shot.State.bRun = false;
+			return Shot;
+		};
+		return {
+			Play(TEXT("P01_start"), TEXT("The game at the player start: visitor view, desktop panel and control hints"), {}, false),
+			Play(TEXT("P02_aim_run"), TEXT("Pointing at the console's Run button: the hint names what it does"), EPhysicaConsoleControl::RunButton, false),
+			Play(TEXT("P03_pressed_run"), TEXT("After pressing Run through the visitor's interaction ray: results on the panel and console, arc lit"), EPhysicaConsoleControl::RunButton, true),
+		};
 	}
 
 	FString PanelStatusName(Physica::Presentation::EPanelStatus Status)
@@ -134,6 +191,35 @@ namespace
 		case EPanelStatus::Failed: return TEXT("Failed");
 		default: return TEXT("Unavailable");
 		}
+	}
+
+	/**
+	 * Apparent height, in degrees, of the console's smallest text (its em height) seen from Eye:
+	 * the em along the screen's up axis, foreshortened by the viewing angle. Comfortable VR
+	 * reading needs about 1 degree (VIS-005). Negative when the screen faces away.
+	 */
+	double ConsoleTextDegrees(const APhysicaMassEnergyExhibit& Exhibit, const FVector& Eye)
+	{
+		const UWidgetComponent* Screen = Exhibit.GetConsoleScreen();
+		if (!Screen)
+		{
+			return -1.0;
+		}
+		const FTransform Transform = Screen->GetComponentTransform();
+		const FVector Centre = Transform.GetLocation();
+		const FVector Normal = Transform.GetUnitAxis(EAxis::X);
+		const FVector Up = Transform.GetUnitAxis(EAxis::Z);
+		const FVector ToScreen = Centre - Eye;
+		if (FVector::DotProduct(Normal, -ToScreen) <= 0.0)
+		{
+			return -1.0;
+		}
+		const double Distance = ToScreen.Size();
+		const FVector View = ToScreen / Distance;
+		// Widget pixels to cm: the component's world scale.
+		const double EmCm = Physica::Tokens::GetFontSizePx(EPhysicaTextStyle::Title, 1.f) * SPhysicaExhibitPanel::ConsoleTextFactor * Transform.GetScale3D().Z;
+		const double Projected = EmCm * (Up - View * FVector::DotProduct(Up, View)).Size();
+		return FMath::RadiansToDegrees(2.0 * FMath::Atan(Projected / (2.0 * Distance)));
 	}
 
 	TArray<TSharedPtr<FJsonValue>> VectorJson(const FVector& V)
@@ -171,7 +257,16 @@ namespace
 			}
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Exhibit = W->SpawnActor<APhysicaMassEnergyExhibit>(Origin, FRotator::ZeroRotator, Params);
+			// Use the level's exhibit when it has one (the slice map), else place one.
+			for (TActorIterator<APhysicaMassEnergyExhibit> It(W); It; ++It)
+			{
+				Exhibit = *It;
+				break;
+			}
+			if (!Exhibit.IsValid())
+			{
+				Exhibit = W->SpawnActor<APhysicaMassEnergyExhibit>(Origin, FRotator::ZeroRotator, Params);
+			}
 			Camera = W->SpawnActor<ACameraActor>(Origin, FRotator::ZeroRotator, Params);
 			if (!Exhibit.IsValid() || !Camera.IsValid() || !Exhibit->HasSession())
 			{
@@ -180,11 +275,20 @@ namespace
 				return false;
 			}
 			Camera->GetCameraComponent()->bConstrainAspectRatio = false;
-			if (APawn* Pawn = PC->GetPawn())
+			if (Set != TEXT("play"))
 			{
-				Pawn->SetActorHiddenInGame(true);
+				// Review camera: settled states (animations are checked in tests), no pawn, no game HUD.
+				Exhibit->bReducedMotion = true;
+				if (APawn* Pawn = PC->GetPawn())
+				{
+					Pawn->SetActorHiddenInGame(true);
+				}
+				PC->SetViewTarget(Camera.Get());
+				if (IConsoleVariable* Hud = IConsoleManager::Get().FindConsoleVariable(TEXT("Physica.Hud.DesktopPanel")))
+				{
+					Hud->Set(0, ECVF_SetByCode);
+				}
 			}
-			PC->SetViewTarget(Camera.Get());
 			if (GEngine)
 			{
 				GEngine->bEnableOnScreenDebugMessages = false;
@@ -222,15 +326,51 @@ namespace
 			ShotStartSeconds = FPlatformTime::Seconds();
 			const FShot& Shot = Shots[Index];
 			const FVector Origin = Exhibit->GetActorLocation();
+			if (Shot.bPlayerView)
+			{
+				AimPlayer(Shot);
+				return;
+			}
+			FPhysicaInteractionContext Context;
+			if (UPhysicaConsoleControlComponent* Previous = FocusedControl.Get())
+			{
+				IPhysicaInteractable::Execute_EndFocus(Previous, Context);
+				FocusedControl.Reset();
+			}
 
 			Exhibit->SelectMode(Shot.State.Mode);
 			for (const TPair<FName, double>& Input : Shot.State.Inputs)
 			{
 				Exhibit->SetInputFromDisplay(Input.Key, Input.Value);
 			}
+			for (const EPhysicaConsoleControl Press : Shot.State.Presses)
+			{
+				// A full press and release through the interaction contract, as the pointer would do it.
+				UPhysicaConsoleControlComponent* Control = Exhibit->GetConsoleControl(Press);
+				if (Control && IPhysicaInteractable::Execute_CanInteract(Control, Context))
+				{
+					IPhysicaInteractable::Execute_BeginInteraction(Control, Context);
+					IPhysicaInteractable::Execute_EndInteraction(Control, Context, false);
+				}
+			}
+			for (const TPair<EPhysicaConsoleControl, int32>& Turn : Shot.State.Turns)
+			{
+				if (UPhysicaConsoleControlComponent* Control = Exhibit->GetConsoleControl(Turn.Key))
+				{
+					Control->Turn(Turn.Value);
+				}
+			}
 			if (Shot.State.bRun)
 			{
 				Exhibit->Run();
+			}
+			if (Shot.State.Focus.IsSet())
+			{
+				if (UPhysicaConsoleControlComponent* Control = Exhibit->GetConsoleControl(Shot.State.Focus.GetValue()))
+				{
+					IPhysicaInteractable::Execute_BeginFocus(Control, Context);
+					FocusedControl = Control;
+				}
 			}
 			const FVector Eye = Origin + Shot.Eye;
 			Camera->SetActorLocationAndRotation(Eye, (Origin + Shot.Target - Eye).Rotation());
@@ -247,6 +387,11 @@ namespace
 			++Frames;
 			const FShot& Shot = Shots[Index];
 			const FString File = OutDir / (Shot.Name + TEXT(".png"));
+			if (Shot.bPress && Frames == SettleFrames / 2)
+			{
+				// By now the visitor's pointer has traced through the cursor onto the control.
+				PressThroughVisitor();
+			}
 			if (!bRequested)
 			{
 				// Let exposure, temporal AA and lighting settle, by frames and by time.
@@ -275,6 +420,54 @@ namespace
 				return true;
 			}
 			return Finish(true);
+		}
+
+		/** Turns the player towards Shot.AimAt and puts the cursor at the view centre. */
+		void AimPlayer(const FShot& Shot)
+		{
+			APlayerController* PC = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
+			const UPhysicaConsoleControlComponent* Control = Shot.AimAt.IsSet() ? Exhibit->GetConsoleControl(Shot.AimAt.GetValue()) : nullptr;
+			if (!PC || !Control)
+			{
+				return;
+			}
+			FVector Eye;
+			FRotator Ignored;
+			PC->GetPlayerViewPoint(Eye, Ignored);
+			PC->SetControlRotation((Control->GetComponentLocation() - Eye).Rotation());
+			int32 Width = 0;
+			int32 Height = 0;
+			PC->GetViewportSize(Width, Height);
+			PC->SetMouseLocation(Width / 2, Height / 2);
+		}
+
+		/** A press and release through the visitor pawn's own interaction ray (the desktop input path). */
+		void PressThroughVisitor()
+		{
+			APlayerController* PC = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
+			APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+			UPhysicaRayInteractorComponent* Ray = Pawn ? Pawn->FindComponentByClass<UPhysicaRayInteractorComponent>() : nullptr;
+			const bool bPressed = Ray && Ray->PressInteract();
+			if (Ray)
+			{
+				Ray->ReleaseInteract();
+			}
+			UE_LOG(LogPhysica, Display, TEXT("Physica.Showcase: pressed through the visitor's ray on %s: %s"),
+				Ray && Ray->GetFocusTarget() ? *Ray->GetFocusTarget()->GetName() : TEXT("nothing"), bPressed ? TEXT("accepted") : TEXT("refused"));
+			PressedTarget = bPressed && Ray->GetFocusTarget() ? Ray->GetFocusTarget()->GetName() : FString();
+		}
+
+		FVector ViewLocation() const
+		{
+			APlayerController* PC = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
+			if (Shots[Index].bPlayerView && PC)
+			{
+				FVector Eye;
+				FRotator Rotation;
+				PC->GetPlayerViewPoint(Eye, Rotation);
+				return Eye;
+			}
+			return Camera->GetActorLocation();
 		}
 
 		void RecordShot(const FShot& Shot, const FString& File)
@@ -306,6 +499,40 @@ namespace
 			}
 			Entry->SetArrayField(TEXT("outputs"), Rows);
 			Entry->SetStringField(TEXT("equation"), Panel.SubstitutedEquation.ToString());
+			Entry->SetNumberField(TEXT("arc_lit_segments"), Exhibit->GetArcLitSegments());
+			Entry->SetStringField(TEXT("arc_scale"), Panel.ArcScaleText.ToString());
+			Entry->SetStringField(TEXT("mass_dial_input"), Panel.DialInputId.ToString());
+			Entry->SetNumberField(TEXT("carousel_yaw_deg"), Exhibit->GetCarouselTargetYaw());
+			Entry->SetNumberField(TEXT("console_min_text_deg"), ConsoleTextDegrees(*Exhibit, ViewLocation()));
+			if (Shot.bPlayerView)
+			{
+				Entry->SetStringField(TEXT("pressed"), Shot.bPress ? PressedTarget : FString());
+				APlayerController* PC = World->GetFirstPlayerController();
+				const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+				const UPhysicaRayInteractorComponent* Ray = Pawn ? Pawn->FindComponentByClass<UPhysicaRayInteractorComponent>() : nullptr;
+				Entry->SetStringField(TEXT("pointer_focus"), Ray && Ray->GetFocusTarget() ? Ray->GetFocusTarget()->GetName() : FString());
+				Entry->SetStringField(TEXT("pawn"), Pawn ? Pawn->GetClass()->GetName() : FString());
+				Entry->SetStringField(TEXT("map"), World->GetMapName());
+			}
+			// How many material slots show a built instance (MI_*) rather than the importer's flat colour.
+			int32 Built = 0;
+			int32 Slots = 0;
+			TInlineComponentArray<UPrimitiveComponent*> Primitives(Exhibit.Get());
+			for (const UPrimitiveComponent* Primitive : Primitives)
+			{
+				if (!Primitive->IsA<UStaticMeshComponent>())
+				{
+					continue;
+				}
+				for (int32 Slot = 0; Slot < Primitive->GetNumMaterials(); ++Slot)
+				{
+					const UMaterialInterface* Material = Primitive->GetMaterial(Slot);
+					++Slots;
+					Built += Material && Material->GetName().StartsWith(TEXT("MI_")) ? 1 : 0;
+				}
+			}
+			Entry->SetNumberField(TEXT("material_slots"), Slots);
+			Entry->SetNumberField(TEXT("material_slots_built"), Built);
 			Manifest.Add(MakeShared<FJsonValueObject>(Entry));
 		}
 
@@ -322,6 +549,13 @@ namespace
 			const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Json);
 			FJsonSerializer::Serialize(Root, Writer);
 			FFileHelper::SaveStringToFile(Json, *(OutDir / TEXT("manifest.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+			if (Set != TEXT("play"))
+			{
+				if (IConsoleVariable* Hud = IConsoleManager::Get().FindConsoleVariable(TEXT("Physica.Hud.DesktopPanel")))
+				{
+					Hud->Set(1, ECVF_SetByCode);
+				}
+			}
 			if (Overlay.IsValid() && GEngine && GEngine->GameViewport)
 			{
 				GEngine->GameViewport->RemoveViewportWidgetContent(Overlay.ToSharedRef());
@@ -342,6 +576,8 @@ namespace
 		FString OutDir;
 		TWeakObjectPtr<APhysicaMassEnergyExhibit> Exhibit;
 		TWeakObjectPtr<ACameraActor> Camera;
+		TWeakObjectPtr<UPhysicaConsoleControlComponent> FocusedControl;
+		FString PressedTarget;
 		TSharedPtr<SWidget> Overlay;
 		int32 Index = 0;
 		int32 Frames = 0;
@@ -353,9 +589,11 @@ namespace
 
 	void RunShowcase(const TArray<FString>& Args, UWorld* World)
 	{
-		const bool bVr = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("vr"), ESearchCase::IgnoreCase); });
-		const bool bQuit = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("quit"), ESearchCase::IgnoreCase); });
-		const TSharedRef<FShowcaseRun> Run = MakeShared<FShowcaseRun>(World, bVr ? TEXT("vr") : TEXT("desktop"), bVr ? VrShots() : DesktopShots(), bQuit);
+		auto Has = [&Args](const TCHAR* Word) { return Args.ContainsByPredicate([Word](const FString& A) { return A.Equals(Word, ESearchCase::IgnoreCase); }); };
+		const bool bQuit = Has(TEXT("quit"));
+		const FString Set = Has(TEXT("vr")) ? TEXT("vr") : Has(TEXT("play")) ? TEXT("play") : TEXT("desktop");
+		const TSharedRef<FShowcaseRun> Run = MakeShared<FShowcaseRun>(World, Set,
+			Set == TEXT("vr") ? VrShots() : Set == TEXT("play") ? PlayShots() : DesktopShots(), bQuit);
 		if (!Run->Begin() && bQuit)
 		{
 			FPlatformMisc::RequestExitWithStatus(false, 1);
@@ -364,7 +602,7 @@ namespace
 
 	FAutoConsoleCommandWithWorldAndArgs GShowcaseCommand(
 		TEXT("Physica.Showcase"),
-		TEXT("Camera tour of the Mass-Energy Observatory with screenshots. Args: [desktop|vr] [quit]. Output: Saved/Showcase/<set>/."),
+		TEXT("Camera tour of the Mass-Energy Observatory with screenshots. Args: [desktop|vr|play] [quit]. Output: Saved/Showcase/<set>/."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunShowcase));
 }
 

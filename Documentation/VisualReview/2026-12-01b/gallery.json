@@ -1,0 +1,599 @@
+{
+ "renderer": "D3D11 on Intel(R) UHD Graphics 630",
+ "images": [
+  {
+   "file": "D01_overview_rest.jpg",
+   "name": "D01_overview_rest",
+   "description": "Three-quarter overview, rest-energy mode (beam level)",
+   "mode": "rest_energy",
+   "beam_tilt_deg": 0,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [
+    "Rest energy: 8.988 × 10^13 J"
+   ],
+   "equation": "E0 = 1.000 g × (299,792,458 m/s)² = 8.988 × 10^13 J",
+   "eye_cm": [
+    420,
+    640,
+    320
+   ],
+   "target_cm": [
+    0,
+    0,
+    110
+   ],
+   "horizontal_fov_deg": 80,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 1 × 10^14 J",
+   "mass_dial_input": "m_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.15746758318557338,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D02_visitor_rest.jpg",
+   "name": "D02_visitor_rest",
+   "description": "Visitor at the console, standing eye height 170 cm, rest-energy mode",
+   "mode": "rest_energy",
+   "beam_tilt_deg": 0,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [
+    "Rest energy: 8.988 × 10^13 J"
+   ],
+   "equation": "E0 = 1.000 g × (299,792,458 m/s)² = 8.988 × 10^13 J",
+   "eye_cm": [
+    0,
+    400,
+    170
+   ],
+   "target_cm": [
+    0,
+    0,
+    115
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 1 × 10^14 J",
+   "mass_dial_input": "m_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.5341990270658955,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D03_visitor_reaction_50pct.jpg",
+   "name": "D03_visitor_reaction_50pct",
+   "description": "Same view, reaction mode 1 g -> 0.5 g (beam tilts 6 degrees)",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    0,
+    400,
+    170
+   ],
+   "target_cm": [
+    0,
+    0,
+    115
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.5341990270658955,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D04_beam_reaction_50pct.jpg",
+   "name": "D04_beam_reaction_50pct",
+   "description": "Beam close-up, reaction mode 1 g -> 0.5 g",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    0,
+    230,
+    128
+   ],
+   "target_cm": [
+    0,
+    0,
+    118
+   ],
+   "horizontal_fov_deg": 60,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 1.22503934344535,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D05_beam_reaction_default.jpg",
+   "name": "D05_beam_reaction_default",
+   "description": "Beam close-up, lesson default 1 g -> 0.9 g (1.2 degrees)",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 1.2000000000000006,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.9000 g"
+   ],
+   "outputs": [
+    "Mass difference: 1.000 × 10^-4 kg",
+    "Energy released: 8.988 × 10^12 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.9000 g) × (299,792,458 m/s)² = 8.988 × 10^12 J",
+   "eye_cm": [
+    0,
+    230,
+    128
+   ],
+   "target_cm": [
+    0,
+    0,
+    118
+   ],
+   "horizontal_fov_deg": 60,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 1 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 1.22503934344535,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D06_console.jpg",
+   "name": "D06_console",
+   "description": "Console close-up from the visitor position",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    0,
+    385,
+    155
+   ],
+   "target_cm": [
+    0,
+    275,
+    90
+   ],
+   "horizontal_fov_deg": 60,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.5917848534462752,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D07_capsule.jpg",
+   "name": "D07_capsule",
+   "description": "Capsule chamber close-up: the sample through the protective glass",
+   "mode": "rest_energy",
+   "beam_tilt_deg": 0,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [
+    "Rest energy: 8.988 × 10^13 J"
+   ],
+   "equation": "E0 = 1.000 g × (299,792,458 m/s)² = 8.988 × 10^13 J",
+   "eye_cm": [
+    70,
+    135,
+    170
+   ],
+   "target_cm": [
+    0,
+    0,
+    155
+   ],
+   "horizontal_fov_deg": 45,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 1 × 10^14 J",
+   "mass_dial_input": "m_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.3503315087659622,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "D08_console_controls.jpg",
+   "name": "D08_console_controls",
+   "description": "Dials and buttons in use: mass dial pressed (marks the final mass), turned down 3 detents, Run",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6.36,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.4700 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.300 × 10^-4 kg",
+    "Energy released: 4.763 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.4700 g) × (299,792,458 m/s)² = 4.763 × 10^13 J",
+   "eye_cm": [
+    30,
+    345,
+    140
+   ],
+   "target_cm": [
+    25,
+    270,
+    93
+   ],
+   "horizontal_fov_deg": 50,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 23,
+   "arc_scale": "Energy arc: 23 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_final_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.8388533234348268,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "desktop"
+  },
+  {
+   "file": "V01_standing_reaction_50pct.jpg",
+   "name": "V01_standing_reaction_50pct",
+   "description": "Standing visitor, eye height 165 cm, looking at the beam",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -3.2,
+    329.9999999610625,
+    165
+   ],
+   "target_cm": [
+    -3.2,
+    -3.893748632021211e-08,
+    115
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 1.0264854759636082,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "vr",
+   "ipd_cm": 6.4
+  },
+  {
+   "file": "V02_seated_reaction_50pct.jpg",
+   "name": "V02_seated_reaction_50pct",
+   "description": "Seated visitor or wheelchair user, eye height 120 cm",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -3.2,
+    329.9999999610625,
+    120
+   ],
+   "target_cm": [
+    -3.2,
+    -3.893748632021211e-08,
+    105
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 1.0416719356807274,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "vr",
+   "ipd_cm": 6.4
+  },
+  {
+   "file": "V03_standing_console.jpg",
+   "name": "V03_standing_console",
+   "description": "Standing visitor reading the console screen",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -2.9962533850154673,
+    346.1235949682975,
+    165
+   ],
+   "target_cm": [
+    -32.996253385015464,
+    266.1235949682975,
+    95
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.8752360357351634,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "vr",
+   "ipd_cm": 6.4
+  },
+  {
+   "file": "V04_seated_console.jpg",
+   "name": "V04_seated_console",
+   "description": "Seated visitor reading the console screen, eye 120 cm high, about 70 cm away",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -2.941264115349627,
+    336.26054171043904,
+    120
+   ],
+   "target_cm": [
+    -32.941264115349625,
+    266.26054171043904,
+    95
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 5 × 10^13 J",
+   "mass_dial_input": "m_initial_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.935214882062465,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "set": "vr",
+   "ipd_cm": 6.4
+  },
+  {
+   "file": "P01_start.jpg",
+   "name": "P01_start",
+   "description": "The game at the player start: visitor view, desktop panel and control hints",
+   "mode": "None",
+   "beam_tilt_deg": 0,
+   "panel_status": "Ready",
+   "panel_message": "Press Run to calculate.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [],
+   "equation": "",
+   "eye_cm": [
+    1.61e-321,
+    6.95326703412643e-310,
+    7.68908142832e-312
+   ],
+   "target_cm": [
+    9.5691586271e-313,
+    0,
+    9.56915860427e-313
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "arc_lit_segments": 0,
+   "arc_scale": "",
+   "mass_dial_input": "m_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.4555732822332843,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "pressed": "",
+   "pointer_focus": "",
+   "pawn": "PhysicaVisitorCharacter",
+   "map": "L_REL001_Observatory",
+   "set": "play"
+  },
+  {
+   "file": "P02_aim_run.jpg",
+   "name": "P02_aim_run",
+   "description": "Pointing at the console's Run button: the hint names what it does",
+   "mode": "None",
+   "beam_tilt_deg": 0,
+   "panel_status": "Ready",
+   "panel_message": "Press Run to calculate.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [],
+   "equation": "",
+   "eye_cm": [
+    1e-323,
+    5e-323,
+    5e-323
+   ],
+   "target_cm": [
+    1e-323,
+    5e-323,
+    6.9532669883441e-310
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "arc_lit_segments": 0,
+   "arc_scale": "",
+   "mass_dial_input": "m_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.4555732822332843,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "pressed": "",
+   "pointer_focus": "",
+   "pawn": "PhysicaVisitorCharacter",
+   "map": "L_REL001_Observatory",
+   "set": "play"
+  },
+  {
+   "file": "P03_pressed_run.jpg",
+   "name": "P03_pressed_run",
+   "description": "After pressing Run through the visitor's interaction ray: results on the panel and console, arc lit",
+   "mode": "None",
+   "beam_tilt_deg": 0,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [
+    "Rest energy: 8.988 × 10^13 J"
+   ],
+   "equation": "E0 = 1.000 g × (299,792,458 m/s)² = 8.988 × 10^13 J",
+   "eye_cm": [
+    9.569158628e-313,
+    9.5691586282e-313,
+    2.5e-323
+   ],
+   "target_cm": [
+    6.9532668469227e-310,
+    7.70278980545e-312,
+    6.9532669830229e-310
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "arc_lit_segments": 22,
+   "arc_scale": "Energy arc: 22 of 24 segments lit, full scale 1 × 10^14 J",
+   "mass_dial_input": "m_kg",
+   "carousel_yaw_deg": 0,
+   "console_min_text_deg": 0.4555732822332843,
+   "material_slots": 47,
+   "material_slots_built": 47,
+   "pressed": "Control_ConsoleButton_Run",
+   "pointer_focus": "Control_ConsoleButton_Run",
+   "pawn": "PhysicaVisitorCharacter",
+   "map": "L_REL001_Observatory",
+   "set": "play"
+  }
+ ]
+}

@@ -92,7 +92,27 @@ namespace Physica::Presentation
 		int32 SignificantFigures = 0;
 		int32 MinSignificantFigures = 0;
 		int32 MaxSignificantFigures = 0;
+
+		/** The input the console's mass dial changes, marked on the console screen. Set by the exhibit. */
+		FName DialInputId;
+		/** The energy arc's reading and full scale, e.g. "Energy arc: 22 of 24 segments lit, full scale 1 x 10^14 J". Empty without a result. Set by the exhibit. */
+		FText ArcScaleText;
 	};
+
+	/** A piece of display text: plain, or a raised exponent. */
+	struct FTextRun
+	{
+		FString Text;
+		bool bSuperscript = false;
+	};
+
+	/**
+	 * Splits text at "^" exponents, as FormatQuantity and equation templates write them
+	 * ("8.988 x 10^13 J" -> "8.988 x 10", raised "13", " J"), so the panel can draw raised
+	 * exponents (VIS-007). An exponent is an optional sign (+, -, or U+2212) and digits; a "^"
+	 * not followed by one stays as plain text. Pure; tested in Physica.Presentation.Panel.
+	 */
+	PHYSICAPRESENTATION_API TArray<FTextRun> SplitExponents(const FString& Text);
 
 	PHYSICAPRESENTATION_API FExhibitPanelModel MakeExhibitPanelModel(const FPhysicaExperimentSession& Session);
 
