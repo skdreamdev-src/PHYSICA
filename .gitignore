@@ -36,3 +36,6 @@ Artifacts/
 
 # Local agent settings
 .claude/settings.local.json
+
+# Local publishing state (redaction caches and private term lists)
+.publish/
