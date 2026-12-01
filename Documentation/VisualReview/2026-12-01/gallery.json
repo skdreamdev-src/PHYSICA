@@ -1,0 +1,299 @@
+{
+ "renderer": "D3D11 on Intel(R) UHD Graphics 630",
+ "images": [
+  {
+   "file": "D01_overview_rest.jpg",
+   "name": "D01_overview_rest",
+   "description": "Three-quarter overview, rest-energy mode (beam level)",
+   "mode": "rest_energy",
+   "beam_tilt_deg": 0,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [
+    "Rest energy: 8.988 × 10^13 J"
+   ],
+   "equation": "E0 = 1.000 g × (299,792,458 m/s)² = 8.988 × 10^13 J",
+   "eye_cm": [
+    420,
+    640,
+    320
+   ],
+   "target_cm": [
+    0,
+    0,
+    110
+   ],
+   "horizontal_fov_deg": 80,
+   "desktop_panel_shown": false,
+   "set": "desktop"
+  },
+  {
+   "file": "D02_visitor_rest.jpg",
+   "name": "D02_visitor_rest",
+   "description": "Visitor at the console, standing eye height 170 cm, rest-energy mode",
+   "mode": "rest_energy",
+   "beam_tilt_deg": 0,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Scientifically Accurate Model",
+   "inputs": [
+    "Rest mass: 1.000 g"
+   ],
+   "outputs": [
+    "Rest energy: 8.988 × 10^13 J"
+   ],
+   "equation": "E0 = 1.000 g × (299,792,458 m/s)² = 8.988 × 10^13 J",
+   "eye_cm": [
+    0,
+    400,
+    170
+   ],
+   "target_cm": [
+    0,
+    0,
+    115
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "set": "desktop"
+  },
+  {
+   "file": "D03_visitor_reaction_50pct.jpg",
+   "name": "D03_visitor_reaction_50pct",
+   "description": "Same view, reaction mode 1 g -> 0.5 g (beam tilts 6 degrees)",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    0,
+    400,
+    170
+   ],
+   "target_cm": [
+    0,
+    0,
+    115
+   ],
+   "horizontal_fov_deg": 90,
+   "desktop_panel_shown": true,
+   "set": "desktop"
+  },
+  {
+   "file": "D04_beam_reaction_50pct.jpg",
+   "name": "D04_beam_reaction_50pct",
+   "description": "Beam close-up, reaction mode 1 g -> 0.5 g",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    0,
+    230,
+    128
+   ],
+   "target_cm": [
+    0,
+    0,
+    118
+   ],
+   "horizontal_fov_deg": 60,
+   "desktop_panel_shown": false,
+   "set": "desktop"
+  },
+  {
+   "file": "D05_beam_reaction_default.jpg",
+   "name": "D05_beam_reaction_default",
+   "description": "Beam close-up, lesson default 1 g -> 0.9 g (1.2 degrees)",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 1.2000000000000006,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.9000 g"
+   ],
+   "outputs": [
+    "Mass difference: 1.000 × 10^-4 kg",
+    "Energy released: 8.988 × 10^12 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.9000 g) × (299,792,458 m/s)² = 8.988 × 10^12 J",
+   "eye_cm": [
+    0,
+    230,
+    128
+   ],
+   "target_cm": [
+    0,
+    0,
+    118
+   ],
+   "horizontal_fov_deg": 60,
+   "desktop_panel_shown": false,
+   "set": "desktop"
+  },
+  {
+   "file": "D06_console.jpg",
+   "name": "D06_console",
+   "description": "Console close-up from the visitor position",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    0,
+    385,
+    155
+   ],
+   "target_cm": [
+    0,
+    275,
+    90
+   ],
+   "horizontal_fov_deg": 60,
+   "desktop_panel_shown": false,
+   "set": "desktop"
+  },
+  {
+   "file": "V01_standing_reaction_50pct.jpg",
+   "name": "V01_standing_reaction_50pct",
+   "description": "Standing visitor, eye height 165 cm, looking at the beam",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -3.2,
+    329.9999999610625,
+    165
+   ],
+   "target_cm": [
+    -3.2,
+    -3.893748632021211e-08,
+    115
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "set": "vr",
+   "ipd_cm": 6.4
+  },
+  {
+   "file": "V02_seated_reaction_50pct.jpg",
+   "name": "V02_seated_reaction_50pct",
+   "description": "Seated visitor or wheelchair user, eye height 120 cm",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -3.2,
+    329.9999999610625,
+    120
+   ],
+   "target_cm": [
+    -3.2,
+    -3.893748632021211e-08,
+    105
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "set": "vr",
+   "ipd_cm": 6.4
+  },
+  {
+   "file": "V03_standing_console.jpg",
+   "name": "V03_standing_console",
+   "description": "Standing visitor looking down at the console",
+   "mode": "reaction_mass_defect",
+   "beam_tilt_deg": 6,
+   "panel_status": "Succeeded",
+   "panel_message": "Calculated from the values above. Change a value or press Run again.",
+   "fidelity": "Simplified Educational Model",
+   "inputs": [
+    "Total initial mass: 1.000 g",
+    "Total final mass: 0.5000 g"
+   ],
+   "outputs": [
+    "Mass difference: 5.000 × 10^-4 kg",
+    "Energy released: 4.494 × 10^13 J",
+    "Numerical mass resolution: 2.220 × 10^-19 kg"
+   ],
+   "equation": "E_release = (1.000 g - 0.5000 g) × (299,792,458 m/s)² = 4.494 × 10^13 J",
+   "eye_cm": [
+    -3.2,
+    344.9999999610625,
+    165
+   ],
+   "target_cm": [
+    -3.2,
+    269.9999999610625,
+    88
+   ],
+   "horizontal_fov_deg": 100,
+   "desktop_panel_shown": false,
+   "set": "vr",
+   "ipd_cm": 6.4
+  }
+ ]
+}
