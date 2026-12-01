@@ -42,8 +42,23 @@ Sources listed below come from the handoff (`docs/references/REFERENCES.md`, `co
 | REL-001-C06 | The default reaction values (1 g → 0.9 g) are a purely numerical example, not a real reaction. | Limitation 4 | EXP-REL-001 spec, "Example reference calculation" | — | Reaction mode | n/a (labelling) | — | Pending review |
 | REL-001-C07 | Mass differences at or below about 2.2 × 10⁻¹⁶ of the larger mass cannot be resolved in double precision. | Limitation 5 | IEEE 754 binary64 machine epsilon (2⁻⁵²) | — | Numerical limitation | `MassResolutionKg` check in `ReactionMassDefect` | — | Pending review |
 
+### LES-REL-001 guided lesson and glossary (draft 0.1.0)
+
+Sources: lesson file `Physica/Content/PhysicaData/Lessons/LES-REL-001.json`, glossary `Physica/Content/PhysicaData/Glossary.json`.
+Both are `pending_review`, and only the claims that go beyond C01–C07 are listed.
+
+| Claim ID | Statement | Where used | Source | Accessed | Supports | Implementation evidence | Reviewer | Status |
+|---|---|---|---|---|---|---|---|---|
+| REL-001-C08 | c² is about 9 × 10¹⁶ in SI units. | Narration n04 | Follows from C01 (c² = 8.988 × 10¹⁶ m²/s²) | — | Rest-energy mode | `Physica.Core.Constants.SpeedOfLight` | — | Pending review |
+| REL-001-C09 | After a reaction, most of the mass is still there, in the products. | Narration n07; challenge feedback | Needs a nuclear or particle physics citation | — | Reaction mode | Mass-accounting view always draws the final mass (`Physica.Presentation.Visualization.MassAccounting`) | — | Pending review: **source missing** |
+| REL-001-C10 | Chemical reactions change the total mass far less than nuclear reactions do. | Narration n07 | docs/08 states this; it needs an external citation | — | Reaction mode | n/a | — | Pending review: **source missing** |
+| REL-001-C11 | The released energy appears as kinetic energy of the products and as radiation. | Investigate layer | Needs a citation | — | Reaction mode | n/a | — | Pending review: **source missing** |
+| REL-001-C12 | Rest mass is the mass measured by someone not moving relative to the object. | Glossary `rest_mass` | Needs a citation; wording to be checked for 12+ readers | — | Definitions | n/a | — | Pending review |
+| REL-001-C13 | c is exactly 299,792,458 m/s because the metre is defined using it. | Glossary `speed_of_light` | BIPM SI defining constants (handoff reference) | — | C01 | n/a | — | Pending review |
+| REL-001-C14 | Prediction feedback: "it is c that is squared, not m, so doubling m doubles E". | Question `double_mass` | Follows from C02 and C04 | — | Rest-energy mode | `Physica.Education.Lessons.GuidedWalkthrough` | — | Pending review |
+
 **Not yet recorded, because none of this exists yet:**
-- The guided lesson script and its narration (P2-007).
+- Recorded narration for the lesson (D-009); the script exists and its claims are listed above.
 - The scale comparisons the spec asks for; each needs its own sourced value (EXP-REL-001 "Outputs").
 - Captions and the Investigate-layer explanation of dimensional analysis.
 

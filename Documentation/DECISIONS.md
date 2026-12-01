@@ -168,3 +168,33 @@ Code for the desktop and XR adapters can be written and compiled early, but it w
 **Alternative:** move the repository permanently to a short path such as `D:\Dev\PHYSICA`, and delete the junction.
 
 **Removing the junction:** `cmd /c rmdir D:\PHYSICA`. Do **not** use `Remove-Item -Recurse` in Windows PowerShell 5.1, which may follow the link and delete the real files.
+
+### D-015 Public publishing of source and redacted session logs. Status: **Approved** (owner request, 2026-11-30)
+
+**Request:** push all source files, and this Claude Code session, to GitHub account `skdreamdev-src` as a **public** repository every day and after every prompt while the session is active.
+
+**Owner choices** (asked 2026-11-30): repository `PHYSICA`; session log **redacted**; triggers **after each turn and daily**.
+
+**Implementation:**
+- **Repository:** github.com/skdreamdev-src/PHYSICA (public, created 2026-11-30).
+- **Publisher:** `scripts/Publish-Physica.ps1` exports the session, commits uncommitted work as an "Auto-publish snapshot" on the current branch, and pushes all branches.
+- **Exporter:** `scripts/export_claude_session.py` writes `ClaudeSessions/<session>.jsonl` and a readable `.md`.
+  - It redacts email addresses and their user names, computer names, local folder words, private repository names, other logged-in GitHub accounts, and tokens.
+  - The terms are derived at run time, so the public script contains none of them. Extra local terms go in the git-ignored `.publish/`.
+  - It re-scans its own output and refuses to write if any target remains.
+  - Its first output was also checked independently (all targets 0).
+- **Triggers:**
+  - Claude Code Stop hook (async) in the launch folder's `.claude/settings.local.json`.
+  - Windows scheduled task "PHYSICA Daily Publish" at 23:00, catch-up enabled, runs only while the user is logged on.
+- **Log:** `Artifacts/Logs/publish.log` (git-ignored).
+
+**Consequences:**
+- Work-in-progress snapshots appear on public branches.
+- The repository history grows with each version of the session log.
+- No licence file is included, so the code is "all rights reserved" by default until the owner chooses a licence.
+
+**Blocker (2026-11-30):** pushing fails.
+- The GitHub CLI stores this account's token under its previous login name, so a lookup by `skdreamdev-src` finds no credential.
+- Pointing the remote at the stored entry was refused by Claude Code's safety check as possible unauthorized access.
+- **Needs the owner:** re-authenticate the GitHub CLI as `skdreamdev-src` (`gh auth login`), or explicitly approve using the stored credential.
+

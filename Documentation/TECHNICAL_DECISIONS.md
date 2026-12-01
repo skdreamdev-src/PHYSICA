@@ -2,13 +2,13 @@
 
 How the PHYSICA code base is built and why. Product-level decisions and owner approvals live in `DECISIONS.md`; this file covers engineering choices.
 
-**State:** Phase 1 foundation, branch `phase1/foundation`, 2026-11-30.
+**State:** Phase 1 merged; Phase 2 headless work on branch `phase2/headless-slice`, 2026-11-30.
 
 ---
 
 ## 1. Module layout
 
-CLAUDE.md §5 lists nine logical systems. Six of them exist as modules now. The other four (Education, Presentation, Audio, XR) are created when their backlog items start; all of them need visual, audio or headset work that is held by D-006.
+CLAUDE.md §5 lists nine logical systems. All nine now exist as modules (PhysicaTests included). The four added in Phase 2 hold only logic and data, which can be built and tested headless; their visual, audio and headset halves wait for D-006.
 
 | Module | Type | Depends on | Responsibility |
 |---|---|---|---|
@@ -17,9 +17,13 @@ CLAUDE.md §5 lists nine logical systems. Six of them exist as modules now. The 
 | `PhysicaPhysics` | Runtime | Core, PhysicaCore | Pure calculation services, starting with `Relativity/MassEnergy`. Has no UObjects and no presentation code. |
 | `PhysicaExperiments` | Runtime | Core, CoreUObject, PhysicaCore; Json and PhysicaPhysics (private) | Experiment definitions, validation, model registry, evaluation, data-driven tests. |
 | `PhysicaInteraction` | Runtime | Core, CoreUObject, PhysicaCore | `IPhysicaInteractable` and the platform-independent `FPhysicaInteractionDriver`. |
-| `PhysicaTests` | DeveloperTool | all of the above | Automation tests. Never part of a Shipping build. |
+| `PhysicaPresentation` | Runtime | Core, CoreUObject, PhysicaCore | UI design tokens with WCAG contrast rules, and the data mappings behind exhibit visuals (proportional energy scale, mass accounting, graphs). Uses precise floating point. |
+| `PhysicaEducation` | Runtime | Core, CoreUObject, PhysicaCore, PhysicaExperiments; Json (private) | WebVTT captions, narration-line status, lesson and glossary data, `FPhysicaLessonRunner`. |
+| `PhysicaAudio` | Runtime | Core, CoreUObject, Engine, DeveloperSettings, PhysicaCore | Bus gain rules (master, mute, optional ducking) and routing to Sound Classes through a Sound Mix configured in project settings. |
+| `PhysicaXR` | Runtime | Core, PhysicaCore | VR comfort rules: snap turn, teleport validation, constant-speed locomotion, opt-in vignette. No XR plugin until D-007. |
+| `PhysicaTests` | DeveloperTool | all of the above, plus Engine | Automation tests. Never part of a Shipping build. |
 
-Dependencies only point downward: Core ← Physics ← Experiments, and Interaction ← Core. Nothing depends on the primary module. Physics calculations live in exactly one place (CLAUDE.md §4), and Blueprints never hold equations.
+Dependencies only point downward: Core ← Physics ← Experiments ← Education, and Core ← Interaction, Presentation, Audio, XR. Nothing depends on the primary module. Physics calculations live in exactly one place (CLAUDE.md §4), and Blueprints never hold equations.
 
 ## 2. Experiment data
 
@@ -38,6 +42,10 @@ Dependencies only point downward: Core ← Physics ← Experiments, and Interact
 - **Units.**
   - An input may be declared in any unit of the right quantity, e.g. grams. The evaluator converts it to the model's SI unit and converts outputs back to each output's declared unit.
   - Display units (mg, g, kg, t) are listed per input for the UI.
+- **Optional learner fields (Phase 2):** `label` (inputs and outputs), `default_display_unit`, and `equation_template` (placeholders must name an input, an output or a listed constant; validated). Adding them kept schema version 2, because they are optional.
+- **Shared reader:** the path-aware JSON reader lives in `PhysicaExperiments/Public/PhysicaJsonReader.h` and is used by the experiment, lesson and glossary parsers.
+- **Exhibit session:** `FPhysicaExperimentSession` keeps the mode, unit-aware input values, precision and last result. Editing an input clears the result, so a stale value is never shown. It produces learner-facing recovery messages and calculates nothing itself.
+- **Lessons:** schema `physica.lesson` v1 enforces the docs/01 section 6 structure (1–3 objectives, a prediction, a transfer challenge, three explanation levels, a limitation note, a final recap) and specific feedback for every answer option. A narration line counts as final only with recorded audio, timed captions and no placeholder flag.
 - **Data-driven tests.** Each definition carries its own acceptance tests with explicit tolerances. `Physica.Experiments.ProjectData.DataDrivenTestsPass` runs them all.
 - **World registry:** `Physica/Content/PhysicaData/Worlds.json`, an unchanged copy of the handoff's `config/world_registry.json`.
 - **Open item:** learner-facing text in JSON (titles, objectives, assumptions) is English source text. Unreal's localisation gatherer does not read it. Backlog P4-004 needs a gather step or a move to string tables.
@@ -101,9 +109,19 @@ Dependencies only point downward: Core ← Physics ← Experiments, and Interact
   - `D:\PHYSICA\scripts\Test-Physica.ps1 [-Filter Physica.] [-SkipBuild] [-SkipPython]`
 - **Logs and reports:** these go to `TestResults/<kind>-<timestamp>/`, which Git ignores.
 
-## 8. Testing
+## 8. Source hygiene
+
+- **ASCII only:** C++ and build-rule files must be ASCII. Non-ASCII text is written as backslash-u escapes. `scripts/check_source_ascii.py` checks this (`--fix` converts) and runs in `Test-Physica.ps1`.
+- **Namespace names:** avoid namespaces Unreal already declares at global scope (`UI`, `Audio`). Physica uses `Physica::Tokens` and `Physica::AudioBuses`.
+
+## 9. Publishing
+
+See DECISIONS D-015. `scripts/Publish-Physica.ps1` runs after each Claude turn (Stop hook) and daily (scheduled task), and pushes to the public repository with a redacted session log.
+
+## 10. Testing
 
 - **Unreal automation tests:** named `Physica.<Area>.<Topic>`, with flags `EditorContext | ClientContext | ProductFilter`. They run headless with `-nullrhi`.
+- **World tests:** the ray interactor test creates a game world and calls `InitializeActorsForPlay` before spawning, because `AActor::ProcessEvent` ignores interface events until a world's actors are initialized.
 - **Expected warnings:** log warnings caused on purpose by negative tests are declared with `AddExpectedMessage`, so a clean run has no warnings.
 - **Python:** `unittest` covers the register validator (`scripts/tests`).
 - **One command:** `Test-Physica.ps1` runs the validators, the Python tests, the editor build and the automation tests. It fails if any step fails **or if zero automation tests ran**, so a bad filter cannot produce a false pass.
