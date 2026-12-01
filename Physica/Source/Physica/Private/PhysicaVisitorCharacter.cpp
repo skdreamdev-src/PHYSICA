@@ -161,7 +161,18 @@ void APhysicaVisitorCharacter::UpdatePointer()
 	APlayerController* PlayerController = Cast<APlayerController>(GetController());
 	FVector Origin = Camera->GetComponentLocation();
 	FVector Direction = Camera->GetForwardVector();
-	if (PlayerController && !bPointFromViewCentre && !bLooking)
+	if (PlayerController && PointerOverride.IsSet())
+	{
+		// A scripted pointer (the video guide): the same ray, through a given screen position.
+		FVector ScriptedOrigin;
+		FVector ScriptedDirection;
+		if (PlayerController->DeprojectScreenPositionToWorld(PointerOverride->X, PointerOverride->Y, ScriptedOrigin, ScriptedDirection))
+		{
+			Origin = ScriptedOrigin;
+			Direction = ScriptedDirection;
+		}
+	}
+	else if (PlayerController && !bPointFromViewCentre && !bLooking)
 	{
 		// Desktop: the ray goes through the mouse cursor.
 		FVector CursorOrigin;

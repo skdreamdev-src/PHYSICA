@@ -53,7 +53,7 @@ foreach ($name in $sets) {
     $res = if ($name -eq 'vr') { @(1024, 1024) } else { @(1600, 900) }
     $log = Join-Path $runDir "$name-editor.log"
     $arguments = @("`"$project`"", $map, '-game', '-windowed',
-        "-ResX=$($res[0])", "-ResY=$($res[1])", '-nosplash', '-unattended', '-NoSound', '-NoVerifyGC') + $rhiArgs +
+        "-ResX=$($res[0])", "-ResY=$($res[1])", '-ForceRes', '-nosplash', '-unattended', '-NoSound', '-NoVerifyGC') + $rhiArgs +
         @("-abslog=`"$log`"", "`"-ExecCmds=scalability $Scalability,Physica.Showcase $name quit`"")
     Write-Host "Capturing '$name' on $map ($($res[0])x$($res[1]), $Rhi, scalability $Scalability)..."
     $started = Get-Date

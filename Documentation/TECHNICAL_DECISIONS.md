@@ -132,6 +132,8 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
   - `D:\PHYSICA\scripts\Build-Physica.ps1 [-Target Editor|Game] [-Configuration ...] [-Clean]`
   - `D:\PHYSICA\scripts\Test-Physica.ps1 [-Filter Physica.] [-SkipBuild] [-SkipPython]`
   - Content, in order: `Import-ArtAsset.ps1 -Asset <folder>`, `Build-ArtMaterials.ps1 -Asset <folder>`, `Build-SliceMap.ps1`; then `Capture-Showcase.ps1 [-Set desktop|vr|play|all]` to render (D-017).
+  - Playing: `Play PHYSICA.bat` (repository root) runs `scripts/Play-Physica.ps1`: the editor binary in game mode on the slice map with D3D11, since this PC cannot run packaged SM6 builds. It passes `r.WarnOfBadDrivers=0` for that run only, because this PC's 2020 Intel driver is denylisted and the engine would otherwise stop at a dialog.
+  - Video guide: `scripts/Record-Guide.ps1` runs the dev-only `Physica.RecordGuide` (a scripted visit through the real visitor: `SetPointerOverride` moves its ray like a mouse) at a fixed 20 fps with `-ForceRes`, then `scripts/make_guide_video.py` adds title cards (Roboto from the engine, Apache 2.0) and encodes H.264 with ffmpeg. Captions only, no synthetic voice (CLAUDE.md 1.4).
 - **Logs and reports:** these go to `TestResults/<kind>-<timestamp>/`, which Git ignores.
 
 ## 8. Source hygiene

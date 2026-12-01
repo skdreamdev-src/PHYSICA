@@ -8,6 +8,8 @@
 
 **Overall (updated later on 2026-12-01):** the E=mc² slice can now be **played on desktop**. The game starts on the slice map with a desktop visitor, and the exhibit's console dials and buttons, its desktop panel, its energy arc and its real Unreal materials all work and have been rendered and inspected without hardware (D-017; `VISUAL_REVIEW.md`, second review). Headset play, audio, final art and science review are still missing.
 
+**To play it:** double-click `Play PHYSICA.bat` in the project folder. A two-minute captioned video guide is in `Documentation/Guide/`, and the same steps in writing are in `Documentation/HOW_TO_PLAY.md`.
+
 **Earlier summary:** the engine-side logic of the E=mc² slice exists and is tested. One signature experiment per world now also has tested calculations and draft data (D-016, proposed). The slice logic covers calculation, exhibit session, lesson, captions, audio buses, interaction, comfort, UI tokens and visual mappings. The hero model blockout is imported into Unreal. Its import is checked against Blender. An exhibit actor assembles it and tilts its balance beam from the experiment result. A content catalog now loads all science data at startup and applies the release gate in Shipping. The exhibit panel exists as a widget: a desktop overlay and the console screen in the world, both drawn from one model. **The exhibit has now been seen running:** the owner chose no hardware and simulated visual review (D-017), so the real engine renders it on this PC, including simulated headset views (`VISUAL_REVIEW.md`). Nothing has been heard or tried on a real headset; comfort, frame rate and final lighting still need hardware.
 
 ---
@@ -24,6 +26,8 @@ D:\PHYSICA\scripts\Import-ArtAsset.ps1 -Asset PH-REL-001_MassEnergyObservatory  
 D:\PHYSICA\scripts\Build-ArtMaterials.ps1 -Asset PH-REL-001_MassEnergyObservatory # materials from data
 D:\PHYSICA\scripts\Build-SliceMap.ps1                # the playable slice map
 D:\PHYSICA\scripts\Capture-Showcase.ps1 [-Set desktop|vr|play|all] [-Offscreen]   # renders for visual review (D-017)
+D:\PHYSICA\Play PHYSICA.bat                         # play on this PC (scripts\Play-Physica.ps1)
+D:\PHYSICA\scripts\Record-Guide.ps1                 # re-record the video guide (Documentation\Guide)
 blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001_MassEnergyObservatory\model.py
 ```
 
@@ -55,7 +59,7 @@ The Status column states exactly which part of each Definition of Done has evide
 | P0-005 | Technical decision record | Written; awaiting owner review | `TECHNICAL_DECISIONS.md` |
 | P0-006 | Science review workflow | Adopted for REL-001 and LES-REL-001 | `SCIENTIFIC_REVIEW_LOG.md`: 14 claims (5 lacking a source) and 1 visualization (V01), no reviewer yet |
 | P1-001 – P1-006, P1-014, P1-015 | Foundation | Done (Phase 1) | See Phase 1 commits |
-| P1-007 | Desktop interaction adapter | **Playable on desktop; rendered** | `APhysicaGameMode` (project default) with the visitor `APhysicaVisitorCharacter`: walking at 150 cm/s with eyes at 167 cm, Enhanced Input bindings for keyboard, mouse and gamepad, and a ray through the mouse cursor onto the exhibit's controls. `APhysicaPlayerController` shows the desktop panel near the exhibit and a hint naming what the control under the pointer does. The slice map `L_REL001_Observatory` (`scripts/Build-SliceMap.ps1`) is the default map. Tested: `Physica.Game.*` (bindings; the visitor's own ray presses Run and turns a dial). Rendered in play (`Capture-Showcase.ps1 -Set play`). Missing: hands-on play by a person, a rebinding screen, and the settings screen (text size, reduced motion). |
+| P1-007 | Desktop interaction adapter | **Playable on desktop; rendered** | `APhysicaGameMode` (project default) with the visitor `APhysicaVisitorCharacter`: walking at 150 cm/s with eyes at 167 cm, Enhanced Input bindings for keyboard, mouse and gamepad, and a ray through the mouse cursor onto the exhibit's controls. `APhysicaPlayerController` shows the desktop panel near the exhibit and a hint naming what the control under the pointer does. The slice map `L_REL001_Observatory` (`scripts/Build-SliceMap.ps1`) is the default map. Tested: `Physica.Game.*` (bindings; the visitor's own ray presses Run and turns a dial). Rendered in play (`Capture-Showcase.ps1 -Set play`). Launcher `Play PHYSICA.bat`, checked by starting it and reading back the map, visitor and exhibit. Video guide recorded from the real game (`scripts/Record-Guide.ps1`: 13 captioned steps, every press through the visitor's own ray). Missing: hands-on play by a person, a rebinding screen, and the settings screen (text size, reduced motion). |
 | P1-008 | OpenXR interaction adapter | **Logic only** | The same component takes a motion-controller aim pose. Missing: OpenXR plugin (not enabled), runtime, headset (D-006, D-007). |
 | P1-009 | UI tokens | **Tokens and contrast rules** | `Physica.Presentation.Tokens.*`. Missing: review on a real display and in VR. |
 | P1-010 | Captions and subtitles | **Logic only** | WebVTT parsing, timing, transcript, readability warnings. Missing: on-screen caption widget, size and contrast controls in UI. |

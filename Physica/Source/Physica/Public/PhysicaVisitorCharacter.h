@@ -52,6 +52,15 @@ public:
 	/** Creates the desktop input actions and their key mappings (once; also called on possession). */
 	void CreateInputBindings();
 
+	/**
+	 * Points through this viewport position (pixels) instead of the mouse cursor, until reset.
+	 * Used by scripted demonstrations (the video guide); the ray, focus and press are unchanged.
+	 */
+	void SetPointerOverride(TOptional<FVector2D> ViewportPosition) { PointerOverride = ViewportPosition; }
+
+	/** Traces the pointer ray now (it also runs every tick). */
+	void RefreshPointer() { UpdatePointer(); }
+
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void PawnClientRestart() override;
@@ -92,6 +101,7 @@ private:
 	TObjectPtr<UInputAction> TurnAction;
 
 	bool bLooking = false;
+	TOptional<FVector2D> PointerOverride;
 	/** The last press came from the gamepad, so the pointer follows the view centre until the mouse moves. */
 	bool bPointFromViewCentre = false;
 	float DragAxis = 0.f;
