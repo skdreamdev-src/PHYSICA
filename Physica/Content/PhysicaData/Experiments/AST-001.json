@@ -1,0 +1,292 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "AST-001",
+  "version": "0.1.0",
+  "world_id": "W07_COSMOS",
+  "title": "Solar System Dynamics",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Compare astronomical scales.",
+    "Relate orbital period to orbit size and central mass (Kepler's third law).",
+    "See that a body on an elliptical orbit moves fastest when it is closest to the central body."
+  ],
+  "constants": [
+    "newtonian_gravitation"
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "orbit",
+      "title": "Orbit around a central body",
+      "fidelity": "Scientifically Accurate Model",
+      "model_id": "astro.kepler_orbit",
+      "equation": "T = 2 pi sqrt(a^3 / (G (M + m)));  v_circular = sqrt(G (M + m) / a)",
+      "inputs": [
+        {
+          "id": "semi_major_axis_m",
+          "label": "Orbit size (semi-major axis)",
+          "type": "double",
+          "unit": "m",
+          "default": 149597870700,
+          "min": 1000000.0,
+          "max": 149597870700000,
+          "display_units": [
+            "km",
+            "au"
+          ],
+          "default_display_unit": "au"
+        },
+        {
+          "id": "central_mass_kg",
+          "label": "Central mass",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.989e+30,
+          "min": 1e+20,
+          "max": 1e+33
+        },
+        {
+          "id": "orbiting_mass_kg",
+          "label": "Orbiting mass",
+          "type": "double",
+          "unit": "kg",
+          "default": 0,
+          "min": 0,
+          "max": 1e+31
+        }
+      ],
+      "outputs": [
+        {
+          "id": "period_s",
+          "label": "Orbital period",
+          "unit": "s"
+        },
+        {
+          "id": "circular_speed_mps",
+          "label": "Circular orbital speed",
+          "unit": "m/s"
+        }
+      ]
+    },
+    {
+      "id": "position",
+      "title": "Where the body is on its orbit",
+      "fidelity": "Scientifically Accurate Model",
+      "model_id": "astro.orbit_position",
+      "equation": "M = 2 pi t / T = E - e sin(E);  r = a (1 - e cos(E));  v = sqrt(G (M + m) (2/r - 1/a))",
+      "inputs": [
+        {
+          "id": "semi_major_axis_m",
+          "label": "Orbit size (semi-major axis)",
+          "type": "double",
+          "unit": "m",
+          "default": 149597870700,
+          "min": 1000000.0,
+          "max": 149597870700000,
+          "display_units": [
+            "km",
+            "au"
+          ],
+          "default_display_unit": "au"
+        },
+        {
+          "id": "eccentricity",
+          "label": "Eccentricity (0 = circle)",
+          "type": "double",
+          "unit": "1",
+          "default": 0.0167,
+          "min": 0,
+          "max": 0.99
+        },
+        {
+          "id": "central_mass_kg",
+          "label": "Central mass",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.989e+30,
+          "min": 1e+20,
+          "max": 1e+33
+        },
+        {
+          "id": "orbiting_mass_kg",
+          "label": "Orbiting mass",
+          "type": "double",
+          "unit": "kg",
+          "default": 0,
+          "min": 0,
+          "max": 1e+31
+        },
+        {
+          "id": "elapsed_s",
+          "label": "Time since closest approach",
+          "type": "double",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 1000000000000.0,
+          "display_units": [
+            "s",
+            "d",
+            "yr"
+          ],
+          "default_display_unit": "d"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "period_s",
+          "label": "Orbital period",
+          "unit": "s"
+        },
+        {
+          "id": "radius_m",
+          "label": "Distance from the central body",
+          "unit": "m"
+        },
+        {
+          "id": "true_anomaly_rad",
+          "label": "Angle from closest approach",
+          "unit": "rad"
+        },
+        {
+          "id": "speed_mps",
+          "label": "Orbital speed",
+          "unit": "m/s"
+        },
+        {
+          "id": "x_m",
+          "label": "Position x (closest approach along +x)",
+          "unit": "m"
+        },
+        {
+          "id": "y_m",
+          "label": "Position y",
+          "unit": "m"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Newtonian gravity between two point masses (or spherically symmetric bodies).",
+    "No other bodies perturb the orbit (no N-body effects).",
+    "Time is measured from the moment of closest approach (perihelion).",
+    "G is the CODATA recommended value, which has a measurement uncertainty."
+  ],
+  "limitations": [
+    "The default central mass (1.989e30 kg) is an illustrative value close to one solar mass, so the 1 au result is close to, but not exactly, one year.",
+    "General-relativistic corrections are ignored.",
+    "The circular speed is exact only for circular orbits."
+  ],
+  "tests": [
+    {
+      "name": "one_au_around_default_mass",
+      "mode": "orbit",
+      "input": {
+        "semi_major_axis_m": 149597870700,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0
+      },
+      "expected": {
+        "period_s": 31553514.0702131,
+        "circular_speed_mps": 29789.111319772674
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "four_times_farther_eight_times_longer",
+      "mode": "orbit",
+      "input": {
+        "semi_major_axis_m": 598391482800,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0
+      },
+      "expected": {
+        "period_s": 252428112.5617048
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "closest_approach_is_fastest",
+      "mode": "position",
+      "input": {
+        "semi_major_axis_m": 149597870700,
+        "eccentricity": 0.5,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0,
+        "elapsed_s": 0
+      },
+      "expected": {
+        "radius_m": 74798935350.0,
+        "true_anomaly_rad": 0,
+        "speed_mps": 51596.25431817144,
+        "x_m": 74798935350.0,
+        "y_m": 0
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "half_an_orbit_later_farthest_and_slowest",
+      "mode": "position",
+      "input": {
+        "semi_major_axis_m": 149597870700,
+        "eccentricity": 0.5,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0,
+        "elapsed_s": 15776757.03510655
+      },
+      "expected": {
+        "radius_m": 224396806050.0,
+        "true_anomaly_rad": 3.141592653589793,
+        "speed_mps": 17198.751439390482
+      },
+      "relative_tolerance": 1e-09
+    },
+    {
+      "name": "circular_orbit_quarter_period",
+      "mode": "position",
+      "input": {
+        "semi_major_axis_m": 149597870700,
+        "eccentricity": 0,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0,
+        "elapsed_s": 7888378.517553275
+      },
+      "expected": {
+        "radius_m": 149597870700,
+        "true_anomaly_rad": 1.5707963267948966,
+        "speed_mps": 29789.111319772674
+      },
+      "relative_tolerance": 1e-09
+    },
+    {
+      "name": "unbound_orbit_rejected",
+      "mode": "position",
+      "input": {
+        "semi_major_axis_m": 149597870700,
+        "eccentricity": 1.0,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0,
+        "elapsed_s": 0
+      },
+      "expected_error": "above_maximum"
+    },
+    {
+      "name": "zero_orbit_size_rejected",
+      "mode": "orbit",
+      "input": {
+        "semi_major_axis_m": 0,
+        "central_mass_kg": 1.989e+30,
+        "orbiting_mass_kg": 0
+      },
+      "expected_error": "below_minimum"
+    }
+  ],
+  "references": [
+    "https://physics.nist.gov/cgi-bin/cuu/Value?bg"
+  ]
+}

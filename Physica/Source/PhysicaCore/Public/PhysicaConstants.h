@@ -31,6 +31,13 @@ namespace Physica::Constants
 	 */
 	inline constexpr double SpeedOfLightSquaredM2PerS2 = SpeedOfLightMps * SpeedOfLightMps;
 
+	/**
+	 * Newtonian constant of gravitation, m^3 kg^-1 s^-2. MEASURED, not exact:
+	 * CODATA recommended value 6.67430(15) x 10^-11 (relative standard uncertainty 2.2e-5).
+	 * Pending source verification in SCIENTIFIC_REVIEW_LOG.
+	 */
+	inline constexpr double GravitationalConstant = 6.67430e-11;
+
 	/** Every registered constant, for data validation and the science library. */
 	PHYSICACORE_API TConstArrayView<FPhysicaConstant> GetAll();
 

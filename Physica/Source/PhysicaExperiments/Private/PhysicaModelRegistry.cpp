@@ -18,9 +18,23 @@ const FPhysicaModelOption* FPhysicaModelSignature::FindOption(FName Id) const
 
 namespace Physica::Models
 {
+	namespace
+	{
+		const TArray<const IPhysicaModel*>& AllModels()
+		{
+			static const TArray<const IPhysicaModel*> Models = []()
+			{
+				TArray<const IPhysicaModel*> List(Private::GetBuiltInModels());
+				List.Append(Private::GetWorldModels());
+				return List;
+			}();
+			return Models;
+		}
+	}
+
 	const IPhysicaModel* Find(FName ModelId)
 	{
-		for (const IPhysicaModel* Model : Private::GetBuiltInModels())
+		for (const IPhysicaModel* Model : AllModels())
 		{
 			if (Model->GetId() == ModelId)
 			{
@@ -33,7 +47,7 @@ namespace Physica::Models
 	TArray<FName> GetRegisteredIds()
 	{
 		TArray<FName> Ids;
-		for (const IPhysicaModel* Model : Private::GetBuiltInModels())
+		for (const IPhysicaModel* Model : AllModels())
 		{
 			Ids.Add(Model->GetId());
 		}

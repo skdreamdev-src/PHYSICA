@@ -1,0 +1,178 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "WAV-003",
+  "version": "0.1.0",
+  "world_id": "W04_LIGHT_WAVES",
+  "title": "Double-Slit and Interference Chamber",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Recognize interference.",
+    "Relate fringe spacing to wavelength, slit separation and screen distance."
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "pattern",
+      "title": "Interference pattern",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "waves.double_slit",
+      "equation": "fringe spacing = lambda L / d;  I/I0 = cos^2(pi d sin(theta)/lambda) sinc^2(pi a sin(theta)/lambda)",
+      "inputs": [
+        {
+          "id": "wavelength_m",
+          "label": "Wavelength",
+          "type": "double",
+          "unit": "m",
+          "default": 5.32e-07,
+          "min": 3.8e-07,
+          "max": 7.5e-07,
+          "display_units": [
+            "nm"
+          ],
+          "default_display_unit": "nm"
+        },
+        {
+          "id": "separation_m",
+          "label": "Slit separation",
+          "type": "double",
+          "unit": "m",
+          "default": 0.00025,
+          "min": 5e-05,
+          "max": 0.002,
+          "display_units": [
+            "mm"
+          ],
+          "default_display_unit": "mm"
+        },
+        {
+          "id": "slit_width_m",
+          "label": "Slit width",
+          "type": "double",
+          "unit": "m",
+          "default": 5e-05,
+          "min": 1e-05,
+          "max": 0.0005,
+          "display_units": [
+            "mm"
+          ],
+          "default_display_unit": "mm"
+        },
+        {
+          "id": "screen_distance_m",
+          "label": "Distance to screen",
+          "type": "double",
+          "unit": "m",
+          "default": 2.0,
+          "min": 0.5,
+          "max": 10
+        },
+        {
+          "id": "position_m",
+          "label": "Position on the screen",
+          "type": "double",
+          "unit": "m",
+          "default": 0.0,
+          "min": -0.05,
+          "max": 0.05,
+          "display_units": [
+            "mm"
+          ],
+          "default_display_unit": "mm"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "fringe_spacing_m",
+          "label": "Fringe spacing",
+          "unit": "m"
+        },
+        {
+          "id": "first_order_angle_rad",
+          "label": "Angle of first bright fringe",
+          "unit": "rad"
+        },
+        {
+          "id": "relative_intensity",
+          "label": "Relative intensity at that position",
+          "unit": "1"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Monochromatic light of one wavelength illuminates both slits equally.",
+    "The screen is far enough away for the far-field (Fraunhofer) description.",
+    "Both slits have the same width."
+  ],
+  "limitations": [
+    "Real sources have a spread of wavelengths, which blurs the outer fringes.",
+    "The fringe-spacing formula uses the small-angle approximation.",
+    "The intensity profile models a classical wave, not individual photons (see QM-001)."
+  ],
+  "tests": [
+    {
+      "name": "green_laser_fringe_spacing",
+      "mode": "pattern",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 5e-05,
+        "screen_distance_m": 2,
+        "position_m": 0
+      },
+      "expected": {
+        "fringe_spacing_m": 0.004256,
+        "first_order_angle_rad": 0.0021280016060701316,
+        "relative_intensity": 1
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "first_dark_fringe_is_dark",
+      "mode": "pattern",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 5e-05,
+        "screen_distance_m": 2,
+        "position_m": 0.002128
+      },
+      "expected": {
+        "relative_intensity": 0
+      },
+      "absolute_tolerance": 1e-09
+    },
+    {
+      "name": "next_bright_fringe_dimmed_by_diffraction",
+      "mode": "pattern",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 5e-05,
+        "screen_distance_m": 2,
+        "position_m": 0.004256
+      },
+      "expected": {
+        "relative_intensity": 0.8751407358056368
+      },
+      "relative_tolerance": 1e-09
+    },
+    {
+      "name": "overlapping_slits_rejected",
+      "mode": "pattern",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 0.0003,
+        "screen_distance_m": 2,
+        "position_m": 0
+      },
+      "expected_error": "out_of_range"
+    }
+  ]
+}

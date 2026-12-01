@@ -1,0 +1,131 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "REL-002",
+  "version": "0.1.0",
+  "world_id": "W06_RELATIVITY",
+  "title": "Time Dilation Twin Journey",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Explain time dilation qualitatively.",
+    "Recognize that elapsed time depends on the path through spacetime (frame dependence)."
+  ],
+  "constants": [
+    "speed_of_light_vacuum"
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "journey",
+      "title": "Out-and-back journey",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "relativity.twin_journey",
+      "equation": "gamma = 1 / sqrt(1 - beta^2);  t_home = 2 D / (beta c);  t_traveller = t_home / gamma",
+      "inputs": [
+        {
+          "id": "distance_m",
+          "label": "One-way distance",
+          "type": "double",
+          "unit": "m",
+          "default": 37842921890323200,
+          "min": 0,
+          "max": 9460730472580800000,
+          "display_units": [
+            "ly",
+            "au",
+            "km"
+          ],
+          "default_display_unit": "ly"
+        },
+        {
+          "id": "beta",
+          "label": "Speed as a fraction of c",
+          "type": "double",
+          "unit": "1",
+          "default": 0.8,
+          "min": 0.01,
+          "max": 0.999999
+        }
+      ],
+      "outputs": [
+        {
+          "id": "gamma",
+          "label": "Lorentz factor",
+          "unit": "1"
+        },
+        {
+          "id": "home_time_s",
+          "label": "Time elapsed at home",
+          "unit": "s"
+        },
+        {
+          "id": "traveller_time_s",
+          "label": "Time elapsed for the traveller",
+          "unit": "s"
+        },
+        {
+          "id": "time_difference_s",
+          "label": "Difference",
+          "unit": "s"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Special relativity in flat spacetime; distances and speeds are measured in the home frame.",
+    "Both legs are at constant speed; the turnaround is treated as instantaneous.",
+    "c is the exact SI value."
+  ],
+  "limitations": [
+    "Real journeys need acceleration and deceleration phases, which this model omits.",
+    "Material objects cannot reach the speed of light; speeds are limited below c.",
+    "Gravitational time dilation is not included."
+  ],
+  "tests": [
+    {
+      "name": "three_light_years_at_0.6c",
+      "mode": "journey",
+      "input": {
+        "distance_m": 28382191417742400,
+        "beta": 0.6
+      },
+      "expected": {
+        "gamma": 1.25,
+        "home_time_s": 315576000,
+        "traveller_time_s": 252460800,
+        "time_difference_s": 63115200
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "four_light_years_at_0.8c",
+      "mode": "journey",
+      "input": {
+        "distance_m": 37842921890323200,
+        "beta": 0.8
+      },
+      "expected": {
+        "gamma": 1.6666666666666667,
+        "home_time_s": 315576000,
+        "traveller_time_s": 189345600
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "speed_of_light_rejected",
+      "mode": "journey",
+      "input": {
+        "distance_m": 9460730472580800,
+        "beta": 1.0
+      },
+      "expected_error": "above_maximum"
+    }
+  ],
+  "references": [
+    "https://physics.nist.gov/cuu/Constants/Value/c.html"
+  ]
+}

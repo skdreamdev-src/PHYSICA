@@ -1,0 +1,215 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "MEC-002",
+  "version": "0.1.0",
+  "world_id": "W01_MECHANICS",
+  "title": "Momentum Collision Table",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Explain conservation of momentum in an isolated system.",
+    "Distinguish elastic from inelastic collisions by what happens to kinetic energy."
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "collide",
+      "title": "Head-on collision",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "mechanics.collision_1d",
+      "equation": "v1' = (m1 v1 + m2 v2 - m2 e (v1 - v2)) / (m1 + m2);  v2' = (m1 v1 + m2 v2 + m1 e (v1 - v2)) / (m1 + m2)",
+      "inputs": [
+        {
+          "id": "m1_kg",
+          "label": "Mass of cart 1",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.0,
+          "min": 0.01,
+          "max": 100,
+          "display_units": [
+            "g",
+            "kg"
+          ]
+        },
+        {
+          "id": "v1_mps",
+          "label": "Velocity of cart 1",
+          "type": "double",
+          "unit": "m/s",
+          "default": 2.0,
+          "min": -20,
+          "max": 20
+        },
+        {
+          "id": "m2_kg",
+          "label": "Mass of cart 2",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.0,
+          "min": 0.01,
+          "max": 100,
+          "display_units": [
+            "g",
+            "kg"
+          ]
+        },
+        {
+          "id": "v2_mps",
+          "label": "Velocity of cart 2",
+          "type": "double",
+          "unit": "m/s",
+          "default": 0.0,
+          "min": -20,
+          "max": 20
+        },
+        {
+          "id": "restitution",
+          "label": "Bounciness (coefficient of restitution)",
+          "type": "double",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "v1_after_mps",
+          "label": "Cart 1 after",
+          "unit": "m/s"
+        },
+        {
+          "id": "v2_after_mps",
+          "label": "Cart 2 after",
+          "unit": "m/s"
+        },
+        {
+          "id": "momentum_before_kgmps",
+          "label": "Total momentum before",
+          "unit": "kg m/s"
+        },
+        {
+          "id": "momentum_after_kgmps",
+          "label": "Total momentum after",
+          "unit": "kg m/s"
+        },
+        {
+          "id": "ke_before_J",
+          "label": "Kinetic energy before",
+          "unit": "J"
+        },
+        {
+          "id": "ke_after_J",
+          "label": "Kinetic energy after",
+          "unit": "J"
+        },
+        {
+          "id": "ke_lost_J",
+          "label": "Kinetic energy transformed",
+          "unit": "J"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "The carts move along one straight line and are treated as point masses.",
+    "The track is frictionless and level; no external horizontal forces act during the collision.",
+    "The collision is instantaneous and described by a single coefficient of restitution."
+  ],
+  "limitations": [
+    "Real collisions also lose energy to sound, heat and deformation in ways a single coefficient only summarises.",
+    "Rolling friction and air resistance are ignored.",
+    "Kinetic energy 'lost' is transformed into other forms; total energy is still conserved."
+  ],
+  "tests": [
+    {
+      "name": "elastic_equal_masses_swap_velocities",
+      "mode": "collide",
+      "input": {
+        "m1_kg": 1,
+        "v1_mps": 2,
+        "m2_kg": 1,
+        "v2_mps": 0,
+        "restitution": 1
+      },
+      "expected": {
+        "v1_after_mps": 0,
+        "v2_after_mps": 2,
+        "momentum_before_kgmps": 2,
+        "momentum_after_kgmps": 2,
+        "ke_before_J": 2,
+        "ke_after_J": 2,
+        "ke_lost_J": 0
+      },
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "perfectly_inelastic_carts_move_together",
+      "mode": "collide",
+      "input": {
+        "m1_kg": 2,
+        "v1_mps": 3,
+        "m2_kg": 1,
+        "v2_mps": 0,
+        "restitution": 0
+      },
+      "expected": {
+        "v1_after_mps": 2,
+        "v2_after_mps": 2,
+        "momentum_after_kgmps": 6,
+        "ke_before_J": 9,
+        "ke_after_J": 6,
+        "ke_lost_J": 3
+      },
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "partly_elastic_collision",
+      "mode": "collide",
+      "input": {
+        "m1_kg": 1,
+        "v1_mps": 4,
+        "m2_kg": 3,
+        "v2_mps": 0,
+        "restitution": 0.5
+      },
+      "expected": {
+        "v1_after_mps": -0.5,
+        "v2_after_mps": 1.5,
+        "momentum_after_kgmps": 4,
+        "ke_after_J": 3.5,
+        "ke_lost_J": 4.5
+      },
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "separating_carts_do_not_collide",
+      "mode": "collide",
+      "input": {
+        "m1_kg": 1,
+        "v1_mps": 0,
+        "m2_kg": 1,
+        "v2_mps": 1,
+        "restitution": 1
+      },
+      "expected_error": "no_collision"
+    },
+    {
+      "name": "restitution_above_one_rejected",
+      "mode": "collide",
+      "input": {
+        "m1_kg": 1,
+        "v1_mps": 2,
+        "m2_kg": 1,
+        "v2_mps": 0,
+        "restitution": 1.5
+      },
+      "expected_error": "above_maximum"
+    }
+  ]
+}

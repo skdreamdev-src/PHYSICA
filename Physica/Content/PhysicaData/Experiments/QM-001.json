@@ -1,0 +1,186 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "QM-001",
+  "version": "0.1.0",
+  "world_id": "W05_QUANTUM",
+  "title": "Double-Slit Quantum Experiment",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Distinguish a probability distribution from a definite classical trajectory.",
+    "Understand that individual measurement outcomes are probabilistic."
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "detections",
+      "title": "Detections one at a time",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "quantum.double_slit_detections",
+      "equation": "P(y) proportional to cos^2(pi d sin(theta)/lambda) sinc^2(pi a sin(theta)/lambda)",
+      "inputs": [
+        {
+          "id": "wavelength_m",
+          "label": "Wavelength",
+          "type": "double",
+          "unit": "m",
+          "default": 5.32e-07,
+          "min": 3.8e-07,
+          "max": 7.5e-07,
+          "display_units": [
+            "nm"
+          ],
+          "default_display_unit": "nm"
+        },
+        {
+          "id": "separation_m",
+          "label": "Slit separation",
+          "type": "double",
+          "unit": "m",
+          "default": 0.00025,
+          "min": 5e-05,
+          "max": 0.002,
+          "display_units": [
+            "mm"
+          ],
+          "default_display_unit": "mm"
+        },
+        {
+          "id": "slit_width_m",
+          "label": "Slit width",
+          "type": "double",
+          "unit": "m",
+          "default": 5e-05,
+          "min": 1e-05,
+          "max": 0.0005,
+          "display_units": [
+            "mm"
+          ],
+          "default_display_unit": "mm"
+        },
+        {
+          "id": "screen_distance_m",
+          "label": "Distance to screen",
+          "type": "double",
+          "unit": "m",
+          "default": 2.0,
+          "min": 0.5,
+          "max": 10
+        },
+        {
+          "id": "screen_half_width_m",
+          "label": "Screen half-width",
+          "type": "double",
+          "unit": "m",
+          "default": 0.02,
+          "min": 0.005,
+          "max": 0.05,
+          "display_units": [
+            "mm"
+          ],
+          "default_display_unit": "mm"
+        },
+        {
+          "id": "detections",
+          "label": "Number of detections",
+          "type": "integer",
+          "unit": "1",
+          "default": 2000,
+          "min": 1,
+          "max": 100000
+        },
+        {
+          "id": "seed",
+          "label": "Random seed (repeatable runs)",
+          "type": "integer",
+          "unit": "1",
+          "default": 1,
+          "min": 0,
+          "max": 2147483647
+        }
+      ],
+      "outputs": [
+        {
+          "id": "central_fraction",
+          "label": "Fraction of detections in the central fringe",
+          "unit": "1"
+        },
+        {
+          "id": "expected_central_fraction",
+          "label": "Fraction predicted by the probability distribution",
+          "unit": "1"
+        },
+        {
+          "id": "central_count",
+          "label": "Detections in the central fringe",
+          "unit": "1"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Each detection is one independent event drawn from the probability distribution of the double-slit setup.",
+    "The distribution uses the far-field (Fraunhofer) model with monochromatic illumination.",
+    "Runs are repeatable for a given seed."
+  ],
+  "limitations": [
+    "Single detections are random; only the pattern built from many detections matches the distribution.",
+    "The model predicts where detections occur; it does not describe a path between source and screen.",
+    "Detector efficiency, background counts and finite pixel size are ignored.",
+    "The screen half-width is limited so the screen stays within the bright diffraction envelope; very wide screens would mostly record nothing."
+  ],
+  "tests": [
+    {
+      "name": "expected_central_fraction_matches_model",
+      "mode": "detections",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 5e-05,
+        "screen_distance_m": 2,
+        "screen_half_width_m": 0.02,
+        "detections": 20000,
+        "seed": 7
+      },
+      "expected": {
+        "expected_central_fraction": 0.2206120957337448
+      },
+      "relative_tolerance": 1e-06
+    },
+    {
+      "name": "many_detections_approach_the_distribution",
+      "mode": "detections",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 5e-05,
+        "screen_distance_m": 2,
+        "screen_half_width_m": 0.02,
+        "detections": 20000,
+        "seed": 7
+      },
+      "expected": {
+        "central_fraction": 0.2206120957337448
+      },
+      "absolute_tolerance": 0.02
+    },
+    {
+      "name": "zero_detections_rejected",
+      "mode": "detections",
+      "input": {
+        "wavelength_m": 5.32e-07,
+        "separation_m": 0.00025,
+        "slit_width_m": 5e-05,
+        "screen_distance_m": 2,
+        "screen_half_width_m": 0.02,
+        "detections": 0,
+        "seed": 1
+      },
+      "expected_error": "below_minimum"
+    }
+  ]
+}

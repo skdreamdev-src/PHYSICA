@@ -6,7 +6,7 @@
 - Phase 1 is merged into `master` (merge commit `976bad3`).
 - Phase 2 work is on `phase2/headless-slice`, not merged; it awaits owner review.
 
-**Overall:** the engine-side logic of the E=mc² slice exists and is tested: calculation, exhibit session, lesson, captions, audio buses, interaction, comfort, UI tokens and visual mappings. A detailed blockout of the hero model exists. **Nothing has been seen in a running level, heard, or tried on a headset.** The development hardware decision (D-006) still blocks that.
+**Overall:** the engine-side logic of the E=mc² slice exists and is tested. One signature experiment per world now also has tested calculations and draft data (D-016, proposed). The slice logic covers calculation, exhibit session, lesson, captions, audio buses, interaction, comfort, UI tokens and visual mappings. A detailed blockout of the hero model exists. **Nothing has been seen in a running level, heard, or tried on a headset.** The development hardware decision (D-006) still blocks that.
 
 ---
 
@@ -25,11 +25,12 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 
 | Check | Result | Evidence |
 |---|---|---|
-| Editor build | Pass, no warnings | `TestResults/test-20261130-170902` |
-| Unreal automation tests `Physica.*` (headless) | **43 / 43 passed, 0 warnings** | same run, `automation/index.json` |
+| Editor build | Pass, no warnings | `TestResults/test-20261130-181118` |
+| Unreal automation tests `Physica.*` (headless) | **59 / 59 passed, 0 warnings** | same run, `automation/index.json` |
+| Data-driven experiment tests (inside `DataDrivenTestsPass`) | 49 / 49 across 9 experiments | same run |
 | Python register-validator tests | 29 / 29 passed | same run |
 | Handoff, register and ASCII-source checks | Pass | same run |
-| Game target (`Physica.exe`), all ten modules | Pass, 93 s, no warnings | `TestResults/build-20261130-172637` |
+| Game target (`Physica.exe`), all ten modules | Pass, 37 s incremental, no warnings | `TestResults/build-20261130-181230` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
 | Public publishing | **Blocked**: push authentication (see "Blockers") | `Artifacts/Logs/publish.log` |
 
@@ -58,6 +59,7 @@ The Status column states exactly which part of each Definition of Done has evide
 | P2-007 | Guided lesson | **Draft 0.1.0** | LES-REL-001 and glossary validated; runner walkthrough tested. Missing: physics and editorial review. |
 | P2-008 – P2-010 | Audio, VFX, slice QA | Not started | Need D-006, D-009, D-010 |
 | P4-001 | Science library | Started | Glossary with 7 terms |
+| P3-01 – P3-08 | World production | **Calculation and draft data only** (D-016, proposed; ahead of the P2-010 gate) | One signature experiment per world: MEC-002, THM-001, EM-001, WAV-003, QM-001, REL-002, AST-001, NUC-002. Tests: 16 `Physica.Physics.World.*` plus each definition's data tests. Missing: science review (claims logged as Draft), environments, hero assets, lessons, audio, VFX, PC/VR QA, and the other experiments in each world document. |
 
 ## Acceptance matrix (planning/ACCEPTANCE_MATRIX.csv)
 
@@ -82,6 +84,7 @@ The Status column states exactly which part of each Definition of Done has evide
 | D-009 / D-010 | Voice and music | Narration and score |
 | **D-015 publishing** | GitHub credentials | Every push. Either re-authenticate the GitHub CLI as `skdreamdev-src`, or approve using the stored credential. |
 | Reviews | D-013, TECHNICAL_DECISIONS, science claims | Merge and release |
+| **D-016** | World science before the slice gate | Keeping or removing the eight world experiments |
 
 ## Asset and audio provenance
 
@@ -91,7 +94,11 @@ The Status column states exactly which part of each Definition of Done has evide
 ## Scientific limitations
 
 - REL-001 and LES-REL-001 are `pending_review`.
-- 5 of 14 claims need a citable source (C02, C05, C09, C10, C11).
+- 5 of 14 REL-001 claims need a citable source (C02, C05, C09, C10, C11).
+- The eight world experiments are `draft`. They have 19 claims logged, and 16 of them have no source yet (`SCIENTIFIC_REVIEW_LOG.md`).
+- Known scope gaps against the world documents:
+  - EM-001 has no lamps, switches or free-form circuits.
+  - AST-001 is two-body, not N-body.
 
 ## Performance
 
@@ -108,5 +115,5 @@ No measurements, because there is no representative hardware.
 
 1. **Fix GitHub authentication** for `skdreamdev-src` (D-015), so the hook and the daily task can push.
 2. Decide D-006 to D-010.
-3. Review D-013, D-015, `TECHNICAL_DECISIONS.md` and `SCIENTIFIC_REVIEW_LOG.md`, then merge `phase2/headless-slice`.
+3. Review D-013, D-015, **D-016**, `TECHNICAL_DECISIONS.md` and `SCIENTIFIC_REVIEW_LOG.md`, then merge `phase2/headless-slice`.
 4. Optionally, move the repository to a short path (D-014).

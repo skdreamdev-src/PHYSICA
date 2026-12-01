@@ -28,6 +28,17 @@ namespace Physica::Experiments
 			case EPhysicaQuantity::Velocity:    return TEXT("velocity");
 			case EPhysicaQuantity::Time:        return TEXT("time");
 			case EPhysicaQuantity::Temperature: return TEXT("temperature");
+			case EPhysicaQuantity::Length:      return TEXT("length");
+			case EPhysicaQuantity::Angle:       return TEXT("angle");
+			case EPhysicaQuantity::Voltage:     return TEXT("voltage");
+			case EPhysicaQuantity::Current:     return TEXT("current");
+			case EPhysicaQuantity::Resistance:  return TEXT("resistance");
+			case EPhysicaQuantity::Power:       return TEXT("power");
+			case EPhysicaQuantity::SpecificHeatCapacity: return TEXT("specific heat capacity");
+			case EPhysicaQuantity::Entropy:     return TEXT("entropy");
+			case EPhysicaQuantity::Momentum:    return TEXT("momentum");
+			case EPhysicaQuantity::Activity:    return TEXT("activity");
+			case EPhysicaQuantity::ThermalConductance: return TEXT("thermal conductance");
 			default:                            return TEXT("a dimensionless quantity");
 			}
 		}

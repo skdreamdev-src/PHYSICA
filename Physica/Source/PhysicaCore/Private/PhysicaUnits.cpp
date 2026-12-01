@@ -29,6 +29,31 @@ namespace Physica::Units
 			{ EPhysicaUnit::Hour,               EPhysicaQuantity::Time,          TEXT("h"),       3.6e3, 1.0,   0.0 },
 			{ EPhysicaUnit::Kelvin,             EPhysicaQuantity::Temperature,   TEXT("K"),       1.0,   1.0,   0.0 },
 			{ EPhysicaUnit::DegreeCelsius,      EPhysicaQuantity::Temperature,   TEXT("\u00B0C"), 1.0,   1.0,   273.15 },
+			// Symbols below are ASCII on purpose: look-alike Unicode (micro, ohm, middle dot) parses unreliably.
+			{ EPhysicaUnit::Metre,              EPhysicaQuantity::Length,        TEXT("m"),       1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::Millimetre,         EPhysicaQuantity::Length,        TEXT("mm"),      1.0,   1e3,   0.0 },
+			{ EPhysicaUnit::Nanometre,          EPhysicaQuantity::Length,        TEXT("nm"),      1.0,   1e9,   0.0 },
+			{ EPhysicaUnit::Kilometre,          EPhysicaQuantity::Length,        TEXT("km"),      1e3,   1.0,   0.0 },
+			// IAU 2012 Resolution B2: 1 au = 149 597 870 700 m exactly.
+			{ EPhysicaUnit::AstronomicalUnit,   EPhysicaQuantity::Length,        TEXT("au"),      149597870700.0, 1.0, 0.0 },
+			// IAU: light-year = c x one Julian year = 9 460 730 472 580 800 m exactly (representable as a double).
+			{ EPhysicaUnit::LightYear,          EPhysicaQuantity::Length,        TEXT("ly"),      9460730472580800.0, 1.0, 0.0 },
+			{ EPhysicaUnit::Day,                EPhysicaQuantity::Time,          TEXT("d"),       86400.0, 1.0, 0.0 },
+			// Julian year: 365.25 d = 31 557 600 s exactly (the year used to define the light-year).
+			{ EPhysicaUnit::JulianYear,         EPhysicaQuantity::Time,          TEXT("yr"),      31557600.0, 1.0, 0.0 },
+			{ EPhysicaUnit::Radian,             EPhysicaQuantity::Angle,         TEXT("rad"),     1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::Degree,             EPhysicaQuantity::Angle,         TEXT("deg"),     UE_DOUBLE_PI, 180.0, 0.0 },
+			{ EPhysicaUnit::Volt,               EPhysicaQuantity::Voltage,       TEXT("V"),       1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::Ampere,             EPhysicaQuantity::Current,       TEXT("A"),       1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::Milliampere,        EPhysicaQuantity::Current,       TEXT("mA"),      1.0,   1e3,   0.0 },
+			{ EPhysicaUnit::Ohm,                EPhysicaQuantity::Resistance,    TEXT("ohm"),     1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::Kiloohm,            EPhysicaQuantity::Resistance,    TEXT("kohm"),    1e3,   1.0,   0.0 },
+			{ EPhysicaUnit::Watt,               EPhysicaQuantity::Power,         TEXT("W"),       1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::JoulePerKilogramKelvin, EPhysicaQuantity::SpecificHeatCapacity, TEXT("J/(kg K)"), 1.0, 1.0, 0.0 },
+			{ EPhysicaUnit::JoulePerKelvin,     EPhysicaQuantity::Entropy,       TEXT("J/K"),     1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::KilogramMetrePerSecond, EPhysicaQuantity::Momentum,  TEXT("kg m/s"),  1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::Becquerel,          EPhysicaQuantity::Activity,      TEXT("Bq"),      1.0,   1.0,   0.0 },
+			{ EPhysicaUnit::WattPerKelvin,      EPhysicaQuantity::ThermalConductance, TEXT("W/K"), 1.0, 1.0,   0.0 },
 		};
 
 		constexpr bool IsUnitTableInEnumOrder()
@@ -79,6 +104,17 @@ namespace Physica::Units
 		case EPhysicaQuantity::Velocity:    return EPhysicaUnit::MetrePerSecond;
 		case EPhysicaQuantity::Time:        return EPhysicaUnit::Second;
 		case EPhysicaQuantity::Temperature: return EPhysicaUnit::Kelvin;
+		case EPhysicaQuantity::Length:      return EPhysicaUnit::Metre;
+		case EPhysicaQuantity::Angle:       return EPhysicaUnit::Radian;
+		case EPhysicaQuantity::Voltage:     return EPhysicaUnit::Volt;
+		case EPhysicaQuantity::Current:     return EPhysicaUnit::Ampere;
+		case EPhysicaQuantity::Resistance:  return EPhysicaUnit::Ohm;
+		case EPhysicaQuantity::Power:       return EPhysicaUnit::Watt;
+		case EPhysicaQuantity::SpecificHeatCapacity: return EPhysicaUnit::JoulePerKilogramKelvin;
+		case EPhysicaQuantity::Entropy:     return EPhysicaUnit::JoulePerKelvin;
+		case EPhysicaQuantity::Momentum:    return EPhysicaUnit::KilogramMetrePerSecond;
+		case EPhysicaQuantity::Activity:    return EPhysicaUnit::Becquerel;
+		case EPhysicaQuantity::ThermalConductance: return EPhysicaUnit::WattPerKelvin;
 		case EPhysicaQuantity::Dimensionless:
 		default:                            return EPhysicaUnit::Dimensionless;
 		}

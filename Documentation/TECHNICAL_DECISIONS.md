@@ -2,7 +2,7 @@
 
 How the PHYSICA code base is built and why. Product-level decisions and owner approvals live in `DECISIONS.md`; this file covers engineering choices.
 
-**State:** Phase 1 merged; Phase 2 headless work on branch `phase2/headless-slice`, 2026-11-30.
+**State:** Phase 1 merged; Phase 2 headless work, including the world science pre-production of D-016, on branch `phase2/headless-slice`, 2026-11-30.
 
 ---
 
@@ -14,7 +14,7 @@ CLAUDE.md §5 lists nine logical systems. All nine now exist as modules (Physica
 |---|---|---|---|
 | `Physica` | Runtime (primary) | Engine, InputCore, EnhancedInput, all Physica modules (private) | Framework assembly: game mode, pawns, maps. Contains nothing yet. |
 | `PhysicaCore` | Runtime | Core, CoreUObject, DeveloperSettings; Json and JsonUtilities (private) | Constants, units, display formatting, IDs, `LogPhysica`, project settings, versioned save system. Does **not** depend on Engine. |
-| `PhysicaPhysics` | Runtime | Core, PhysicaCore | Pure calculation services, starting with `Relativity/MassEnergy`. Has no UObjects and no presentation code. |
+| `PhysicaPhysics` | Runtime | Core, PhysicaCore | Pure calculation services: `Relativity/MassEnergy` (REL-001) and `PhysicaWorldPhysics` (one signature experiment per world, D-016), with shared error codes in `PhysicaPhysicsError.h`. Has no UObjects and no presentation code. |
 | `PhysicaExperiments` | Runtime | Core, CoreUObject, PhysicaCore; Json and PhysicaPhysics (private) | Experiment definitions, validation, model registry, evaluation, data-driven tests. |
 | `PhysicaInteraction` | Runtime | Core, CoreUObject, PhysicaCore | `IPhysicaInteractable` and the platform-independent `FPhysicaInteractionDriver`. |
 | `PhysicaPresentation` | Runtime | Core, CoreUObject, PhysicaCore | UI design tokens with WCAG contrast rules, and the data mappings behind exhibit visuals (proportional energy scale, mass accounting, graphs). Uses precise floating point. |
@@ -61,6 +61,13 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
   - Without the override, the packaged game could compute different results from the tested editor build, and `/fp:fast` may optimise away NaN checks.
   - The game-target build log shows `SharedPCH.CoreUObject.Project.FPPrecise...`, which confirms the override is applied.
 - **Domain checks:** every calculation checks for non-finite input, negative mass, overflow and negative zero. Error codes are stable `lower_snake_case` strings because data files refer to them.
+- **Stochastic models (QM-001, NUC-002):**
+  - **Repeatable:** they take an explicit seed and use `FRandomStream`, so the same inputs always give the same run (CLAUDE.md §4).
+  - **Random precision:** decay times use 53 random bits per draw, because the stream's own fractions carry only 23.
+  - **Bounded run time:** rejection sampling refuses a setup whose acceptance rate would fall below `Quantum::MinimumAcceptanceRate` (1e-3), and also caps its attempts. A setup the data allows can therefore never hang the game. QM-001's bounds keep the worst case at about 1.9e-3.
+  - **Statistical tests:** these use fixed seeds with tolerances of four to five standard deviations, so they are deterministic and still meaningful.
+- **Orbits:** Kepler's equation is solved by Newton's method, starting at M (e < 0.8) or pi. The time is first reduced modulo the period so long times keep precision. The worst residual over a grid of e up to 0.999 is 8.9e-16 rad.
+- **Integrals:** the double-slit intensity integral uses Simpson's rule with at least 40 intervals per fringe, so wide screens cannot alias the fringes.
 - **Display:** formatting (`PhysicaFormat`) is separate from calculation.
   - Significant figures round half away from zero. Digits are built from an integer, so text is never rounded twice.
   - Learner text uses the player's culture for grouping and the decimal separator; tests cover the invariant, `en` and `de` cultures.

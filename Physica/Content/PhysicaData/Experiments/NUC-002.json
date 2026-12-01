@@ -1,0 +1,275 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "NUC-002",
+  "version": "0.1.0",
+  "world_id": "W08_NUCLEAR_PARTICLE",
+  "title": "Half-Life Observatory",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Interpret half-life statistically.",
+    "Relate activity to the number of undecayed nuclei.",
+    "Compare a random sample with the exponential expectation and see that smaller samples fluctuate more."
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "decay",
+      "title": "Expected decay of a large sample",
+      "fidelity": "Scientifically Accurate Model",
+      "model_id": "nuclear.decay",
+      "equation": "N(t) = N0 2^(-t / T_half);  A = (ln 2 / T_half) N(t)",
+      "inputs": [
+        {
+          "id": "initial_nuclei",
+          "label": "Starting number of nuclei",
+          "type": "double",
+          "unit": "1",
+          "default": 1000000.0,
+          "min": 0,
+          "max": 1e+30
+        },
+        {
+          "id": "half_life_s",
+          "label": "Half-life",
+          "type": "double",
+          "unit": "s",
+          "default": 10.0,
+          "min": 1e-09,
+          "max": 1e+20,
+          "display_units": [
+            "s",
+            "min",
+            "h",
+            "d",
+            "yr"
+          ]
+        },
+        {
+          "id": "elapsed_s",
+          "label": "Time elapsed",
+          "type": "double",
+          "unit": "s",
+          "default": 20.0,
+          "min": 0,
+          "max": 1e+21,
+          "display_units": [
+            "s",
+            "min",
+            "h",
+            "d",
+            "yr"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "remaining_fraction",
+          "label": "Fraction remaining",
+          "unit": "1"
+        },
+        {
+          "id": "remaining_nuclei",
+          "label": "Nuclei remaining (expected)",
+          "unit": "1"
+        },
+        {
+          "id": "activity_Bq",
+          "label": "Activity",
+          "unit": "Bq"
+        }
+      ]
+    },
+    {
+      "id": "sample",
+      "title": "One random sample",
+      "fidelity": "Scientifically Accurate Model",
+      "model_id": "nuclear.decay_sample",
+      "equation": "each nucleus survives to time t with probability p = 2^(-t / T_half);  spread = sqrt(N p (1 - p))",
+      "inputs": [
+        {
+          "id": "sample_size",
+          "label": "Number of nuclei in the sample",
+          "type": "integer",
+          "unit": "1",
+          "default": 1000,
+          "min": 1,
+          "max": 1000000
+        },
+        {
+          "id": "half_life_s",
+          "label": "Half-life",
+          "type": "double",
+          "unit": "s",
+          "default": 10.0,
+          "min": 1e-09,
+          "max": 1e+20,
+          "display_units": [
+            "s",
+            "min",
+            "h",
+            "d",
+            "yr"
+          ]
+        },
+        {
+          "id": "elapsed_s",
+          "label": "Time elapsed",
+          "type": "double",
+          "unit": "s",
+          "default": 10.0,
+          "min": 0,
+          "max": 1e+21,
+          "display_units": [
+            "s",
+            "min",
+            "h",
+            "d",
+            "yr"
+          ]
+        },
+        {
+          "id": "seed",
+          "label": "Random seed (repeatable runs)",
+          "type": "integer",
+          "unit": "1",
+          "default": 1,
+          "min": 0,
+          "max": 2147483647
+        }
+      ],
+      "outputs": [
+        {
+          "id": "sampled_remaining",
+          "label": "Nuclei remaining in this sample",
+          "unit": "1"
+        },
+        {
+          "id": "sampled_fraction",
+          "label": "Fraction remaining in this sample",
+          "unit": "1"
+        },
+        {
+          "id": "expected_remaining",
+          "label": "Expected number remaining",
+          "unit": "1"
+        },
+        {
+          "id": "expected_std",
+          "label": "Typical sample-to-sample spread",
+          "unit": "1"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Each nucleus decays independently with a constant probability per unit time.",
+    "In the sample mode each nucleus gets its own random decay time; a seed makes a run repeatable.",
+    "The sample is large enough that the expected value describes it well."
+  ],
+  "limitations": [
+    "Individual decays are random: a real small sample fluctuates around these expected values.",
+    "No ingrowth from parent nuclei and no decay chains are modelled."
+  ],
+  "tests": [
+    {
+      "name": "two_half_lives_leave_a_quarter",
+      "mode": "decay",
+      "input": {
+        "initial_nuclei": 1000000.0,
+        "half_life_s": 10,
+        "elapsed_s": 20
+      },
+      "expected": {
+        "remaining_fraction": 0.25,
+        "remaining_nuclei": 250000,
+        "activity_Bq": 17328.67951399863
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "no_time_no_decay",
+      "mode": "decay",
+      "input": {
+        "initial_nuclei": 1000000.0,
+        "half_life_s": 10,
+        "elapsed_s": 0
+      },
+      "expected": {
+        "remaining_fraction": 1,
+        "remaining_nuclei": 1000000.0,
+        "activity_Bq": 69314.71805599453
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "large_sample_close_to_expectation",
+      "mode": "sample",
+      "input": {
+        "sample_size": 100000,
+        "half_life_s": 10,
+        "elapsed_s": 10,
+        "seed": 3
+      },
+      "expected": {
+        "sampled_fraction": 0.5
+      },
+      "absolute_tolerance": 0.01
+    },
+    {
+      "name": "sample_spread_is_binomial",
+      "mode": "sample",
+      "input": {
+        "sample_size": 100000,
+        "half_life_s": 10,
+        "elapsed_s": 10,
+        "seed": 3
+      },
+      "expected": {
+        "expected_remaining": 50000,
+        "expected_std": 158.11388300841898
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "nothing_decays_at_time_zero",
+      "mode": "sample",
+      "input": {
+        "sample_size": 1000,
+        "half_life_s": 10,
+        "elapsed_s": 0,
+        "seed": 9
+      },
+      "expected": {
+        "sampled_remaining": 1000,
+        "sampled_fraction": 1
+      },
+      "absolute_tolerance": 0
+    },
+    {
+      "name": "empty_sample_rejected",
+      "mode": "sample",
+      "input": {
+        "sample_size": 0,
+        "half_life_s": 10,
+        "elapsed_s": 1,
+        "seed": 1
+      },
+      "expected_error": "below_minimum"
+    },
+    {
+      "name": "zero_half_life_rejected",
+      "mode": "decay",
+      "input": {
+        "initial_nuclei": 1000000.0,
+        "half_life_s": 0,
+        "elapsed_s": 1
+      },
+      "expected_error": "below_minimum"
+    }
+  ]
+}

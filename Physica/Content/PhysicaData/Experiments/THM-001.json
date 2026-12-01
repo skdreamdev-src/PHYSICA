@@ -1,0 +1,408 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "THM-001",
+  "version": "0.1.0",
+  "world_id": "W02_THERMODYNAMICS",
+  "title": "Thermal Exchange Bench",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Distinguish temperature from thermal energy.",
+    "Track energy transfer between two bodies.",
+    "See that the total entropy of the isolated pair increases.",
+    "Describe how the temperature difference shrinks over time as the bodies approach equilibrium."
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "exchange",
+      "title": "Two bodies reach equilibrium",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "thermo.thermal_exchange",
+      "equation": "T_eq = (m1 c1 T1 + m2 c2 T2) / (m1 c1 + m2 c2);  dS = m1 c1 ln(T_eq/T1) + m2 c2 ln(T_eq/T2)",
+      "inputs": [
+        {
+          "id": "m1_kg",
+          "label": "Mass of body 1",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.0,
+          "min": 0.001,
+          "max": 100,
+          "display_units": [
+            "g",
+            "kg"
+          ]
+        },
+        {
+          "id": "c1_JpkgK",
+          "label": "Specific heat of body 1",
+          "type": "double",
+          "unit": "J/(kg K)",
+          "default": 4186,
+          "min": 100,
+          "max": 20000
+        },
+        {
+          "id": "T1_K",
+          "label": "Starting temperature of body 1",
+          "type": "double",
+          "unit": "K",
+          "default": 353.15,
+          "min": 1,
+          "max": 2000,
+          "display_units": [
+            "K",
+            "°C"
+          ],
+          "default_display_unit": "°C"
+        },
+        {
+          "id": "m2_kg",
+          "label": "Mass of body 2",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.0,
+          "min": 0.001,
+          "max": 100,
+          "display_units": [
+            "g",
+            "kg"
+          ]
+        },
+        {
+          "id": "c2_JpkgK",
+          "label": "Specific heat of body 2",
+          "type": "double",
+          "unit": "J/(kg K)",
+          "default": 900,
+          "min": 100,
+          "max": 20000
+        },
+        {
+          "id": "T2_K",
+          "label": "Starting temperature of body 2",
+          "type": "double",
+          "unit": "K",
+          "default": 293.15,
+          "min": 1,
+          "max": 2000,
+          "display_units": [
+            "K",
+            "°C"
+          ],
+          "default_display_unit": "°C"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "T_eq_K",
+          "label": "Equilibrium temperature",
+          "unit": "K"
+        },
+        {
+          "id": "Q_1to2_J",
+          "label": "Heat transferred from body 1 to body 2",
+          "unit": "J"
+        },
+        {
+          "id": "dS_JpK",
+          "label": "Total entropy change",
+          "unit": "J/K"
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "title": "Approach to equilibrium over time",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "thermo.thermal_approach",
+      "equation": "T1(t) - T2(t) = (T1 - T2) exp(-t / tau);  tau = 1 / (G (1/(m1 c1) + 1/(m2 c2)))",
+      "inputs": [
+        {
+          "id": "m1_kg",
+          "label": "Mass of body 1",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.0,
+          "min": 0.001,
+          "max": 100,
+          "display_units": [
+            "g",
+            "kg"
+          ]
+        },
+        {
+          "id": "c1_JpkgK",
+          "label": "Specific heat of body 1",
+          "type": "double",
+          "unit": "J/(kg K)",
+          "default": 4186,
+          "min": 100,
+          "max": 20000
+        },
+        {
+          "id": "T1_K",
+          "label": "Starting temperature of body 1",
+          "type": "double",
+          "unit": "K",
+          "default": 353.15,
+          "min": 1,
+          "max": 2000,
+          "display_units": [
+            "K",
+            "°C"
+          ],
+          "default_display_unit": "°C"
+        },
+        {
+          "id": "m2_kg",
+          "label": "Mass of body 2",
+          "type": "double",
+          "unit": "kg",
+          "default": 1.0,
+          "min": 0.001,
+          "max": 100,
+          "display_units": [
+            "g",
+            "kg"
+          ]
+        },
+        {
+          "id": "c2_JpkgK",
+          "label": "Specific heat of body 2",
+          "type": "double",
+          "unit": "J/(kg K)",
+          "default": 900,
+          "min": 100,
+          "max": 20000
+        },
+        {
+          "id": "T2_K",
+          "label": "Starting temperature of body 2",
+          "type": "double",
+          "unit": "K",
+          "default": 293.15,
+          "min": 1,
+          "max": 2000,
+          "display_units": [
+            "K",
+            "°C"
+          ],
+          "default_display_unit": "°C"
+        },
+        {
+          "id": "conductance_WpK",
+          "label": "Thermal conductance of the contact",
+          "type": "double",
+          "unit": "W/K",
+          "default": 10.0,
+          "min": 0.01,
+          "max": 10000
+        },
+        {
+          "id": "elapsed_s",
+          "label": "Time since contact",
+          "type": "double",
+          "unit": "s",
+          "default": 60.0,
+          "min": 0,
+          "max": 10000000,
+          "display_units": [
+            "s",
+            "min",
+            "h"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "T1_t_K",
+          "label": "Temperature of body 1 now",
+          "unit": "K"
+        },
+        {
+          "id": "T2_t_K",
+          "label": "Temperature of body 2 now",
+          "unit": "K"
+        },
+        {
+          "id": "T_eq_K",
+          "label": "Final equilibrium temperature",
+          "unit": "K"
+        },
+        {
+          "id": "Q_so_far_J",
+          "label": "Heat transferred so far",
+          "unit": "J"
+        },
+        {
+          "id": "time_constant_s",
+          "label": "Time constant",
+          "unit": "s"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "The two bodies exchange heat only with each other (the pair is isolated).",
+    "Specific heats are constant over the temperature range.",
+    "No phase changes (melting, boiling) occur."
+  ],
+  "limitations": [
+    "Real containers lose heat to their surroundings.",
+    "The approach mode treats each body as having one uniform temperature and the contact as a constant conductance (lumped-capacitance model); real bodies develop internal temperature gradients.",
+    "Specific heat varies with temperature; constant values are an approximation.",
+    "The default specific heats are illustrative values, not measured properties of a named material."
+  ],
+  "tests": [
+    {
+      "name": "equal_heat_capacities_meet_in_the_middle",
+      "mode": "exchange",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 1000,
+        "T1_K": 400,
+        "m2_kg": 1,
+        "c2_JpkgK": 1000,
+        "T2_K": 300
+      },
+      "expected": {
+        "T_eq_K": 350,
+        "Q_1to2_J": 50000,
+        "dS_JpK": 20.619287202735734
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "default_values",
+      "mode": "exchange",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 4186,
+        "T1_K": 353.15,
+        "m2_kg": 1,
+        "c2_JpkgK": 900,
+        "T2_K": 293.15
+      },
+      "expected": {
+        "T_eq_K": 342.53261895399135,
+        "Q_1to2_J": 44444.35705859213,
+        "dS_JpK": 12.332364453733064
+      },
+      "relative_tolerance": 1e-10
+    },
+    {
+      "name": "equal_temperatures_no_transfer",
+      "mode": "exchange",
+      "input": {
+        "m1_kg": 2,
+        "c1_JpkgK": 500,
+        "T1_K": 300,
+        "m2_kg": 1,
+        "c2_JpkgK": 900,
+        "T2_K": 300
+      },
+      "expected": {
+        "T_eq_K": 300,
+        "Q_1to2_J": 0,
+        "dS_JpK": 0
+      },
+      "absolute_tolerance": 1e-09
+    },
+    {
+      "name": "approach_starts_at_the_initial_temperatures",
+      "mode": "approach",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 1000,
+        "T1_K": 400,
+        "m2_kg": 1,
+        "c2_JpkgK": 1000,
+        "T2_K": 300,
+        "conductance_WpK": 10,
+        "elapsed_s": 0
+      },
+      "expected": {
+        "T1_t_K": 400,
+        "T2_t_K": 300,
+        "T_eq_K": 350,
+        "Q_so_far_J": 0,
+        "time_constant_s": 50
+      },
+      "absolute_tolerance": 1e-09
+    },
+    {
+      "name": "difference_halves_after_tau_ln2",
+      "mode": "approach",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 1000,
+        "T1_K": 400,
+        "m2_kg": 1,
+        "c2_JpkgK": 1000,
+        "T2_K": 300,
+        "conductance_WpK": 10,
+        "elapsed_s": 34.657359027997266
+      },
+      "expected": {
+        "T1_t_K": 375,
+        "T2_t_K": 325,
+        "Q_so_far_J": 25000
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "long_times_reach_equilibrium",
+      "mode": "approach",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 1000,
+        "T1_K": 400,
+        "m2_kg": 1,
+        "c2_JpkgK": 1000,
+        "T2_K": 300,
+        "conductance_WpK": 10,
+        "elapsed_s": 5000
+      },
+      "expected": {
+        "T1_t_K": 350,
+        "T2_t_K": 350,
+        "Q_so_far_J": 50000
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "zero_conductance_rejected",
+      "mode": "approach",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 1000,
+        "T1_K": 400,
+        "m2_kg": 1,
+        "c2_JpkgK": 1000,
+        "T2_K": 300,
+        "conductance_WpK": 0,
+        "elapsed_s": 10
+      },
+      "expected_error": "below_minimum"
+    },
+    {
+      "name": "absolute_zero_rejected",
+      "mode": "exchange",
+      "input": {
+        "m1_kg": 1,
+        "c1_JpkgK": 1000,
+        "T1_K": 0,
+        "m2_kg": 1,
+        "c2_JpkgK": 1000,
+        "T2_K": 300
+      },
+      "expected_error": "below_minimum"
+    }
+  ]
+}

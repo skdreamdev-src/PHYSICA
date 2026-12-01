@@ -8,7 +8,7 @@ Every factual claim an exhibit makes is recorded here before it ships (docs/08 "
 
 Claude Code can supply the first kind. It must never mark the second as done.
 
-**Release gate:** an experiment's `review_status` in its JSON file stays `pending_review` until every one of its claims below is **Approved**. P5-002 will make release builds refuse anything that is not `approved`.
+**Release gate:** an experiment's `review_status` in its JSON file stays `draft` or `pending_review` until every one of its claims below is **Approved**. P5-002 will make release builds refuse anything that is not `approved`.
 
 ## How to add a claim
 
@@ -63,3 +63,37 @@ Both are `pending_review`, and only the claims that go beyond C01–C07 are list
 - Captions and the Investigate-layer explanation of dimensional analysis.
 
 They are added here when they are written.
+
+---
+
+## World signature experiments (DECISIONS D-016, draft 0.1.0)
+
+**Files:** `Physica/Content/PhysicaData/Experiments/{MEC-002,THM-001,EM-001,WAV-003,QM-001,REL-002,AST-001,NUC-002}.json`. All eight are `review_status: draft`, one step below `pending_review`: not even the claim list has had an owner read yet.
+
+**Sources:** the handoff cites none for these topics except the constants. A standard open university text, such as OpenStax *University Physics* volumes 1–3, is a reasonable first source, but **no one has checked it against these claims**. Every row stays "source missing" until a reviewer adds and reads a real citation.
+
+**Implementation evidence:**
+- **C++ tests:** each `Physica.Physics.World.*` test checks the equation against independent reference values. Where possible it also checks the conservation law behind it over generated inputs.
+- **Data-driven tests:** each definition carries its own tests (49 across all nine experiments).
+
+| Claim ID | Statement (as shown to learners) | Where used | Source | Supports | Implementation evidence | Status |
+|---|---|---|---|---|---|---|
+| MEC-002-C01 | Total momentum is the same before and after the collision, for every restitution value. | Mode `collide`, objective 1 | **Missing** | Isolated system, frictionless track | `Mechanics.ConservationOverGeneratedInputs` (2000 cases) | Draft |
+| MEC-002-C02 | Kinetic energy "lost" in an inelastic collision becomes other forms; total energy is conserved. | Limitation 3 | **Missing** | Coefficient-of-restitution model | KE bookkeeping in the same test | Draft |
+| THM-001-C01 | Two isolated bodies reach T_eq = (m1c1T1 + m2c2T2)/(m1c1 + m2c2), assuming constant specific heats and no phase change. | Mode `exchange` | **Missing** | Isolated pair, constant c | `Thermodynamics.ExchangeAndSecondLaw` (first law checked over 2000 cases) | Draft |
+| THM-001-C02 | The total entropy of the isolated pair increases, and stays unchanged only when the starting temperatures are equal. | Objective 3, output `dS_JpK` | **Missing** | Second law | Same test (dS ≥ 0 over 2000 cases) | Draft |
+| THM-001-C03 | The temperature difference shrinks exponentially with time constant tau = 1/(G(1/C1 + 1/C2)). | Mode `approach` (lumped capacitance) | **Missing** | Uniform body temperatures, constant contact conductance | `Thermodynamics.ApproachToEquilibrium` (energy bookkeeping, no overshoot, limit equals exchange result) | Draft |
+| THM-001-C04 | The default specific heats (4186 and 900 J/(kg K)) are illustrative values, not measured properties of a named material. | Limitation 3 | n/a (labelling) | — | n/a | Draft |
+| EM-001-C01 | Series: R = R1 + R2. Parallel: 1/R = 1/R1 + 1/R2. Each with I = V/R for an ideal source and ohmic resistors. | Modes `series`, `parallel` | **Missing** | Ohm's and Kirchhoff's laws, ideal components | `Electromagnetism.SeriesAndParallel` (KVL, KCL and power balance over 1000 circuits) | Draft |
+| WAV-003-C01 | Bright fringes are spaced by lambda L / d (small angles). | Mode `pattern`, objective 2 | **Missing** | Far field, small angle | `Waves.DoubleSlitPattern` | Draft |
+| WAV-003-C02 | Intensity is cos²(pi d sin(theta)/lambda) · sinc²(pi a sin(theta)/lambda) for identical slits and monochromatic light. | Equation | **Missing** | Fraunhofer model | Same test (dark fringe and envelope zero ≤ 1e-24, symmetry, range) | Draft |
+| QM-001-C01 | Each detection lands at a random place. Only many detections together build up the interference distribution. | Objectives, limitations 1–2 | **Missing**; wording needs a quantum-physics reviewer | Probability distribution, not trajectories | `Quantum.DetectionStatistics` (seeded, converges to the predicted fraction) | Draft |
+| QM-001-C02 | The model predicts where detections occur; it does not describe a path between source and screen. | Limitation 2 | **Missing** | Interpretation-neutral wording | n/a (wording) | Draft |
+| REL-002-C01 | The traveller ages less than the twin at home, by the factor gamma = 1/sqrt(1 − beta²), for inertial legs and an instantaneous turnaround. | Mode `journey` | **Missing** | Special relativity, home-frame distances | `Relativity.TwinJourney` | Draft |
+| REL-002-C02 | Material objects cannot reach the speed of light. | Limitation 2, `beta` maximum | **Missing** | — | Rejection of beta ≥ 1 | Draft |
+| AST-001-C01 | T = 2 pi sqrt(a³ / (G(M + m))) (Kepler's third law, Newtonian two-body). | Mode `orbit` | **Missing** | Two-body, no perturbations | `Astrophysics.KeplerThirdLaw` (T²/a³ constant) | Draft |
+| AST-001-C02 | G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻², a measured value with an uncertainty (unlike c). | `constants`, assumption 3 | NIST CODATA "Newtonian constant of gravitation" https://physics.nist.gov/cgi-bin/cuu/Value?bg. Reviewer to confirm the current adjustment's value. | — | `World.ErrorCodes` pins the value | Draft |
+| AST-001-C03 | On an elliptical orbit a body moves fastest at closest approach (vis-viva). | Mode `position`, objective 3 | **Missing** | Two-body ellipse, 0 ≤ e < 1 | `Astrophysics.OrbitPosition` (conic equation, energy, r·v at apsides); `KeplerEquation` (residual ≤ 1e-13) | Draft |
+| AST-001-C04 | The default central mass is close to, but not exactly, one solar mass, so 1 au gives about, not exactly, one year. | Limitation 1 | n/a (labelling) | — | Period within 0.1 % of 365.25 d | Draft |
+| NUC-002-C01 | N(t) = N0 · 2^(−t/T_half) is the expected number remaining, and activity is A = (ln 2 / T_half) · N. | Mode `decay` | **Missing** | Independent decays, constant probability | `Nuclear.HalfLife` | Draft |
+| NUC-002-C02 | A single nucleus has no predictable decay time. A random sample fluctuates around the expectation by about sqrt(N p (1 − p)), so small samples fluctuate more. | Mode `sample`, objective 3 | **Missing** | Binomial statistics | `Nuclear.RandomSample` (mean lifetime, survival at 1–4 half-lives within 5 sigma, spread shrinks with N) | Draft |

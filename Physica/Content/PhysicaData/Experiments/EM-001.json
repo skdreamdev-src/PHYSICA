@@ -1,0 +1,249 @@
+{
+  "schema": "physica.experiment",
+  "schema_version": 2,
+  "id": "EM-001",
+  "version": "0.1.0",
+  "world_id": "W03_ELECTROMAGNETISM",
+  "title": "Circuit Construction Table",
+  "review_status": "draft",
+  "learning_objectives": [
+    "Read basic circuit values.",
+    "Distinguish voltage and current.",
+    "Compare series and parallel connections."
+  ],
+  "display_significant_figures": {
+    "default": 4,
+    "min": 2,
+    "max": 8
+  },
+  "modes": [
+    {
+      "id": "series",
+      "title": "Series circuit",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "em.two_resistor_circuit",
+      "model_options": {
+        "topology": "series"
+      },
+      "equation": "R = R1 + R2;  I = V / R",
+      "inputs": [
+        {
+          "id": "V_source_V",
+          "label": "Source voltage",
+          "type": "double",
+          "unit": "V",
+          "default": 9.0,
+          "min": 0,
+          "max": 24
+        },
+        {
+          "id": "R1_ohm",
+          "label": "Resistor 1",
+          "type": "double",
+          "unit": "ohm",
+          "default": 100,
+          "min": 1,
+          "max": 1000000,
+          "display_units": [
+            "ohm",
+            "kohm"
+          ]
+        },
+        {
+          "id": "R2_ohm",
+          "label": "Resistor 2",
+          "type": "double",
+          "unit": "ohm",
+          "default": 200,
+          "min": 1,
+          "max": 1000000,
+          "display_units": [
+            "ohm",
+            "kohm"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "R_eq_ohm",
+          "label": "Equivalent resistance",
+          "unit": "ohm"
+        },
+        {
+          "id": "I_source_A",
+          "label": "Current from the source",
+          "unit": "A"
+        },
+        {
+          "id": "P_source_W",
+          "label": "Power delivered",
+          "unit": "W"
+        },
+        {
+          "id": "I1_A",
+          "label": "Current through resistor 1",
+          "unit": "A"
+        },
+        {
+          "id": "I2_A",
+          "label": "Current through resistor 2",
+          "unit": "A"
+        },
+        {
+          "id": "V1_V",
+          "label": "Voltage across resistor 1",
+          "unit": "V"
+        },
+        {
+          "id": "V2_V",
+          "label": "Voltage across resistor 2",
+          "unit": "V"
+        }
+      ]
+    },
+    {
+      "id": "parallel",
+      "title": "Parallel circuit",
+      "fidelity": "Simplified Educational Model",
+      "model_id": "em.two_resistor_circuit",
+      "model_options": {
+        "topology": "parallel"
+      },
+      "equation": "1/R = 1/R1 + 1/R2;  I = V / R",
+      "inputs": [
+        {
+          "id": "V_source_V",
+          "label": "Source voltage",
+          "type": "double",
+          "unit": "V",
+          "default": 9.0,
+          "min": 0,
+          "max": 24
+        },
+        {
+          "id": "R1_ohm",
+          "label": "Resistor 1",
+          "type": "double",
+          "unit": "ohm",
+          "default": 100,
+          "min": 1,
+          "max": 1000000,
+          "display_units": [
+            "ohm",
+            "kohm"
+          ]
+        },
+        {
+          "id": "R2_ohm",
+          "label": "Resistor 2",
+          "type": "double",
+          "unit": "ohm",
+          "default": 200,
+          "min": 1,
+          "max": 1000000,
+          "display_units": [
+            "ohm",
+            "kohm"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "R_eq_ohm",
+          "label": "Equivalent resistance",
+          "unit": "ohm"
+        },
+        {
+          "id": "I_source_A",
+          "label": "Current from the source",
+          "unit": "A"
+        },
+        {
+          "id": "P_source_W",
+          "label": "Power delivered",
+          "unit": "W"
+        },
+        {
+          "id": "I1_A",
+          "label": "Current through resistor 1",
+          "unit": "A"
+        },
+        {
+          "id": "I2_A",
+          "label": "Current through resistor 2",
+          "unit": "A"
+        },
+        {
+          "id": "V1_V",
+          "label": "Voltage across resistor 1",
+          "unit": "V"
+        },
+        {
+          "id": "V2_V",
+          "label": "Voltage across resistor 2",
+          "unit": "V"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "The source is an ideal voltage source (no internal resistance).",
+    "Wires have no resistance.",
+    "Resistors are ohmic: current is proportional to voltage."
+  ],
+  "limitations": [
+    "Real batteries have internal resistance, so their terminal voltage drops under load.",
+    "Real resistors warm up and their resistance changes slightly.",
+    "This version solves two resistors in series or in parallel; lamps, switches and free-form circuits from the full exhibit design are not modelled yet."
+  ],
+  "tests": [
+    {
+      "name": "series_9V_100_200",
+      "mode": "series",
+      "input": {
+        "V_source_V": 9,
+        "R1_ohm": 100,
+        "R2_ohm": 200
+      },
+      "expected": {
+        "R_eq_ohm": 300,
+        "I_source_A": 0.03,
+        "P_source_W": 0.27,
+        "I1_A": 0.03,
+        "I2_A": 0.03,
+        "V1_V": 3,
+        "V2_V": 6
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "parallel_9V_100_200",
+      "mode": "parallel",
+      "input": {
+        "V_source_V": 9,
+        "R1_ohm": 100,
+        "R2_ohm": 200
+      },
+      "expected": {
+        "R_eq_ohm": 66.66666666666667,
+        "I_source_A": 0.135,
+        "P_source_W": 1.215,
+        "I1_A": 0.09,
+        "I2_A": 0.045,
+        "V1_V": 9,
+        "V2_V": 9
+      },
+      "relative_tolerance": 1e-12
+    },
+    {
+      "name": "zero_resistance_rejected",
+      "mode": "series",
+      "input": {
+        "V_source_V": 9,
+        "R1_ohm": 0,
+        "R2_ohm": 200
+      },
+      "expected_error": "below_minimum"
+    }
+  ]
+}

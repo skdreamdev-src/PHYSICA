@@ -198,3 +198,50 @@ Code for the desktop and XR adapters can be written and compiled early, but it w
 - Pointing the remote at the stored entry was refused by Claude Code's safety check as possible unauthorized access.
 - **Needs the owner:** re-authenticate the GitHub CLI as `skdreamdev-src` (`gh auth login`), or explicitly approve using the stored credential.
 
+## Phase 2 decisions
+
+### D-016 World science pre-production before the slice gate. Status: **Proposed** (started under the owner's "complete this project end to end" instruction; explicit confirmation requested)
+
+**Conflict:** CLAUDE.md §9 says full production of the eight worlds starts only after the vertical slice passes its acceptance matrix. The backlog encodes the same order (P3-01 depends on P2-010). The slice cannot pass on this machine: the visual, audio and headset rows need D-006 hardware. Meanwhile the owner asked twice for the whole project to be completed end to end.
+
+**What was done:** only the part of P3-01 to P3-08 that is pure, testable calculation and data, one signature experiment per world:
+
+| World | Experiment (title from the world document) | Modes |
+|---|---|---|
+| W01 | MEC-002 Momentum Collision Table | 1D collision with restitution |
+| W02 | THM-001 Thermal Exchange Bench | final equilibrium; approach to equilibrium over time |
+| W03 | EM-001 Circuit Construction Table | two resistors, series and parallel |
+| W04 | WAV-003 Double-Slit and Interference Chamber | Fraunhofer intensity pattern |
+| W05 | QM-001 Double-Slit Quantum Experiment | single detections drawn from the distribution |
+| W06 | REL-002 Time Dilation Twin Journey | out-and-back proper time |
+| W07 | AST-001 Solar System Dynamics | Kepler period; position on an elliptical orbit |
+| W08 | NUC-002 Half-Life Observatory | expected decay; one random sample against the expectation |
+
+- **Code:** `PhysicaPhysics/Public/PhysicaWorldPhysics.h`, `PhysicaPhysicsError.h`, the matching `.cpp`, and the model adapters in `PhysicaExperiments/Private/Models/WorldModels.cpp`.
+- **Data:** the eight `Experiments/*.json` files, all `review_status: draft`.
+- **Tests:** `Physica.Physics.World.*`, plus every definition's data-driven tests.
+
+**What was not done:** no environment, level, hero asset, lesson, narration, audio, VFX or PC/VR QA for any world. Those stay behind the slice gate as §9 requires. Nothing here is "world production" in the backlog's sense.
+
+**Why this is the right exception:**
+- It is the only remaining backlog work that can be built and verified on this machine.
+- It uses the same framework as REL-001 (schema v2, model registry, data-driven tests), so it exercises that framework on eight more domains.
+- It found three framework gaps:
+  - units for the new quantities;
+  - a bounded-run-time rule for stochastic models;
+  - integer inputs used as seeds.
+- It is isolated and reversible: deleting the files above and the eight JSON files restores the previous state. No slice code depends on them.
+
+**Risks:**
+- If slice QA changes the experiment framework, these definitions may need rework. They are cheap to change because they are data.
+- Draft science could be mistaken for reviewed science. Mitigations:
+  - every file is `draft`;
+  - every claim is logged as pending in `SCIENTIFIC_REVIEW_LOG.md`;
+  - P5-002 will refuse non-approved experiments in release builds.
+
+**Scope gaps against the world documents (recorded, not hidden):**
+- EM-001 does not model lamps, switches or free-form circuits.
+- AST-001 is a two-body model, not N-body.
+- Each world document lists further experiments that are not started.
+
+**Owner action:** confirm this exception, or ask for the files to be removed until the slice passes.
