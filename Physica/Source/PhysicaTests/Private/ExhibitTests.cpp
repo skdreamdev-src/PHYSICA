@@ -1,0 +1,134 @@
+#include "PhysicaTestUtils.h"
+#include "PhysicaContentCatalog.h"
+#include "PhysicaMassEnergyExhibit.h"
+#include "PhysicaVisualization.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Misc/ScopeExit.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPhysicaBeamTiltMappingTest, "Physica.Presentation.Exhibit.BeamTiltMapping", PHYSICA_TEST_FLAGS)
+bool FPhysicaBeamTiltMappingTest::RunTest(const FString& Parameters)
+{
+	using namespace Physica::Visualization;
+
+	// Proportional to the relative difference, full tilt at 100%.
+	TestTrue(TEXT("10% difference tilts 1.2 degrees"), FMath::IsNearlyEqual(MakeBeamTiltDegrees(MakeMassAccounting(1.0, 0.9, 0.0), 12.0), 1.2, 1e-12));
+	TestTrue(TEXT("final mass zero is full tilt"), FMath::IsNearlyEqual(MakeBeamTiltDegrees(MakeMassAccounting(1.0, 0.0, 0.0), 12.0), 12.0, 1e-12));
+
+	// Final heavier than initial (energy input): tilts the other way, clamped at full tilt.
+	TestTrue(TEXT("final heavier tilts negative"), MakeBeamTiltDegrees(MakeMassAccounting(1.0, 1.5, 0.0), 12.0) < 0.0);
+	TestTrue(TEXT("tilt never exceeds the maximum"), FMath::IsNearlyEqual(MakeBeamTiltDegrees(MakeMassAccounting(1.0, 5.0, 0.0), 12.0), -12.0, 1e-12));
+
+	// Linear: doubling the difference doubles the tilt (the lesson's key relationship).
+	const double Small = MakeBeamTiltDegrees(MakeMassAccounting(1.0, 0.98, 0.0), 12.0);
+	const double Double = MakeBeamTiltDegrees(MakeMassAccounting(1.0, 0.96, 0.0), 12.0);
+	TestTrue(TEXT("doubling the difference doubles the tilt"), FMath::IsNearlyEqual(Double, 2.0 * Small, 1e-12));
+
+	// Level when nothing honest can be shown.
+	TestEqual(TEXT("equal masses are level"), MakeBeamTiltDegrees(MakeMassAccounting(1.0, 1.0, 0.0), 12.0), 0.0);
+	TestEqual(TEXT("below resolution is level"), MakeBeamTiltDegrees(MakeMassAccounting(1.0, 1.0 - 1e-18, 1e-16), 12.0), 0.0);
+	TestEqual(TEXT("invalid accounting is level"), MakeBeamTiltDegrees(MakeMassAccounting(0.0, 0.0, 0.0), 12.0), 0.0);
+	TestEqual(TEXT("NaN maximum is level"), MakeBeamTiltDegrees(MakeMassAccounting(1.0, 0.5, 0.0), PhysicaTest::NaN), 0.0);
+	TestEqual(TEXT("zero maximum is level"), MakeBeamTiltDegrees(MakeMassAccounting(1.0, 0.5, 0.0), 0.0), 0.0);
+	return true;
+}
+
+// Editor-only for now: the exhibit meshes are cooked (DirectoriesToAlwaysCook) but no packaged
+// build has been run on this machine to prove it (D-006).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPhysicaMassEnergyExhibitTest, "Physica.Presentation.Exhibit.MassEnergyObservatory",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
+{
+	FPhysicaContentCatalog Catalog;
+	FPhysicaContentCatalog::FLoadOptions Options;
+	Options.bApplyReleaseGate = false;
+	Catalog.Load(Options);
+	const FPhysicaExperimentDefinition* Rel001 = Catalog.FindExperiment(TEXT("REL-001"));
+	const FPhysicaExperimentDefinition* Rel002 = Catalog.FindExperiment(TEXT("REL-002"));
+	if (!TestNotNull(TEXT("REL-001 definition"), Rel001) || !TestNotNull(TEXT("REL-002 definition"), Rel002))
+	{
+		return false;
+	}
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	if (!TestNotNull(TEXT("test world"), World))
+	{
+		return false;
+	}
+	ON_SCOPE_EXIT
+	{
+		World->DestroyWorld(false);
+		if (World->IsRooted())
+		{
+			World->RemoveFromRoot();
+		}
+	};
+	World->InitializeActorsForPlay(FURL());
+
+	APhysicaMassEnergyExhibit* Exhibit = World->SpawnActor<APhysicaMassEnergyExhibit>(FVector::ZeroVector, FRotator::ZeroRotator);
+	if (!TestNotNull(TEXT("exhibit spawned"), Exhibit))
+	{
+		return false;
+	}
+
+	// The hero model is assembled from the three imported meshes, moving parts at their pivots.
+	TestNotNull(TEXT("base mesh assigned"), Exhibit->GetBaseMesh()->GetStaticMesh().Get());
+	TestNotNull(TEXT("carousel mesh assigned"), Exhibit->GetCarouselMesh()->GetStaticMesh().Get());
+	TestNotNull(TEXT("beam mesh assigned"), Exhibit->GetBeamMesh()->GetStaticMesh().Get());
+	TestTrue(TEXT("carousel at its pivot (62 cm)"), Exhibit->GetCarouselMesh()->GetRelativeLocation().Equals(FVector(0, 0, 62), 0.05));
+	TestTrue(TEXT("beam at its pivot (122 cm)"), Exhibit->GetBeamMesh()->GetRelativeLocation().Equals(FVector(0, 0, 122), 0.05));
+	TestTrue(TEXT("moving parts upright"), Exhibit->GetCarouselMesh()->GetRelativeRotation().IsNearlyZero(1e-3)
+		&& Exhibit->GetBeamMesh()->GetRelativeRotation().IsNearlyZero(1e-3));
+	TestTrue(TEXT("beam can move"), Exhibit->GetBeamMesh()->Mobility == EComponentMobility::Movable);
+
+	// No session in a world without a game instance; nothing moves.
+	TestFalse(TEXT("no session before start"), Exhibit->HasSession());
+	TestFalse(TEXT("run without a session fails"), Exhibit->Run());
+	TestEqual(TEXT("beam level without a session"), Exhibit->GetBeamTiltDegrees(), 0.0);
+
+	// An experiment without the reaction mode is refused.
+	AddExpectedError(TEXT("has no reaction_mass_defect mode"), EAutomationExpectedErrorFlags::Contains, 1);
+	TestFalse(TEXT("REL-002 refused"), Exhibit->StartExperiment(*Rel002));
+	TestFalse(TEXT("still no session"), Exhibit->HasSession());
+
+	TestTrue(TEXT("REL-001 accepted"), Exhibit->StartExperiment(*Rel001));
+
+	// Rest energy: a single mass, nothing to compare; the beam stays level after a run.
+	TestTrue(TEXT("rest energy mode"), Exhibit->SelectMode(TEXT("rest_energy")));
+	TestTrue(TEXT("rest energy runs"), Exhibit->Run());
+	TestEqual(TEXT("rest energy leaves the beam level"), Exhibit->GetBeamTiltDegrees(), 0.0);
+
+	// Reaction: 1 g in, 0.5 g out (display unit g) -> 50% difference -> half of full tilt.
+	TestTrue(TEXT("reaction mode"), Exhibit->SelectMode(APhysicaMassEnergyExhibit::ReactionModeId));
+	TestEqual(TEXT("level before running"), Exhibit->GetBeamTiltDegrees(), 0.0);
+	TestTrue(TEXT("initial 1 g"), Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::InitialMassInputId, 1.0));
+	TestTrue(TEXT("final 0.5 g"), Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::FinalMassInputId, 0.5));
+	TestTrue(TEXT("reaction runs"), Exhibit->Run());
+	TestTrue(TEXT("tilt is half of maximum"), FMath::IsNearlyEqual(Exhibit->GetBeamTiltDegrees(), 0.5 * Exhibit->MaxBeamTiltDegrees, 1e-9));
+	TestTrue(TEXT("mass accounting shown"), Exhibit->GetMassAccounting().bValid);
+	TestTrue(TEXT("beam component rotated to the tilt"), FMath::IsNearlyEqual(
+		Exhibit->GetBeamMesh()->GetRelativeRotation().Pitch, Exhibit->GetBeamTiltDegrees(), 1e-3));
+
+	// Geometry: the initial-mass pan (-X end, the visitor's left) is the one that goes down.
+	const FTransform BeamToWorld = Exhibit->GetBeamMesh()->GetComponentTransform();
+	const double PivotZ = BeamToWorld.GetLocation().Z;
+	TestTrue(TEXT("initial-mass end lower than the pivot"), BeamToWorld.TransformPosition(FVector(-60, 0, 0)).Z < PivotZ - 1.0);
+	TestTrue(TEXT("final-mass end higher than the pivot"), BeamToWorld.TransformPosition(FVector(60, 0, 0)).Z > PivotZ + 1.0);
+
+	// Changing an input clears the result, so the beam returns to level until the next run.
+	TestTrue(TEXT("edit final mass"), Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::FinalMassInputId, 0.75));
+	TestEqual(TEXT("level after an edit, before running"), Exhibit->GetBeamTiltDegrees(), 0.0);
+
+	// Invalid input: the run fails and the beam stays level.
+	Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::InitialMassInputId, -1.0);
+	TestFalse(TEXT("negative mass is rejected"), Exhibit->Run());
+	TestEqual(TEXT("level after a rejected run"), Exhibit->GetBeamTiltDegrees(), 0.0);
+
+	// Reset restores the defaults (1 g -> 0.9 g) and levels the beam until run again.
+	Exhibit->ResetExperiment();
+	TestEqual(TEXT("level after reset"), Exhibit->GetBeamTiltDegrees(), 0.0);
+	TestTrue(TEXT("defaults run"), Exhibit->Run());
+	TestTrue(TEXT("default 10% difference tilts 1.2 degrees"), FMath::IsNearlyEqual(Exhibit->GetBeamTiltDegrees(), 0.1 * Exhibit->MaxBeamTiltDegrees, 1e-9));
+	return true;
+}

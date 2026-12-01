@@ -13,7 +13,7 @@
 | Every render mesh has a material and UVs | Pass (smart-projected UVs) |
 | Non-manifold edges | 0 reported |
 | Unapplied object scale | None |
-| Outputs | `source.blend`, FBX (with collision), GLB (without collision), beauty preview and clay preview. All present. |
+| Outputs | `source.blend`; three FBX files (base with collision and sockets, carousel, balance beam); GLB of the whole model without collision; beauty and clay previews. All present. |
 
 ## Visual inspection of the preview renders
 
@@ -38,28 +38,37 @@ All four were fixed: collision is hidden from render, lighting is rebalanced, an
 - Hand-modelled detail: panel seams, fasteners, cable routing, engraved numerals and labels on the scales.
 - Texture sets (albedo, roughness, normal) and a texel-density plan. Current materials are flat PBR values.
 - LOD1/LOD2. Wait for the target headset's budget.
-- Rigging or sockets for the moving parts. Pivots exist; Unreal-side animation does not.
+- Animation of the moving parts. They are separate meshes on sockets, and the beam tilts from the experiment result; there is no carousel motion or easing.
 - **Visual check of the Unreal import** (normals, shading, materials in the viewport). The import itself is now scripted and checked (see below); judging how it looks needs a GPU workstation (D-006).
 - Art-direction review against `docs/design_reference/generated_images/05_E_MC2_Flagship_Exhibit.jpg` by a human.
 
 ## Unreal import (2026-12-01)
 
-`scripts/Import-ArtAsset.ps1 -Asset PH-REL-001_MassEnergyObservatory` imports the FBX headless with the settings in `unreal_import.json`, into `/Game/Art/Exhibits/REL001`. The automation test `Physica.Assets.REL001.ImportMatchesBlenderReport` then compares the Unreal asset with `validation.json`:
+`scripts/Import-ArtAsset.ps1 -Asset PH-REL-001_MassEnergyObservatory` imports three FBX files headless, with the settings in `unreal_import.json`, into `/Game/Art/Exhibits/REL001`:
 
-| Check | Result |
-|---|---|
-| Size (420 x 512.5 x 187.5 cm), Z up, pivot on the floor | Pass |
-| LOD0 triangles equal Blender's render triangles (32,508) | Pass |
-| 8 material slots, named and assigned as in Blender | Pass |
-| 3 convex collision hulls from the `UCX_` proxies, no auto-generated hulls | Pass |
-| Nanite off; one LOD | Pass (both deliberate until target hardware is known) |
+| Mesh | Triangles | Contents |
+|---|---:|---|
+| `SM_REL001_MassEnergyObservatory` | 27,556 | Everything fixed, 3 collision hulls, sockets `Carousel` and `BalancePivot` |
+| `SM_REL001_SampleCarousel` | 2,852 | Carousel and holders, pivot on the column axis |
+| `SM_REL001_BalanceBeam` | 2,100 | Beam, pans, hangers, counterweights; pivot at the beam's fulcrum |
+
+The automation test `Physica.Assets.REL001.ImportMatchesBlenderReport` compares each Unreal mesh with `validation.json`. All checks pass:
+- size, with Blender's +Y mirrored to Unreal's -Y;
+- pivot position;
+- triangles, which together equal Blender's 32,508;
+- material slots;
+- `UCX_` collision hulls;
+- socket positions;
+- Nanite off and one LOD, both deliberate until the target hardware is known.
+
+`APhysicaMassEnergyExhibit` assembles the three meshes and tilts the beam from the experiment result (`Physica.Presentation.Exhibit.MassEnergyObservatory`).
 
 **Bugs this found and fixed:**
 - The first import was 100 times too small, because Unreal was told not to convert the FBX's metres. At that scale the importer also discarded about 12,000 triangles as degenerate.
-- No collision was imported. When Unreal combines meshes, it attaches a `UCX_` proxy only if the proxy is named after one of the render meshes. The proxies were named after the whole asset, so they are now `UCX_GEO_Plinth_00`, `UCX_GEO_CentralColumn_01` and `UCX_GEO_ConsoleDesk_02`.
+- No collision was imported. When Unreal combines meshes, it attaches a `UCX_` proxy only if the proxy is named after one of the render meshes. The proxies are now `UCX_GEO_Plinth_00`, `UCX_GEO_CentralColumn_01` and `UCX_GEO_ConsoleDesk_02`.
 - Re-importing over an existing asset kept the old import options, so the script now clears the asset's own folder first.
+- The import merged every part into one mesh, so nothing could move. The carousel and beam are now exported separately, with their pivots at the origin.
 
-**Limitation:** the import merges every part into one static mesh. The carousel and balance beam lose their own pivots, so they cannot rotate in Unreal yet. Animating them (P2-006) needs them exported as separate meshes.
+**Known quirk:** the legacy FBX importer gives each socket a 180-degree flip (pitch 0, yaw 180, roll 180), even when exported in Blender's own axes. The Blender pivots have no rotation, so the exhibit uses socket positions only.
 
-Materials are the importer's flat colour materials, not production materials. Lightmap UVs are not generated, because the project uses dynamic lighting only (`r.AllowStaticLighting=False`).
-
+Materials are the importer's flat-colour materials, not production materials. Lightmap UVs are not generated, because the project uses dynamic lighting only (`r.AllowStaticLighting=False`).

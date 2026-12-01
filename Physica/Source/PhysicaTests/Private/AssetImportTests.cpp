@@ -1,6 +1,11 @@
 #include "PhysicaTestUtils.h"
+
+// Editor-only: it reads the Blender report from Art/Source (not packaged) and uses
+// editor-only mesh data.
+#if WITH_EDITOR
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshSocket.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -8,9 +13,8 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
-// Checks an imported scripted asset against the report its Blender script wrote, so a
+// Checks imported scripted assets against the report their Blender script wrote, so a
 // change on either side (model script, export settings, import settings) is caught.
-// Editor-only: it reads the Blender report from Art/Source, which is not packaged.
 // What it cannot check is how the asset looks; that needs a GPU workstation (D-006).
 
 namespace
@@ -33,85 +37,139 @@ namespace
 		}
 		return Root;
 	}
+
+	/** Blender metres (JSON array of three numbers) to Unreal centimetres. */
+	FVector MetresToCm(const FJsonObject& Object, const TCHAR* Field)
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Values = Object.GetArrayField(Field);
+		return Values.Num() == 3
+			? FVector(Values[0]->AsNumber(), Values[1]->AsNumber(), Values[2]->AsNumber()) * 100.0
+			: FVector(NAN);
+	}
+
+	/** One exported mesh against its section of the Blender report. */
+	void CheckImportedMesh(FAutomationTestBase& Test, const FString& Folder, const FString& Name, const FJsonObject& Expected)
+	{
+		const FString ObjectPath = FString::Printf(TEXT("%s/%s.%s"), *Folder, *Name, *Name);
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *ObjectPath);
+		if (!Test.TestNotNull(FString::Printf(TEXT("%s imported (run scripts/Import-ArtAsset.ps1)"), *Name), Mesh))
+		{
+			return;
+		}
+
+		// Scale, orientation and pivot. The report rounds to millimetres.
+		const FBox Box = Mesh->GetBoundingBox();
+		const FVector SizeCm = MetresToCm(Expected, TEXT("bounds_m"));
+		// Blender is right-handed and Unreal left-handed: the importer mirrors Y, so Unreal's
+		// minimum Y is minus Blender's maximum Y.
+		const FVector BlenderMinCm = MetresToCm(Expected, TEXT("bounds_min_m"));
+		const FVector MinCm(BlenderMinCm.X, -(BlenderMinCm.Y + SizeCm.Y), BlenderMinCm.Z);
+		Test.TestTrue(FString::Printf(TEXT("%s size %s cm matches Blender %s cm"), *Name, *Box.GetSize().ToString(), *SizeCm.ToString()),
+			Box.GetSize().Equals(SizeCm, 0.11));
+		Test.TestTrue(FString::Printf(TEXT("%s pivot: bounds minimum %s cm matches Blender %s cm"), *Name, *Box.Min.ToString(), *MinCm.ToString()),
+			Box.Min.Equals(MinCm, 0.11));
+
+		// Geometry: every render triangle arrived and no collision proxy was rendered.
+		Test.TestEqual(FString::Printf(TEXT("%s LOD0 triangles"), *Name), Mesh->GetNumTriangles(0),
+			static_cast<int32>(Expected.GetNumberField(TEXT("render_tris"))));
+		Test.TestEqual(FString::Printf(TEXT("%s has one LOD until the headset budget is set (D-007)"), *Name), Mesh->GetNumLODs(), 1);
+		Test.TestTrue(FString::Printf(TEXT("%s has texture UVs"), *Name), Mesh->GetNumUVChannels(0) >= 1);
+
+		// Materials: one slot per Blender material used by this mesh, same names, all assigned.
+		TArray<FString> ExpectedMaterials;
+		for (const TSharedPtr<FJsonValue>& Value : Expected.GetArrayField(TEXT("materials")))
+		{
+			ExpectedMaterials.Add(Value->AsString());
+		}
+		const TArray<FStaticMaterial>& Slots = Mesh->GetStaticMaterials();
+		Test.TestEqual(FString::Printf(TEXT("%s material slot count"), *Name), Slots.Num(), ExpectedMaterials.Num());
+		for (const FStaticMaterial& Slot : Slots)
+		{
+			const FString SlotName = Slot.MaterialSlotName.ToString();
+			Test.TestTrue(FString::Printf(TEXT("%s slot %s is a Blender material"), *Name, *SlotName), ExpectedMaterials.Contains(SlotName));
+			Test.TestTrue(FString::Printf(TEXT("%s slot %s has its imported material"), *Name, *SlotName),
+				Slot.MaterialInterface != nullptr && Slot.MaterialInterface->GetName() == SlotName);
+		}
+
+		// Collision: the hand-made UCX proxies, one convex hull each, nothing auto-generated.
+		const int32 ExpectedProxies = static_cast<int32>(Expected.GetNumberField(TEXT("collision_proxies")));
+		const UBodySetup* Body = Mesh->GetBodySetup();
+		const int32 Convexes = Body ? Body->AggGeom.ConvexElems.Num() : 0;
+		const int32 OtherShapes = Body ? Body->AggGeom.BoxElems.Num() + Body->AggGeom.SphereElems.Num() + Body->AggGeom.SphylElems.Num() : 0;
+		Test.TestEqual(FString::Printf(TEXT("%s convex hulls (one per UCX proxy)"), *Name), Convexes, ExpectedProxies);
+		Test.TestEqual(FString::Printf(TEXT("%s has no auto-generated shapes"), *Name), OtherShapes, 0);
+		if (Body)
+		{
+			Test.TestTrue(FString::Printf(TEXT("%s uses simple collision for queries"), *Name), Body->CollisionTraceFlag != CTF_UseComplexAsSimple);
+		}
+
+		// The project uses dynamic lighting only (r.AllowStaticLighting=False); lightmap UVs are
+		// required only if that changes.
+		static const TConsoleVariableData<int32>* AllowStaticLighting =
+			IConsoleManager::Get().FindTConsoleVariableDataInt(TEXT("r.AllowStaticLighting"));
+		if (AllowStaticLighting && AllowStaticLighting->GetValueOnAnyThread() != 0)
+		{
+			Test.TestTrue(FString::Printf(TEXT("%s: static lighting is on, so a lightmap UV channel is required"), *Name), Mesh->GetNumUVChannels(0) >= 2);
+		}
+#if WITH_EDITORONLY_DATA
+		Test.TestFalse(FString::Printf(TEXT("%s: Nanite off until tested on target hardware (CLAUDE.md 1.1)"), *Name), Mesh->IsNaniteEnabled());
+#endif
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPhysicaRel001ImportTest, "Physica.Assets.REL001.ImportMatchesBlenderReport",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FPhysicaRel001ImportTest::RunTest(const FString& Parameters)
 {
+	const FString Folder = TEXT("/Game/Art/Exhibits/REL001");
 	const TSharedPtr<FJsonObject> Report = LoadBlenderReport(*this, TEXT("PH-REL-001_MassEnergyObservatory"));
+	const TSharedPtr<FJsonObject>* Exports = nullptr;
+	const TSharedPtr<FJsonObject>* Sockets = nullptr;
+	if (!Report.IsValid() || !Report->TryGetObjectField(TEXT("exports"), Exports) || !Report->TryGetObjectField(TEXT("sockets"), Sockets))
+	{
+		AddError(TEXT("Blender report has no exports or sockets"));
+		return false;
+	}
+
+	// The base, the sample carousel and the balance beam.
+	TestEqual(TEXT("three exported meshes"), (*Exports)->Values.Num(), 3);
+	int32 TotalTriangles = 0;
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Export : (*Exports)->Values)
+	{
+		CheckImportedMesh(*this, Folder, Export.Key, *Export.Value->AsObject());
+		TotalTriangles += static_cast<int32>(Export.Value->AsObject()->GetNumberField(TEXT("render_tris")));
+	}
 	const TSharedPtr<FJsonObject>* Totals = nullptr;
-	if (!Report.IsValid() || !Report->TryGetObjectField(TEXT("totals"), Totals))
+	if (Report->TryGetObjectField(TEXT("totals"), Totals))
 	{
-		AddError(TEXT("Blender report has no totals"));
-		return false;
+		TestEqual(TEXT("the exports together hold every render triangle"), TotalTriangles,
+			static_cast<int32>((*Totals)->GetNumberField(TEXT("render_tris"))));
 	}
 
-	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr,
-		TEXT("/Game/Art/Exhibits/REL001/SM_REL001_MassEnergyObservatory.SM_REL001_MassEnergyObservatory"));
-	if (!TestNotNull(TEXT("imported mesh exists (run scripts/Import-ArtAsset.ps1)"), Mesh))
+	// The moving parts attach to sockets on the base, placed at their Blender pivots.
+	const UStaticMesh* Base = LoadObject<UStaticMesh>(nullptr, *(Folder + TEXT("/SM_REL001_MassEnergyObservatory.SM_REL001_MassEnergyObservatory")));
+	if (TestNotNull(TEXT("base mesh"), Base))
 	{
-		return false;
+		TestEqual(TEXT("socket count"), Base->Sockets.Num(), (*Sockets)->Values.Num());
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Expected : (*Sockets)->Values)
+		{
+			const UStaticMeshSocket* Socket = Base->FindSocket(*Expected.Key);
+			if (!TestNotNull(FString::Printf(TEXT("socket %s"), *Expected.Key), Socket))
+			{
+				continue;
+			}
+			const TArray<TSharedPtr<FJsonValue>>& LocationM = Expected.Value->AsArray();
+			const FVector ExpectedCm = LocationM.Num() == 3
+				? FVector(LocationM[0]->AsNumber(), LocationM[1]->AsNumber(), LocationM[2]->AsNumber()) * 100.0
+				: FVector(NAN);
+			TestTrue(FString::Printf(TEXT("socket %s at %s cm, Blender pivot %s cm"), *Expected.Key, *Socket->RelativeLocation.ToString(), *ExpectedCm.ToString()),
+				Socket->RelativeLocation.Equals(ExpectedCm, 0.05));
+			// Socket rotation is not checked: the Blender pivots are unrotated, but the legacy FBX
+			// importer gives every socket a 180-degree flip (P=0 Y=180 R=180), whatever the export
+			// axes. APhysicaMassEnergyExhibit therefore uses socket positions only.
+		}
 	}
-
-	// Scale and orientation: Blender metres become Unreal centimetres, Z stays up.
-	const TArray<TSharedPtr<FJsonValue>>& BoundsM = (*Totals)->GetArrayField(TEXT("bounds_m"));
-	const FBox Box = Mesh->GetBoundingBox();
-	const FVector SizeCm = Box.GetSize();
-	if (TestEqual(TEXT("bounds have three axes"), BoundsM.Num(), 3))
-	{
-		const FVector ExpectedCm(BoundsM[0]->AsNumber() * 100.0, BoundsM[1]->AsNumber() * 100.0, BoundsM[2]->AsNumber() * 100.0);
-		// The report rounds to millimetres.
-		TestTrue(FString::Printf(TEXT("size %s cm matches Blender %s cm"), *SizeCm.ToString(), *ExpectedCm.ToString()),
-			SizeCm.Equals(ExpectedCm, 0.11));
-	}
-	TestTrue(FString::Printf(TEXT("pivot on the floor (min Z %.3f cm)"), Box.Min.Z), FMath::Abs(Box.Min.Z) < 0.5);
-	TestTrue(TEXT("pivot centred on the instrument axis (X)"), FMath::Abs(Box.GetCenter().X) < 1.0);
-
-	// Geometry: every render triangle arrived, no collision proxy was rendered.
-	const int32 ExpectedTriangles = static_cast<int32>((*Totals)->GetNumberField(TEXT("render_tris")));
-	const int32 Triangles = Mesh->GetNumTriangles(0);
-	TestEqual(TEXT("LOD0 triangles match Blender render triangles"), Triangles, ExpectedTriangles);
-	TestEqual(TEXT("single LOD until the headset budget is set (D-007)"), Mesh->GetNumLODs(), 1);
-
-	// Materials: one slot per Blender material, same names, all assigned.
-	TArray<FString> ExpectedMaterials;
-	for (const TSharedPtr<FJsonValue>& Value : (*Totals)->GetArrayField(TEXT("materials")))
-	{
-		ExpectedMaterials.Add(Value->AsString());
-	}
-	const TArray<FStaticMaterial>& Slots = Mesh->GetStaticMaterials();
-	TestEqual(TEXT("material slot count"), Slots.Num(), ExpectedMaterials.Num());
-	for (const FStaticMaterial& Slot : Slots)
-	{
-		const FString Name = Slot.MaterialSlotName.ToString();
-		TestTrue(FString::Printf(TEXT("slot %s is a Blender material"), *Name), ExpectedMaterials.Contains(Name));
-		TestTrue(FString::Printf(TEXT("slot %s has its imported material"), *Name),
-			Slot.MaterialInterface != nullptr && Slot.MaterialInterface->GetName() == Name);
-	}
-
-	// Collision: the hand-made UCX proxies, one convex hull each, no auto-generated hulls.
-	const int32 ExpectedProxies = static_cast<int32>((*Totals)->GetNumberField(TEXT("collision_proxies")));
-	UBodySetup* Body = Mesh->GetBodySetup();
-	if (TestNotNull(TEXT("collision body"), Body))
-	{
-		TestEqual(TEXT("one convex per UCX proxy"), Body->AggGeom.ConvexElems.Num(), ExpectedProxies);
-		TestEqual(TEXT("no boxes"), Body->AggGeom.BoxElems.Num(), 0);
-		TestEqual(TEXT("no spheres"), Body->AggGeom.SphereElems.Num(), 0);
-		TestTrue(TEXT("simple collision is used for queries"), Body->CollisionTraceFlag != CTF_UseComplexAsSimple);
-	}
-
-	// Lighting and rendering settings agreed for now. The project uses dynamic lighting only
-	// (r.AllowStaticLighting=False), so lightmap UVs are needed only if that changes.
-	TestTrue(TEXT("texture UVs present"), Mesh->GetNumUVChannels(0) >= 1);
-	static const TConsoleVariableData<int32>* AllowStaticLighting =
-		IConsoleManager::Get().FindTConsoleVariableDataInt(TEXT("r.AllowStaticLighting"));
-	if (AllowStaticLighting && AllowStaticLighting->GetValueOnAnyThread() != 0)
-	{
-		TestTrue(TEXT("static lighting is on, so a lightmap UV channel is required"), Mesh->GetNumUVChannels(0) >= 2);
-	}
-#if WITH_EDITORONLY_DATA
-	TestFalse(TEXT("Nanite off until tested on target hardware (CLAUDE.md 1.1)"), Mesh->IsNaniteEnabled());
-#endif
 	return true;
 }
+
+#endif // WITH_EDITOR

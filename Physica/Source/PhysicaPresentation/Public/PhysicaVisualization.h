@@ -49,6 +49,16 @@ namespace Physica::Visualization
 
 	PHYSICAPRESENTATION_API FMassAccounting MakeMassAccounting(double InitialKg, double FinalKg, double ResolutionKg);
 
+	/**
+	 * Tilt of the REL-001 balance beam, in degrees, for a mass accounting: initial mass on the
+	 * -X pan (the visitor's left at the console), final mass on the +X pan. Positive tilts the
+	 * initial-mass pan down. Illustrative Visualization: the angle is proportional to the
+	 * relative difference (MaxTiltDegrees at 100%), not a simulation of a real balance.
+	 * Level (0) when the accounting is invalid or the difference is below resolution; small
+	 * differences stay small, and the labelled inset (InsetMagnification) makes them readable.
+	 */
+	PHYSICAPRESENTATION_API double MakeBeamTiltDegrees(const FMassAccounting& Accounting, double MaxTiltDegrees);
+
 	struct FGraphPoint
 	{
 		double X = 0.0;

@@ -84,6 +84,15 @@ namespace Physica::Visualization
 		return Result;
 	}
 
+	double MakeBeamTiltDegrees(const FMassAccounting& Accounting, double MaxTiltDegrees)
+	{
+		if (!Accounting.bValid || Accounting.bBelowResolution || !FMath::IsFinite(MaxTiltDegrees) || MaxTiltDegrees <= 0.0)
+		{
+			return 0.0;
+		}
+		return FMath::Clamp(Accounting.DifferenceFraction, -1.0, 1.0) * MaxTiltDegrees;
+	}
+
 	TArray<FGraphPoint> MakeLinearGraph(double Slope, double XMax, int32 NumPoints)
 	{
 		TArray<FGraphPoint> Points;

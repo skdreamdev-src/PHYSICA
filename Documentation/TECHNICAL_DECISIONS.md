@@ -17,13 +17,13 @@ CLAUDE.md §5 lists nine logical systems. All nine now exist as modules (Physica
 | `PhysicaPhysics` | Runtime | Core, PhysicaCore | Pure calculation services: `Relativity/MassEnergy` (REL-001) and `PhysicaWorldPhysics` (one signature experiment per world, D-016), with shared error codes in `PhysicaPhysicsError.h`. Has no UObjects and no presentation code. |
 | `PhysicaExperiments` | Runtime | Core, CoreUObject, PhysicaCore; Json and PhysicaPhysics (private) | Experiment definitions, validation, model registry, evaluation, data-driven tests. |
 | `PhysicaInteraction` | Runtime | Core, CoreUObject, PhysicaCore | `IPhysicaInteractable` and the platform-independent `FPhysicaInteractionDriver`. |
-| `PhysicaPresentation` | Runtime | Core, CoreUObject, PhysicaCore | UI design tokens with WCAG contrast rules, and the data mappings behind exhibit visuals (proportional energy scale, mass accounting, graphs). Uses precise floating point. |
-| `PhysicaEducation` | Runtime | Core, CoreUObject, PhysicaCore, PhysicaExperiments; Json (private) | WebVTT captions, narration-line status, lesson and glossary data, `FPhysicaLessonRunner`. |
+| `PhysicaPresentation` | Runtime | Core, CoreUObject, Engine, PhysicaCore, PhysicaExperiments; PhysicaEducation (private) | UI design tokens with WCAG contrast rules; the data mappings behind exhibit visuals (proportional energy scale, mass accounting, graphs, beam tilt); exhibit actors (`APhysicaMassEnergyExhibit`) that apply them to the hero models. Uses precise floating point. |
+| `PhysicaEducation` | Runtime | Core, CoreUObject, Engine, PhysicaCore, PhysicaExperiments; Json (private) | WebVTT captions, narration-line status, lesson and glossary data, `FPhysicaLessonRunner`, the release gate, and the content catalog (`FPhysicaContentCatalog`, loaded once per game instance by `UPhysicaContentSubsystem`). |
 | `PhysicaAudio` | Runtime | Core, CoreUObject, Engine, DeveloperSettings, PhysicaCore | Bus gain rules (master, mute, optional ducking) and routing to Sound Classes through a Sound Mix configured in project settings. |
 | `PhysicaXR` | Runtime | Core, PhysicaCore | VR comfort rules: snap turn, teleport validation, constant-speed locomotion, opt-in vignette. No XR plugin until D-007. |
 | `PhysicaTests` | DeveloperTool | all of the above, plus Engine | Automation tests. Never part of a Shipping build. |
 
-Dependencies only point downward: Core ← Physics ← Experiments ← Education, and Core ← Interaction, Presentation, Audio, XR. Nothing depends on the primary module. Physics calculations live in exactly one place (CLAUDE.md §4), and Blueprints never hold equations.
+Dependencies only point downward: Core ← Physics ← Experiments ← Education ← Presentation, and Core ← Interaction, Audio, XR. Nothing depends on the primary module. Physics calculations live in exactly one place (CLAUDE.md §4), and Blueprints never hold equations.
 
 ## 2. Experiment data
 
@@ -105,6 +105,11 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
 - **Plugins:**
   - The template's `ModelingToolsEditorMode` plugin is not enabled: Blender is the modelling tool (CLAUDE.md §4: no unnecessary plugins).
   - No third-party plugins are used.
+- **Asset import:** `scripts/Import-ArtAsset.ps1` runs the engine's `ImportAssets` commandlet headless, using each asset's `unreal_import.json`. It needs no plugin; the Python editor plugin was considered and is not needed.
+  - The script uses the legacy FBX factory, with Interchange turned off for that run only. Its options are plain JSON, so every import is reproducible.
+  - Each import starts clean, because re-importing over an existing asset keeps its old options.
+  - A test per asset compares the result with the Blender report: `Physica.Assets.*`, editor only.
+  - Imported meshes keep Nanite off and one LOD until the target hardware is known.
 - **Rendering:** the template defaults are kept: DX12, SM6 targeted, virtual shadow maps on, no static lighting.
   - The choices of forward vs. deferred shading and Lumen/Nanite for VR wait for D-006 and D-007.
   - Consequence: packaged builds cook SM6 shaders only, so **a packaged build will not render on this machine's Intel UHD 630**, which supports SM5 only. The editor runs here at SM5.

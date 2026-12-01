@@ -1,5 +1,9 @@
 {
-  "source": "export/SM_REL001_MassEnergyObservatory.fbx",
+  "sources": [
+    "export/SM_REL001_MassEnergyObservatory.fbx",
+    "export/SM_REL001_SampleCarousel.fbx",
+    "export/SM_REL001_BalanceBeam.fbx"
+  ],
   "destination": "/Game/Art/Exhibits/REL001",
   "validation_test": "Physica.Assets.REL001",
   "fbx_import_settings": {

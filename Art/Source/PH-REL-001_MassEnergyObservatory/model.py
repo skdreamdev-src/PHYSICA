@@ -324,6 +324,31 @@ scene.render.resolution_y = 720
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.view_transform = "AgX"
 
+# ---------------------------------------------------------------- moving parts and sockets
+
+# The carousel and the balance beam move in Unreal, so each is exported as its own mesh with
+# its pivot at the origin. The base mesh carries a SOCKET_ empty at each pivot; Unreal's FBX
+# importer turns these into static mesh sockets the exhibit attaches the moving parts to.
+MOVING_PARTS = {
+    "SM_REL001_SampleCarousel": ("GEO_SampleCarousel", "Carousel"),
+    "SM_REL001_BalanceBeam": ("GEO_BalanceBeam", "BalancePivot"),
+}
+
+
+def family(root_name):
+    root = bpy.data.objects[root_name]
+    return [root] + [o for o in root.children_recursive if o.type == "MESH"]
+
+
+sockets = []
+for _, (root_name, socket_name) in MOVING_PARTS.items():
+    socket = bpy.data.objects.new(f"SOCKET_{socket_name}", None)
+    socket.empty_display_type = "ARROWS"
+    socket.empty_display_size = 0.15
+    socket.location = bpy.data.objects[root_name].location.copy()
+    link(socket, "COLLISION")
+    sockets.append(socket)
+
 # ---------------------------------------------------------------- validation report
 
 def mesh_report(obj):
@@ -367,19 +392,61 @@ report["totals"] = {"render_tris": total_tris, "mesh_objects": len(report["objec
                     "collision_proxies": sum(1 for n in report["objects"] if n.startswith("UCX_")),
                     "bounds_m": [round(v, 3) for v in size], "materials": sorted(m.name for m in bpy.data.materials)}
 
+
+def export_report(objects, pivot):
+    """Triangles, size, materials and bounds minimum relative to the export's pivot."""
+    lo, hi, tris, mats = Vector((1e9, 1e9, 1e9)), Vector((-1e9, -1e9, -1e9)), 0, set()
+    for o in objects:
+        if o.name.startswith("UCX_"):
+            continue
+        tris += report["objects"][o.name]["tris"]
+        mats.update(m.name for m in o.data.materials if m)
+        for corner in o.bound_box:
+            w = o.matrix_world @ Vector(corner) - pivot
+            lo, hi = Vector(map(min, lo, w)), Vector(map(max, hi, w))
+    return {"render_tris": tris, "bounds_m": [round(v, 3) for v in hi - lo], "bounds_min_m": [round(v, 3) for v in lo],
+            "materials": sorted(mats),
+            "collision_proxies": sum(1 for o in objects if o.name.startswith("UCX_"))}
+
+
+moving_names = {o.name for root_name, _ in MOVING_PARTS.values() for o in family(root_name)}
+base_objects = [o for o in scene.objects if o.type == "MESH" and o.name not in moving_names]
+report["exports"] = {ASSET: export_report(base_objects, Vector((0, 0, 0)))}
+for export_name, (root_name, _) in MOVING_PARTS.items():
+    report["exports"][export_name] = export_report(family(root_name), bpy.data.objects[root_name].location.copy())
+report["sockets"] = {s.name[len("SOCKET_"):]: [round(v, 4) for v in s.location] for s in sockets}
+
 # ---------------------------------------------------------------- save, export, render
 
 (HERE / "export").mkdir(exist_ok=True)
 (HERE / "preview").mkdir(exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(HERE / "source.blend"), compress=True)
 
+def export_fbx(name, objects):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.ops.export_scene.fbx(filepath=str(HERE / "export" / f"{name}.fbx"), use_selection=True,
+                             object_types={"MESH", "EMPTY"}, use_mesh_modifiers=True,
+                             apply_scale_options="FBX_SCALE_UNITS", mesh_smooth_type="FACE",
+                             use_tspace=True, add_leaf_bones=False, bake_anim=False,
+                             # Blender's own axes (Z up, -Y forward). The default converts to Y up
+                             # and stores that as a rotation on every node, which Unreal then
+                             # carries into the sockets.
+                             axis_forward="-Y", axis_up="Z")
+
+
+export_fbx(ASSET, base_objects + sockets)
+for export_name, (root_name, _) in MOVING_PARTS.items():
+    root = bpy.data.objects[root_name]
+    pivot = root.location.copy()
+    root.location = (0, 0, 0)  # children follow their parent
+    bpy.context.view_layer.update()
+    export_fbx(export_name, family(root_name))
+    root.location = pivot
+    bpy.context.view_layer.update()
+
 export_objects = [o for o in scene.objects if o.type == "MESH"]
-bpy.ops.object.select_all(action="DESELECT")
-for obj in export_objects:
-    obj.select_set(True)
-bpy.ops.export_scene.fbx(filepath=str(HERE / "export" / f"{ASSET}.fbx"), use_selection=True, object_types={"MESH"},
-                         use_mesh_modifiers=True, apply_scale_options="FBX_SCALE_UNITS", mesh_smooth_type="FACE",
-                         use_tspace=True, add_leaf_bones=False, bake_anim=False)
 for obj in export_objects:
     obj.select_set(not obj.name.startswith("UCX_"))
 bpy.ops.export_scene.gltf(filepath=str(HERE / "export" / f"{ASSET}.glb"), export_format="GLB", use_selection=True,
@@ -398,7 +465,8 @@ bpy.ops.render.render(write_still=True)
 bpy.context.view_layer.material_override = None
 bpy.data.materials.remove(clay)
 
-for name in (f"export/{ASSET}.fbx", f"export/{ASSET}.glb", "preview/preview.png", "preview/preview_clay.png", "source.blend"):
+for name in ([f"export/{n}.fbx" for n in report["exports"]] +
+             [f"export/{ASSET}.glb", "preview/preview.png", "preview/preview_clay.png", "source.blend"]):
     path = HERE / name
     report["totals"][name] = path.stat().st_size if path.exists() else None
     if not path.exists() or path.stat().st_size == 0:
