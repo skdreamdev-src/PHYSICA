@@ -31,6 +31,7 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 | Python register-validator tests | 29 / 29 passed | `TestResults/test-20261130-181118` |
 | Handoff, register and ASCII-source checks | Pass | same run |
 | Game target (`Physica.exe`), all ten modules | Pass, 37 s incremental, no warnings | `TestResults/build-20261130-181230` |
+| Game target, **Shipping** | Pass, 102 s, no warnings. The release gate compiles in; the test module is excluded. Not packaged, not run (SM6 needs a GPU). | `TestResults/build-20261130-181722` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
 | Public publishing | **Blocked**: push authentication (see "Blockers") | `Artifacts/Logs/publish.log` |
 
