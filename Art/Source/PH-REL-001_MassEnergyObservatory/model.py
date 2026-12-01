@@ -255,8 +255,10 @@ for i, label in enumerate(("Run", "Reset")):
 
 # ---------------------------------------------------------------- collision proxies (Unreal UCX_ convention)
 
-def collision(index, size=None, cyl=None, location=(0, 0, 0)):
-    name = f"UCX_{ASSET}_{index:02d}"
+def collision(index, owner, size=None, cyl=None, location=(0, 0, 0)):
+    # Unreal matches UCX_<render mesh>_NN to a render mesh by name, also when it combines
+    # the meshes into one asset, so each proxy is named after the part it encloses.
+    name = f"UCX_{owner}_{index:02d}"
     if cyl:
         bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=cyl[0], depth=cyl[1], location=location)
     else:
@@ -269,9 +271,9 @@ def collision(index, size=None, cyl=None, location=(0, 0, 0)):
     return link(obj, "COLLISION")
 
 
-collision(0, cyl=(PLINTH_R, 0.24), location=(0, 0, 0.12))
-collision(1, cyl=(0.35, 1.75), location=(0, 0, 0.975))
-collision(2, size=(1.4, 0.55, 0.95), location=(0, CONSOLE_Y, 0.475))
+collision(0, "GEO_Plinth", cyl=(PLINTH_R, 0.24), location=(0, 0, 0.12))
+collision(1, "GEO_CentralColumn", cyl=(0.35, 1.75), location=(0, 0, 0.975))
+collision(2, "GEO_ConsoleDesk", size=(1.4, 0.55, 0.95), location=(0, CONSOLE_Y, 0.475))
 
 # ---------------------------------------------------------------- UVs
 

@@ -1,0 +1,26 @@
+{
+  "source": "export/SM_REL001_MassEnergyObservatory.fbx",
+  "destination": "/Game/Art/Exhibits/REL001",
+  "validation_test": "Physica.Assets.REL001",
+  "fbx_import_settings": {
+    "MeshTypeToImport": "FBXIT_StaticMesh",
+    "bImportMesh": true,
+    "bImportAsSkeletal": false,
+    "bImportAnimations": false,
+    "bImportMaterials": true,
+    "bImportTextures": false,
+    "bResetToFbxOnMaterialConflict": true,
+    "StaticMeshImportData": {
+      "bCombineMeshes": true,
+      "bAutoGenerateCollision": false,
+      "bOneConvexHullPerUCX": true,
+      "bGenerateLightmapUVs": false,
+      "bRemoveDegenerates": true,
+      "bBuildNanite": false,
+      "bConvertScene": true,
+      "bForceFrontXAxis": false,
+      "bConvertSceneUnit": true,
+      "ImportUniformScale": 1.0
+    }
+  }
+}

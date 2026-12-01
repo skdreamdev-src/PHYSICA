@@ -683,7 +683,7 @@
       "uv_layers": 1,
       "scale_applied": true
     },
-    "UCX_SM_REL001_MassEnergyObservatory_00": {
+    "UCX_GEO_CentralColumn_01": {
       "collection": "COLLISION",
       "tris": 44,
       "non_manifold_edges": 0,
@@ -691,17 +691,17 @@
       "uv_layers": 1,
       "scale_applied": true
     },
-    "UCX_SM_REL001_MassEnergyObservatory_01": {
-      "collection": "COLLISION",
-      "tris": 44,
-      "non_manifold_edges": 0,
-      "materials": [],
-      "uv_layers": 1,
-      "scale_applied": true
-    },
-    "UCX_SM_REL001_MassEnergyObservatory_02": {
+    "UCX_GEO_ConsoleDesk_02": {
       "collection": "COLLISION",
       "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_GEO_Plinth_00": {
+      "collection": "COLLISION",
+      "tris": 44,
       "non_manifold_edges": 0,
       "materials": [],
       "uv_layers": 1,
@@ -727,11 +727,11 @@
       "M_REL001_SatinTitanium",
       "M_REL001_TactilePolymer"
     ],
-    "export/SM_REL001_MassEnergyObservatory.fbx": 1398316,
-    "export/SM_REL001_MassEnergyObservatory.glb": 1315220,
+    "export/SM_REL001_MassEnergyObservatory.fbx": 1398988,
+    "export/SM_REL001_MassEnergyObservatory.glb": 1315156,
     "preview/preview.png": 998134,
     "preview/preview_clay.png": 1038292,
-    "source.blend": 356414
+    "source.blend": 356500
   },
   "problems": []
 }
