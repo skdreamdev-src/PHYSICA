@@ -2,7 +2,7 @@
   "schema": "physica.lesson",
   "schema_version": 1,
   "id": "LES-REL-001",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "experiment_id": "REL-001",
   "title": "Mass and energy: what E = mc² really says",
   "review_status": "pending_review",
@@ -16,9 +16,9 @@
   "glossary_terms": ["rest_mass", "rest_energy", "speed_of_light", "mass_difference", "joule", "kilogram", "significant_figures"],
   "narration": [
     {"id": "n01_welcome", "text": "Welcome to the Mass-Energy Observatory. Mass and energy are connected. Let's measure the energy equivalent of a mass."},
-    {"id": "n02_symbols", "text": "In E equals m c squared, E is rest energy, m is the rest mass of an object, and c is the speed of light in a vacuum: exactly 299,792,458 metres per second."},
-    {"id": "n03_choose_mass", "text": "The sample starts at one gram. You can change it with the slider or type a value, and choose milligrams, grams, kilograms or tonnes. Then press Run."},
-    {"id": "n04_why_square", "text": "The speed of light is a very large number, and the equation squares it. c squared is about 9 times 10 to the 16 in SI units, so even a small mass has a very large rest energy, measured in joules."},
+    {"id": "n02_symbols", "text": "In E = mc², E is the rest energy, m is the rest mass of an object, and c is the speed of light in a vacuum: exactly 299,792,458 metres per second."},
+    {"id": "n03_choose_mass", "text": "The sample starts at one gram. You can change it with the Mass dial on the console, or type a value in the panel, and choose milligrams, grams, kilograms or tonnes. Then press Run."},
+    {"id": "n04_why_square", "text": "The speed of light is a very large number, and the equation squares it: c² is about 90,000,000,000,000,000 (90 quadrillion) in metres and seconds. So even a small mass has a very large rest energy, measured in joules."},
     {"id": "n05_test_double", "text": "Now test your prediction. Double the mass and run the calculation again. Compare the two results."},
     {"id": "n06_reaction_mode", "text": "Rest energy is not the same as energy released. Switch to reaction mode. Here the exhibit compares the total mass of everything before a reaction with the total mass of everything after it."},
     {"id": "n07_mass_difference", "text": "When the total rest mass after a reaction is smaller than before, that small difference, times c squared, equals the energy released, as long as every product is counted. Most of the mass is still there, in the products. Chemical reactions change the total mass far less than nuclear reactions do."},
@@ -30,34 +30,34 @@
       "prompt": "If you double the mass, what happens to its rest energy?",
       "options": [
         {"id": "same", "text": "It stays the same.", "feedback": "Not quite. The equation multiplies the mass by c squared, so more mass means more rest energy. Try it and compare."},
-        {"id": "doubles", "text": "It doubles.", "feedback": "Yes. For a fixed c, rest energy is proportional to mass: twice the mass, twice the rest energy."},
+        {"id": "doubles", "text": "It doubles.", "feedback": "Yes, it doubles."},
         {"id": "quadruples", "text": "It becomes four times as large.", "feedback": "A good thought, because there is a square in the equation. But it is c that is squared, not m, so doubling m doubles E."},
         {"id": "halves", "text": "It halves.", "feedback": "Not quite. More mass means more rest energy, not less."}
       ],
       "correct": "doubles",
-      "explanation": "E0 = mc². With c fixed, E0 is proportional to m: doubling m doubles E0."
+      "explanation": "In E0 = mc², c never changes, so the rest energy grows in step with the mass: twice the mass, twice the rest energy."
     },
     {
       "id": "rest_vs_released",
       "prompt": "In a reaction, the products have slightly less total rest mass than the reactants. Which is larger: the rest energy of the reactants, or the energy the reaction releases?",
       "options": [
-        {"id": "rest_energy", "text": "The rest energy of the reactants.", "feedback": "Correct. The energy released comes only from the small mass difference. The rest energy counts all of the mass, so it is far larger."},
+        {"id": "rest_energy", "text": "The rest energy of the reactants.", "feedback": "Correct: the rest energy is far larger."},
         {"id": "released", "text": "The energy released by the reaction.", "feedback": "Not quite. Only the change in total rest mass corresponds to the energy released, and that change is a small part of the total mass."},
         {"id": "equal", "text": "They are equal.", "feedback": "They would only be equal if all of the mass were gone afterwards. Here the products still have almost all of the mass."}
       ],
       "correct": "rest_energy",
-      "explanation": "Rest energy uses the whole mass (mc²). Released energy uses only the mass difference, (m_initial − m_final)c², which is much smaller."
+      "explanation": "Rest energy counts the whole mass, times c². The energy released counts only the small amount of mass that was lost, times c²."
     }
   ],
   "steps": [
     {"id": "welcome", "kind": "narration", "narration": "n01_welcome"},
-    {"id": "symbols", "kind": "explain", "narration": "n02_symbols"},
-    {"id": "first_run", "kind": "action", "narration": "n03_choose_mass", "action": {"type": "run_mode", "mode": "rest_energy"}},
+    {"id": "symbols", "kind": "explain", "narration": "n02_symbols", "terms": ["rest_energy", "rest_mass", "speed_of_light"]},
+    {"id": "first_run", "kind": "action", "narration": "n03_choose_mass", "action": {"type": "run_mode", "mode": "rest_energy", "inputs": {"m_kg": 0.001}}},
     {"id": "why_square", "kind": "explain", "narration": "n04_why_square"},
     {"id": "predict_double", "kind": "prediction", "question": "double_mass"},
-    {"id": "test_double", "kind": "action", "narration": "n05_test_double", "action": {"type": "run_mode", "mode": "rest_energy"}},
-    {"id": "reaction_mode", "kind": "action", "narration": "n06_reaction_mode", "action": {"type": "run_mode", "mode": "reaction_mass_defect"}},
-    {"id": "mass_difference", "kind": "explain", "narration": "n07_mass_difference"},
+    {"id": "test_double", "kind": "action", "narration": "n05_test_double", "action": {"type": "run_mode", "mode": "rest_energy", "inputs": {"m_kg": 0.002}}},
+    {"id": "reaction_mode", "kind": "action", "narration": "n06_reaction_mode", "action": {"type": "run_mode", "mode": "reaction_mass_defect", "inputs": {"m_initial_kg": 0.001, "m_final_kg": 0.0009}}},
+    {"id": "mass_difference", "kind": "explain", "narration": "n07_mass_difference", "terms": ["mass_difference"]},
     {"id": "challenge", "kind": "challenge", "question": "rest_vs_released"},
     {"id": "recap", "kind": "recap", "narration": "n08_recap"}
   ],

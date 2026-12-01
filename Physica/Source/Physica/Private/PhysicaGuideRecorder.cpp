@@ -5,8 +5,11 @@
 // rate (run with -UseFixedTimeStep -FPS=20), plus guide.json with every step's caption and time.
 // scripts/Record-Guide.ps1 runs it; scripts/make_guide_video.py turns the frames into the video.
 //
-// Usage (dev builds only):  Physica.RecordGuide [quit]
-// Output: <Project>/Saved/Guide/frames/frame_NNNNN.png and guide.json
+// Two videos: "controls" (how to use the program; the tour is hidden) and "explainer" (E = mc2
+// in plain words, following the guided tour step by step).
+//
+// Usage (dev builds only):  Physica.RecordGuide [controls|explainer] [quit]
+// Output: <Project>/Saved/Guide/<video>/frames/frame_NNNNN.png and guide.json
 
 #if !UE_BUILD_SHIPPING
 
@@ -14,6 +17,8 @@
 #include "PhysicaInteractable.h"
 #include "PhysicaLog.h"
 #include "PhysicaMassEnergyExhibit.h"
+#include "PhysicaPlayerController.h"
+#include "SPhysicaTourPanel.h"
 #include "PhysicaRayInteractorComponent.h"
 #include "PhysicaUITokens.h"
 #include "PhysicaVisitorCharacter.h"
@@ -75,9 +80,17 @@ namespace
 			TFunction<void(FGuideRecorder&, float)> Update;
 		};
 
-		FGuideRecorder(UWorld* InWorld, bool bInQuit) : World(InWorld), bQuit(bInQuit)
+		FGuideRecorder(UWorld* InWorld, FString InVideo, bool bInQuit) : World(InWorld), Video(MoveTemp(InVideo)), bQuit(bInQuit)
 		{
-			OutDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Guide"));
+			OutDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Guide") / Video);
+		}
+
+		bool IsExplainer() const { return Video == TEXT("explainer"); }
+
+		SPhysicaTourPanel* Tour() const
+		{
+			const APhysicaPlayerController* PC = Cast<APhysicaPlayerController>(Controller());
+			return PC && PC->GetTourPanel().IsValid() ? PC->GetTourPanel().Get() : nullptr;
 		}
 
 		bool Begin()
@@ -92,6 +105,16 @@ namespace
 			if (!PC || !Visitor.IsValid() || !Exhibit.IsValid() || !GEngine || !GEngine->GameViewport)
 			{
 				UE_LOG(LogPhysica, Error, TEXT("Physica.RecordGuide: needs the slice map in game mode with the desktop visitor."));
+				return false;
+			}
+			// The controls video hides the guided tour (its captions sit where the tour would be).
+			if (IConsoleVariable* TourVar = IConsoleManager::Get().FindConsoleVariable(TEXT("Physica.Hud.Tour")))
+			{
+				TourVar->Set(IsExplainer() ? 1 : 0, ECVF_SetByCode);
+			}
+			if (IsExplainer() && !Tour())
+			{
+				UE_LOG(LogPhysica, Error, TEXT("Physica.RecordGuide: the explainer needs the guided tour (a lesson for the exhibit)."));
 				return false;
 			}
 			IFileManager::Get().DeleteDirectory(*OutDir, false, true);
@@ -218,6 +241,11 @@ namespace
 	private:
 		void BuildSteps()
 		{
+			if (IsExplainer())
+			{
+				BuildExplainerSteps();
+				return;
+			}
 			using EControl = EPhysicaConsoleControl;
 			Steps = {
 				{ LOCTEXT("S1", "This is the Mass-Energy Observatory, the E = mc\u00B2 exhibit. You stand in front of its control console."), 5.f,
@@ -319,6 +347,84 @@ namespace
 			};
 		}
 
+		/**
+		 * The explainer: the guided tour from start to finish. The tour panel carries the explanation;
+		 * captions only say what the visitor is doing. Pressing and turning use the console through the
+		 * visitor's ray, as in the controls video; one step shows "Do it for me".
+		 */
+		void BuildExplainerSteps()
+		{
+			using EControl = EPhysicaConsoleControl;
+			auto NextAt = [](FGuideRecorder& G, float T, float At) { if (G.At(T, At)) { G.Tour()->Next(); } };
+			Steps = {
+				{ LOCTEXT("X1", "PHYSICA has a guided tour. It explains the exhibit in plain words, one step at a time."), 6.f,
+					[](FGuideRecorder& G, float T) {} },
+				{ LOCTEXT("X2", "Click \"Start the guided tour\"."), 5.f,
+					[](FGuideRecorder& G, float T) { if (G.At(T, 2.5f)) { G.Tour()->StartTour(); } } },
+				{ FText::GetEmpty(), 9.f,
+					[NextAt](FGuideRecorder& G, float T) { NextAt(G, T, 8.5f); } },
+				{ LOCTEXT("X4", "The letters of E = mc\u00B2, as words to know."), 12.f,
+					[NextAt](FGuideRecorder& G, float T) { NextAt(G, T, 11.5f); } },
+				{ LOCTEXT("X5", "Try it: point at Run on the console and click. The panel on the right explains the result in everyday words."), 12.f,
+					[NextAt](FGuideRecorder& G, float T)
+					{
+						G.PointAt(EControl::RunButton, T, 0.5f, 1.5f);
+						if (G.At(T, 2.8f)) { G.Press(TEXT("Run")); }
+						if (G.At(T, 3.1f)) { G.Release(); }
+						NextAt(G, T, 11.5f);
+					} },
+				{ FText::GetEmpty(), 11.f,
+					[NextAt](FGuideRecorder& G, float T) { G.HidePointer(); NextAt(G, T, 10.5f); } },
+				{ LOCTEXT("X7", "Choose an answer. Every answer gets a friendly explanation."), 11.f,
+					[NextAt](FGuideRecorder& G, float T)
+					{
+						if (G.At(T, 4.f)) { G.Tour()->Answer(TEXT("doubles")); }
+						NextAt(G, T, 10.5f);
+					} },
+				{ LOCTEXT("X8", "Turn the Mass dial to 2 g with the mouse wheel, then click Run."), 13.f,
+					[NextAt](FGuideRecorder& G, float T)
+					{
+						G.PointAt(EControl::MassDial, T, 0.f, 1.2f);
+						for (int32 Detent = 0; Detent < 10; ++Detent)
+						{
+							if (G.At(T, 1.8f + 0.3f * Detent)) { G.Turn(1); }
+						}
+						if (T >= 5.2f) { G.PointAt(EControl::RunButton, T, 5.2f, 1.2f); }
+						if (G.At(T, 6.9f)) { G.Press(TEXT("Run")); }
+						if (G.At(T, 7.2f)) { G.Release(); }
+						NextAt(G, T, 12.5f);
+					} },
+				{ LOCTEXT("X9", "Or let the tour do it for you: \"Do it for me\"."), 11.f,
+					[NextAt](FGuideRecorder& G, float T)
+					{
+						G.HidePointer();
+						if (G.At(T, 3.f)) { G.bAllPressesAccepted &= G.Tour()->DoForMe(); }
+						NextAt(G, T, 10.5f);
+					} },
+				{ LOCTEXT("X10", "The balance tips towards the heavier starting mass."), 12.f,
+					[NextAt](FGuideRecorder& G, float T)
+					{
+						const FRotator Base = G.StepRotation.Get(G.CurrentRotation());
+						G.StepRotation = Base;
+						G.LookBetween(Base, BalanceLookAt, T / 2.f);
+						NextAt(G, T, 11.5f);
+					} },
+				{ LOCTEXT("X11", "Check yourself with one more question."), 12.f,
+					[NextAt](FGuideRecorder& G, float T)
+					{
+						const FRotator Base = G.StepRotation.Get(G.CurrentRotation());
+						G.StepRotation = Base;
+						G.LookBetween(Base, FVector(0.0, 150.0, 115.0), T / 1.5f);
+						if (G.At(T, 5.f)) { G.Tour()->Answer(TEXT("rest_energy")); }
+						NextAt(G, T, 11.5f);
+					} },
+				{ FText::GetEmpty(), 10.f,
+					[NextAt](FGuideRecorder& G, float T) { NextAt(G, T, 9.5f); } },
+				{ LOCTEXT("X13", "Done. Start again whenever you like, or explore on your own."), 7.f,
+					[](FGuideRecorder& G, float T) {} },
+			};
+		}
+
 		void BuildOverlay()
 		{
 			const FLinearColor Focus(Physica::Tokens::GetColor(EPhysicaColorRole::Focus, false));
@@ -330,7 +436,9 @@ namespace
 			const TWeakPtr<FGuideRecorder> WeakSelf = AsShared();
 
 			Overlay = SNew(SOverlay)
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(32.f, 28.f, 0.f, 0.f))
+				// Explainer: between the tour (left) and the panel (right). Controls video: top left.
+				+ SOverlay::Slot().HAlign(IsExplainer() ? HAlign_Center : HAlign_Left).VAlign(VAlign_Top)
+					.Padding(IsExplainer() ? FMargin(580.f, 28.f, 520.f, 0.f) : FMargin(32.f, 28.f, 0.f, 0.f))
 				[
 					SNew(SBorder)
 					.BorderImage(CaptionBrush.Get())
@@ -407,6 +515,7 @@ namespace
 			return Pixels / FMath::Max(Scale, 0.01f);
 		}
 
+	public:
 		void HidePointer()
 		{
 			Pointer.Reset();
@@ -414,6 +523,7 @@ namespace
 			Visitor->SetPointerOverride({});
 		}
 
+	private:
 		bool Tick()
 		{
 			if (!World.IsValid() || !Visitor.IsValid() || !Exhibit.IsValid())
@@ -435,7 +545,8 @@ namespace
 				if (StepFrame == 0)
 				{
 					StepRotation.Reset();
-					StepText = FText::Format(LOCTEXT("StepOf", "Step {0} of {1}"), FText::AsNumber(StepIndex + 1), FText::AsNumber(Steps.Num()));
+					// The explainer's tour numbers its own steps; a second counter would confuse.
+					StepText = IsExplainer() ? FText::GetEmpty() : FText::Format(LOCTEXT("StepOf", "Step {0} of {1}"), FText::AsNumber(StepIndex + 1), FText::AsNumber(Steps.Num()));
 					CaptionText = Step.Caption;
 					StepStarts.Add(RecordedFrames / FrameRate);
 				}
@@ -467,6 +578,7 @@ namespace
 			TArray<FString> Files;
 			IFileManager::Get().FindFiles(Files, *(OutDir / TEXT("frames") / TEXT("*.png")), true, false);
 			TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+			Root->SetStringField(TEXT("video"), Video);
 			Root->SetNumberField(TEXT("frame_rate"), FrameRate);
 			Root->SetNumberField(TEXT("frames_requested"), RecordedFrames);
 			Root->SetNumberField(TEXT("frames_written"), Files.Num());
@@ -508,8 +620,10 @@ namespace
 		TWeakObjectPtr<UWorld> World;
 		TWeakObjectPtr<APhysicaVisitorCharacter> Visitor;
 		TWeakObjectPtr<APhysicaMassEnergyExhibit> Exhibit;
+		bool bAllPressesAccepted = true;
 
 	private:
+		FString Video;
 		bool bQuit = false;
 		FString OutDir;
 		TArray<FStep> Steps;
@@ -520,7 +634,6 @@ namespace
 		int32 FlushFrames = 0;
 		TArray<float> StepStarts;
 		TArray<FString> Presses;
-		bool bAllPressesAccepted = true;
 		FRotator StartRotation;
 		TOptional<FVector2D> Pointer;
 		FText StepText;
@@ -538,7 +651,8 @@ namespace
 	void RunRecordGuide(const TArray<FString>& Args, UWorld* World)
 	{
 		const bool bQuit = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("quit"), ESearchCase::IgnoreCase); });
-		const TSharedRef<FGuideRecorder> Recorder = MakeShared<FGuideRecorder>(World, bQuit);
+		const bool bExplainer = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("explainer"), ESearchCase::IgnoreCase); });
+		const TSharedRef<FGuideRecorder> Recorder = MakeShared<FGuideRecorder>(World, bExplainer ? TEXT("explainer") : TEXT("controls"), bQuit);
 		if (!Recorder->Begin() && bQuit)
 		{
 			FPlatformMisc::RequestExitWithStatus(false, 1);
@@ -584,7 +698,7 @@ namespace
 
 	FAutoConsoleCommandWithWorldAndArgs GRecordGuideCommand(
 		TEXT("Physica.RecordGuide"),
-		TEXT("Records the frames of the how-to-use video guide (scripted visit with captions). Args: [quit]. Output: Saved/Guide/."),
+		TEXT("Records the frames of a video guide (scripted visit with captions). Args: [controls|explainer] [quit]. Output: Saved/Guide/<video>/."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunRecordGuide));
 }
 

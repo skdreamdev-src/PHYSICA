@@ -61,8 +61,16 @@ struct FPhysicaLessonStep
 	FName NarrationId;
 	/** Action steps: the learner must run this mode successfully to continue. */
 	FName ActionModeId;
+	/**
+	 * Action steps, optional: the values (SI units, keyed by input ID) the step asks for, in data
+	 * order. The guided tour's "Do it for me" sets them and runs, for visitors who cannot or do
+	 * not want to use the controls.
+	 */
+	TArray<TPair<FName, double>> ActionInputs;
 	/** Prediction and challenge steps. */
 	FName QuestionId;
+	/** Optional: glossary terms the step introduces, shown as "words to know" tiles by the guided tour. */
+	TArray<FString> TermIds;
 };
 
 /** Discover / Explore / Investigate explanation levels (docs/01 section 7). */

@@ -5,6 +5,9 @@
 #include "PhysicaUITokens.h"
 #include "PhysicaVisitorCharacter.h"
 #include "SPhysicaExhibitPanel.h"
+#include "SPhysicaTourPanel.h"
+#include "PhysicaContentSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/Engine.h"
@@ -23,6 +26,10 @@ namespace
 	TAutoConsoleVariable<int32> CVarDesktopPanel(
 		TEXT("Physica.Hud.DesktopPanel"), 1,
 		TEXT("1: show the exhibit's desktop panel and control hints near an exhibit. 0: hide them (review captures)."));
+
+	TAutoConsoleVariable<int32> CVarTour(
+		TEXT("Physica.Hud.Tour"), 1,
+		TEXT("1: show the guided tour beside the exhibit. 0: hide it (the controls video guide)."));
 
 	const FSlateColorBrush& HintBackground()
 	{
@@ -70,6 +77,26 @@ void APhysicaPlayerController::BeginPlay()
 				]
 			];
 		GEngine->GameViewport->AddViewportWidgetContent(PanelOverlay.ToSharedRef(), 10);
+
+		// The guided tour on the left: the exhibit's lesson, if one is available (release gate in Shipping).
+		const UGameInstance* GameInstance = GetGameInstance();
+		const UPhysicaContentSubsystem* Content = GameInstance ? GameInstance->GetSubsystem<UPhysicaContentSubsystem>() : nullptr;
+		const TArray<const FPhysicaLessonDefinition*> Lessons = Content ? Content->GetCatalog().GetLessonsForExperiment(Exhibit->ExperimentId) : TArray<const FPhysicaLessonDefinition*>();
+		if (Lessons.Num() > 0 && Lessons[0]->Steps.Num() > 0)
+		{
+			TourOverlay = SNew(SBox)
+				.HAlign(HAlign_Left)
+				.VAlign(VAlign_Top)
+				.Padding(24.f)
+				.Visibility(EVisibility::Collapsed)
+				[
+					SNew(SBox).WidthOverride(540.f * TextScale)
+					[
+						SAssignNew(TourPanel, SPhysicaTourPanel).Exhibit(Exhibit.Get()).Lesson(Lessons[0]).Glossary(&Content->GetCatalog().GetGlossary()).TextScale(TextScale)
+					]
+				];
+			GEngine->GameViewport->AddViewportWidgetContent(TourOverlay.ToSharedRef(), 10);
+		}
 	}
 	HintOverlay = SNew(SBox)
 		.HAlign(HAlign_Center)
@@ -95,7 +122,7 @@ void APhysicaPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (GEngine && GEngine->GameViewport)
 	{
-		for (TSharedPtr<SWidget>* Overlay : { &PanelOverlay, &HintOverlay })
+		for (TSharedPtr<SWidget>* Overlay : { &PanelOverlay, &HintOverlay, &TourOverlay })
 		{
 			if (Overlay->IsValid())
 			{
@@ -133,6 +160,10 @@ void APhysicaPlayerController::UpdateHud()
 	if (PanelOverlay.IsValid())
 	{
 		PanelOverlay->SetVisibility(bPanelShown ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed);
+	}
+	if (TourOverlay.IsValid())
+	{
+		TourOverlay->SetVisibility(bPanelShown && CVarTour.GetValueOnGameThread() != 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed);
 	}
 
 	// The hint: what the control under the pointer does, or how to use the controls.

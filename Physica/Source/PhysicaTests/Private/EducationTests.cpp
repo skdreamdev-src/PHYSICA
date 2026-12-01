@@ -280,6 +280,22 @@ bool FPhysicaLessonValidationTest::RunTest(const FString& Parameters)
 				Step->SetStringField(TEXT("kind"), TEXT("prediction"));
 			}, TEXT("steps"), TEXT("challenge step") },
 		{ TEXT("unknown experiment"), [](FJsonObject& R) { R.SetStringField(TEXT("experiment_id"), TEXT("QM-404")); }, TEXT("experiment_id"), TEXT("no loaded experiment") },
+		{ TEXT("action input the mode does not have"), [&Item](FJsonObject& R)
+			{
+				TSharedPtr<FJsonObject> Inputs = MakeShared<FJsonObject>();
+				Inputs->SetNumberField(TEXT("velocity"), 1.0);
+				Item(R, TEXT("steps"), 2)->GetObjectField(TEXT("action"))->SetObjectField(TEXT("inputs"), Inputs);
+			}, TEXT("steps[2].action.inputs.velocity"), TEXT("has no input") },
+		{ TEXT("action input out of range"), [&Item](FJsonObject& R)
+			{
+				TSharedPtr<FJsonObject> Inputs = MakeShared<FJsonObject>();
+				Inputs->SetNumberField(TEXT("m_kg"), -1.0);
+				Item(R, TEXT("steps"), 2)->GetObjectField(TEXT("action"))->SetObjectField(TEXT("inputs"), Inputs);
+			}, TEXT("steps[2].action.inputs.m_kg"), TEXT("allowed range") },
+		{ TEXT("terms not strings"), [&Item](FJsonObject& R) { Item(R, TEXT("steps"), 1)->SetArrayField(TEXT("terms"), { MakeShared<FJsonValueNumber>(3.0) }); },
+			TEXT("steps[1].terms"), TEXT("glossary term ids") },
+		{ TEXT("term not in the glossary"), [&Item](FJsonObject& R) { Item(R, TEXT("steps"), 1)->SetArrayField(TEXT("terms"), { MakeShared<FJsonValueString>(TEXT("aether")) }); },
+			TEXT("steps[1].terms"), TEXT("no glossary term") },
 		{ TEXT("missing investigate layer"), [](FJsonObject& R) { R.GetObjectField(TEXT("explanations"))->RemoveField(TEXT("investigate")); }, TEXT("explanations.investigate"), TEXT("is required") },
 	};
 

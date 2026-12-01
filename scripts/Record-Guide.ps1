@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Records the "how to use PHYSICA" video guide: a captioned, scripted visit of the real game.
+    Records the video guides: "controls" (how to use PHYSICA) and "explainer" (E = mc2 in plain
+    words, following the guided tour). Both are captioned, scripted visits of the real game.
 
 .DESCRIPTION
     Starts the game on the slice map and runs the dev-only console command Physica.RecordGuide.
@@ -13,14 +14,17 @@
     shrinks the window to fit it). Renders without a window by default (works while the Remote Desktop session is disconnected);
     -Windowed shows it while it records.
 
-    Output: Documentation\Guide\PHYSICA_How_To_Use.mp4 (and a poster image); the frames and the
-    log stay in TestResults\guide-<timestamp>\.
+    Output: Documentation\Guide\PHYSICA_How_To_Use.mp4 and PHYSICA_E_mc2_Explained.mp4 (each with a
+    poster image and subtitles); the frames and logs stay in TestResults\guide-<timestamp>\.
 
 .EXAMPLE
     D:\PHYSICA\scripts\Record-Guide.ps1
+    D:\PHYSICA\scripts\Record-Guide.ps1 -Video explainer
 #>
 [CmdletBinding()]
 param(
+    [ValidateSet('controls', 'explainer', 'all')]
+    [string]$Video = 'all',
     [switch]$Windowed,
     [int]$TimeoutMinutes = 40
 )
@@ -34,36 +38,39 @@ $project = Get-PhysicaProjectFile
 $engine = Resolve-PhysicaEngineRoot
 $editor = Join-Path $engine 'Engine\Binaries\Win64\UnrealEditor.exe'
 $runDir = New-PhysicaRunDirectory 'guide'
-$log = Join-Path $runDir 'guide-editor.log'
-$saved = Join-Path (Split-Path $project -Parent) 'Saved\Guide'
-
-$arguments = @("`"$project`"", '/Game/Maps/L_REL001_Observatory', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-ForceRes', '-dx11',
-    '-UseFixedTimeStep', '-FPS=20', '-nosplash', '-unattended', '-NoSound', '-NoVerifyGC', "-abslog=`"$log`"",
-    '"-ExecCmds=scalability 3,Physica.RecordGuide quit"')
-if (-not $Windowed) { $arguments += '-RenderOffScreen' }
-
-Write-Host 'Recording the guide (a few minutes)...'
-$started = Get-Date
-$process = Start-Process -FilePath $editor -ArgumentList $arguments -PassThru
-if (-not $process.WaitForExit($TimeoutMinutes * 60 * 1000)) {
-    Stop-Process -Id $process.Id -Force
-    throw "Timed out after $TimeoutMinutes min; see $log"
-}
-$seconds = [int]((Get-Date) - $started).TotalSeconds
-$manifestPath = Join-Path $saved 'guide.json'
-if (-not (Test-Path $manifestPath)) {
-    throw "No guide.json (exit $($process.ExitCode), ${seconds}s); see $log"
-}
-Copy-Item -Path $saved -Destination (Join-Path $runDir 'Guide') -Recurse -Force
-$manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
-Write-Host ("  {0} of {1} frames, presses all accepted: {2}, {3} s" -f $manifest.frames_written, $manifest.frames_requested, $manifest.all_presses_accepted, $seconds)
-if (-not $manifest.complete -or -not $manifest.all_presses_accepted) {
-    $manifest.presses | ForEach-Object { Write-Host "  $_" }
-    throw "The recording is incomplete; see $log"
-}
-
 $out = Join-Path $repo 'Documentation\Guide'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-& python -I (Join-Path $PSScriptRoot 'make_guide_video.py') (Join-Path $runDir 'Guide') $out
-if ($LASTEXITCODE -ne 0) { throw 'Making the video failed.' }
-Write-Host "Guide: $out" -ForegroundColor Green
+$videos = if ($Video -eq 'all') { @('controls', 'explainer') } else { @($Video) }
+
+foreach ($name in $videos) {
+    $log = Join-Path $runDir "$name-editor.log"
+    $saved = Join-Path (Split-Path $project -Parent) "Saved\Guide\$name"
+    $arguments = @("`"$project`"", '/Game/Maps/L_REL001_Observatory', '-game', '-windowed', '-ResX=1600', '-ResY=900', '-ForceRes', '-dx11',
+        '-UseFixedTimeStep', '-FPS=20', '-nosplash', '-unattended', '-NoSound', '-NoVerifyGC', "-abslog=`"$log`"",
+        "`"-ExecCmds=scalability 3,Physica.RecordGuide $name quit`"")
+    if (-not $Windowed) { $arguments += '-RenderOffScreen' }
+
+    Write-Host "Recording the '$name' video (several minutes)..."
+    $started = Get-Date
+    $process = Start-Process -FilePath $editor -ArgumentList $arguments -PassThru
+    if (-not $process.WaitForExit($TimeoutMinutes * 60 * 1000)) {
+        Stop-Process -Id $process.Id -Force
+        throw "Timed out after $TimeoutMinutes min; see $log"
+    }
+    $seconds = [int]((Get-Date) - $started).TotalSeconds
+    $manifestPath = Join-Path $saved 'guide.json'
+    if (-not (Test-Path $manifestPath)) {
+        throw "No guide.json for '$name' (exit $($process.ExitCode), ${seconds}s); see $log"
+    }
+    $copy = Join-Path $runDir $name
+    Copy-Item -Path $saved -Destination $copy -Recurse -Force
+    $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+    Write-Host ("  {0} of {1} frames, all actions accepted: {2}, {3} s" -f $manifest.frames_written, $manifest.frames_requested, $manifest.all_presses_accepted, $seconds)
+    if (-not $manifest.complete -or -not $manifest.all_presses_accepted) {
+        $manifest.presses | ForEach-Object { Write-Host "  $_" }
+        throw "The '$name' recording is incomplete; see $log"
+    }
+    & python -I (Join-Path $PSScriptRoot 'make_guide_video.py') $copy $out
+    if ($LASTEXITCODE -ne 0) { throw "Making the '$name' video failed." }
+}
+Write-Host "Guides: $out" -ForegroundColor Green

@@ -8,7 +8,13 @@
 
 **Overall (updated later on 2026-12-01):** the E=mc² slice can now be **played on desktop**. The game starts on the slice map with a desktop visitor, and the exhibit's console dials and buttons, its desktop panel, its energy arc and its real Unreal materials all work and have been rendered and inspected without hardware (D-017; `VISUAL_REVIEW.md`, second review). Headset play, audio, final art and science review are still missing.
 
-**To play it:** double-click `Play PHYSICA.bat` in the project folder. A two-minute captioned video guide is in `Documentation/Guide/`, and the same steps in writing are in `Documentation/HOW_TO_PLAY.md`.
+**To play it:** double-click `Play PHYSICA.bat` in the project folder.
+
+**For visitors with no physics:**
+- A **guided tour** beside the exhibit takes them through the lesson in plain words, with a "Do it for me" button on every action step.
+- Every result is followed by **"What this means"**: the number in words, in kilowatt-hours, and as a light bulb's running time.
+
+Two captioned videos are in `Documentation/Guide/`: E = mc² explained, and how to use the controls. The same steps are written out in `Documentation/HOW_TO_PLAY.md`.
 
 **Earlier summary:** the engine-side logic of the E=mc² slice exists and is tested. One signature experiment per world now also has tested calculations and draft data (D-016, proposed). The slice logic covers calculation, exhibit session, lesson, captions, audio buses, interaction, comfort, UI tokens and visual mappings. The hero model blockout is imported into Unreal. Its import is checked against Blender. An exhibit actor assembles it and tilts its balance beam from the experiment result. A content catalog now loads all science data at startup and applies the release gate in Shipping. The exhibit panel exists as a widget: a desktop overlay and the console screen in the world, both drawn from one model. **The exhibit has now been seen running:** the owner chose no hardware and simulated visual review (D-017), so the real engine renders it on this PC, including simulated headset views (`VISUAL_REVIEW.md`). Nothing has been heard or tried on a real headset; comfort, frame rate and final lighting still need hardware.
 
@@ -57,7 +63,7 @@ The Status column states exactly which part of each Definition of Done has evide
 |---|---|---|---|
 | P0-001 – P0-004 | Audit, targets, toolchain, Git | Done (P0-002 open items) | Phase 0 docs; D-007 and D-008 are still open |
 | P0-005 | Technical decision record | Written; awaiting owner review | `TECHNICAL_DECISIONS.md` |
-| P0-006 | Science review workflow | Adopted for REL-001 and LES-REL-001 | `SCIENTIFIC_REVIEW_LOG.md`: 14 claims (5 lacking a source) and 1 visualization (V01), no reviewer yet |
+| P0-006 | Science review workflow | Adopted for REL-001 and LES-REL-001 | `SCIENTIFIC_REVIEW_LOG.md`: 18 claims (6 lacking a source) and 3 visualizations (V01 to V03), no reviewer yet |
 | P1-001 – P1-006, P1-014, P1-015 | Foundation | Done (Phase 1) | See Phase 1 commits |
 | P1-007 | Desktop interaction adapter | **Playable on desktop; rendered** | `APhysicaGameMode` (project default) with the visitor `APhysicaVisitorCharacter`: walking at 150 cm/s with eyes at 167 cm, Enhanced Input bindings for keyboard, mouse and gamepad, and a ray through the mouse cursor onto the exhibit's controls. `APhysicaPlayerController` shows the desktop panel near the exhibit and a hint naming what the control under the pointer does. The slice map `L_REL001_Observatory` (`scripts/Build-SliceMap.ps1`) is the default map. Tested: `Physica.Game.*` (bindings; the visitor's own ray presses Run and turns a dial). Rendered in play (`Capture-Showcase.ps1 -Set play`). Launcher `Play PHYSICA.bat`, checked by starting it and reading back the map, visitor and exhibit. Video guide recorded from the real game (`scripts/Record-Guide.ps1`: 13 captioned steps, every press through the visitor's own ray). Missing: hands-on play by a person, a rebinding screen, and the settings screen (text size, reduced motion). |
 | P1-008 | OpenXR interaction adapter | **Logic only** | The same component takes a motion-controller aim pose. Missing: OpenXR plugin (not enabled), runtime, headset (D-006, D-007). |
@@ -71,7 +77,7 @@ The Status column states exactly which part of each Definition of Done has evide
 | P2-004 | Mass-energy calculator | Code and tests done; science review pending | Phase 1 |
 | P2-005 | Exhibit controls | **Built, playable on desktop, rendered** | `MakeExhibitPanelModel` is the one model behind both panels. `SPhysicaExhibitPanel` draws it in two layouts. On desktop it is a screen overlay with every control. On the console's 60 × 35 cm screen it is a large-text layout (VIS-005), and the console's own dials and buttons are the controls (`UPhysicaConsoleControlComponent`, VIS-006): mass (press for the next value), unit, mode, precision, Run and Reset. Powers of ten have raised exponents (VIS-007). Tested: the model, the controls through the interaction contract, and the visitor's own ray pressing Run (`Physica.Presentation.Exhibit.*`, `Physica.Game.VisitorUsesConsole`). Rendered and inspected (VISUAL_REVIEW.md). Missing: use by real people on desktop and in a headset. |
 | P2-006 | Result visualization | **Beam, energy arc and carousel drive the model; rendered** | The beam tilts with the mass difference (REL-001-V01). The 24-segment energy arc lights in proportion to the energy result on a labelled scale, sweeping up after each run (REL-001-V02, `Physica.Presentation.Exhibit.EnergyArcAndCarousel`). The carousel turns one holder per sample change (REL-001-V03). Reduced motion applies changes at once. Missing: Niagara effects (the "calculating" sweep is the arc's own), the graph widget, and science review of V01 to V03. |
-| P2-007 | Guided lesson | **Draft 0.1.0** | LES-REL-001 and glossary validated; runner walkthrough tested. Missing: physics and editorial review. |
+| P2-007 | Guided lesson | **Draft 0.1.0, playable as the guided tour** | LES-REL-001 and glossary validated; runner walkthrough tested. The lesson is shown in the game as the guided tour (`SPhysicaTourPanel`, `Physica::Presentation::MakeTourView`): a welcome, steps with "words to know" tiles, what to do now, "Do it for me" (lesson actions now list their values), questions with feedback, and the recap. Runs made with the console or the panel count. Tested: `Physica.Presentation.Tour.*`. Recorded in the explainer video. Missing: physics and editorial review, narration audio (D-009) and a VR version of the panel. |
 | P2-008 – P2-010 | Audio, VFX, slice QA | Not started | Need D-006, D-009, D-010 |
 | P4-001 | Science library | Started | Glossary with 7 terms |
 | P3-01 – P3-08 | World production | **Calculation and draft data only** (D-016, proposed; ahead of the P2-010 gate) | One signature experiment per world: MEC-002, THM-001, EM-001, WAV-003, QM-001, REL-002, AST-001, NUC-002. Tests: 16 `Physica.Physics.World.*` plus each definition's data tests. Missing: science review (claims logged as Draft), environments, hero assets, lessons, audio, VFX, PC/VR QA, and the other experiments in each world document. |
@@ -111,7 +117,7 @@ The Status column states exactly which part of each Definition of Done has evide
 ## Scientific limitations
 
 - REL-001 and LES-REL-001 are `pending_review`.
-- 5 of 14 REL-001 claims need a citable source (C02, C05, C09, C10, C11).
+- 6 of 18 REL-001 claims need a citable source (C02, C05, C09, C10, C11, C16). C15 to C18 are the new plain-language wording.
 - The eight world experiments are `draft`. They have 19 claims logged, and 16 of them have no source yet (`SCIENTIFIC_REVIEW_LOG.md`).
 - Known scope gaps against the world documents:
   - EM-001 has no lamps, switches or free-form circuits.

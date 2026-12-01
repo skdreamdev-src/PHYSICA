@@ -97,6 +97,11 @@ namespace Physica::Presentation
 		FName DialInputId;
 		/** The energy arc's reading and full scale, e.g. "Energy arc: 22 of 24 segments lit, full scale 1 x 10^14 J". Empty without a result. Set by the exhibit. */
 		FText ArcScaleText;
+		/**
+		 * "What this means": the result in everyday terms (Physica::Plain::DescribeEnergy) and one
+		 * sentence on what the number is and is not. Empty without a result. Set by the exhibit.
+		 */
+		TArray<FText> Meaning;
 	};
 
 	/** A piece of display text: plain, or a raised exponent. */

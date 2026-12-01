@@ -3,6 +3,8 @@
 #include "PhysicaFormat.h"
 #include "PhysicaLog.h"
 #include "PhysicaMaterialState.h"
+#include "PhysicaPlainLanguage.h"
+#include "PhysicaUnits.h"
 #include "PhysicaUITokens.h"
 #include "SPhysicaExhibitPanel.h"
 #include "Components/StaticMeshComponent.h"
@@ -492,7 +494,73 @@ Physica::Presentation::FExhibitPanelModel APhysicaMassEnergyExhibit::GetPanelMod
 		Model.ArcScaleText = FText::Format(LOCTEXT("ArcScale", "Energy arc: {0} of {1} segments lit, full scale {2}"),
 			FText::AsNumber(ArcTargetLit), FText::AsNumber(NumArcSegments), FullScale);
 	}
+	Model.Meaning = DescribeResultPlainly();
 	return Model;
+}
+
+TArray<FText> APhysicaMassEnergyExhibit::DescribeResultPlainly() const
+{
+	TArray<FText> Lines;
+	if (!Session.IsValid() || Session->GetState() != EPhysicaSessionState::Succeeded)
+	{
+		return Lines;
+	}
+	const bool bReaction = Session->GetMode().Id == ReactionModeId;
+	const double* Energy = Session->GetLastEvaluation().Outputs.Find(bReaction ? ReleasedEnergyOutputId : RestEnergyOutputId);
+	if (!Energy)
+	{
+		return Lines;
+	}
+	Lines = Physica::Plain::DescribeEnergy(*Energy);
+	if (!bReaction)
+	{
+		// REL-001-C16 (draft): restates the glossary's rest_energy definition in everyday words.
+		Lines.Add(*Energy > 0.0
+			? LOCTEXT("MeaningRest", "This is the energy the whole mass is equivalent to. Ordinary processes, such as burning, release only a tiny part of it.")
+			: LOCTEXT("MeaningRestZero", "With no mass, there is no rest energy."));
+		return Lines;
+	}
+	const FPhysicaSessionInput* Initial = Session->FindInput(InitialMassInputId);
+	const FPhysicaSessionInput* Final = Session->FindInput(FinalMassInputId);
+	if (!Initial || !Final || *Energy <= 0.0)
+	{
+		Lines.Add(LOCTEXT("MeaningNoRelease", "The total mass did not go down, so this reaction releases no energy."));
+		return Lines;
+	}
+	// REL-001-C17 (draft): lesson line n07 in everyday words; the mass after the reaction is always named.
+	const double LostDisplay = Physica::Units::Convert(Initial->Value - Final->Value, EPhysicaUnit::Kilogram, Initial->DisplayUnit).Get(Initial->Value - Final->Value);
+	Lines.Add(FText::Format(LOCTEXT("MeaningReaction", "It comes only from the {0} by which the total mass went down. The other {1} is still there, in what the reaction produced."),
+		Physica::Format::FormatQuantity(LostDisplay, Initial->DisplayUnit, Session->GetSignificantFigures()), Session->FormatInput(FinalMassInputId)));
+	return Lines;
+}
+
+bool APhysicaMassEnergyExhibit::SetInputSI(FName InputId, double ValueSI)
+{
+	const FPhysicaExperimentInput* Spec = Session.IsValid()
+		? Session->GetMode().Inputs.FindByPredicate([InputId](const FPhysicaExperimentInput& In) { return In.Id == InputId; }) : nullptr;
+	const FPhysicaSessionInput* State = Session.IsValid() ? Session->FindInput(InputId) : nullptr;
+	if (!Spec || !State)
+	{
+		return false;
+	}
+	const TOptional<double> Shown = Physica::Units::Convert(ValueSI, Spec->Unit, State->DisplayUnit);
+	return Shown.IsSet() && SetInputFromDisplay(InputId, Shown.GetValue());
+}
+
+bool APhysicaMassEnergyExhibit::DoLessonAction(FName ModeId, const TArray<TPair<FName, double>>& InputsSI)
+{
+	if (!Session.IsValid() || (Session->GetMode().Id != ModeId && !SelectMode(ModeId)))
+	{
+		return false;
+	}
+	for (const TPair<FName, double>& Input : InputsSI)
+	{
+		if (!SetInputSI(Input.Key, Input.Value))
+		{
+			return false;
+		}
+	}
+	return Run();
 }
 
 // ---------------------------------------------------------------- console controls

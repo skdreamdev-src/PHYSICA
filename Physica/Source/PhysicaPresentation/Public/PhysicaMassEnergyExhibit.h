@@ -131,6 +131,15 @@ public:
 	/** Everything the desktop panel and the VR console show, built from the current session. */
 	Physica::Presentation::FExhibitPanelModel GetPanelModel() const;
 
+	/** The last result in everyday words ("What this means"); empty without a result. */
+	TArray<FText> DescribeResultPlainly() const;
+
+	/** Sets an input from a value in its SI unit (kg for masses), converted to the unit it is shown in. */
+	bool SetInputSI(FName InputId, double ValueSI);
+
+	/** A guided-tour step done for the visitor ("Do it for me"): the mode, these SI inputs, then Run. */
+	bool DoLessonAction(FName ModeId, const TArray<TPair<FName, double>>& InputsSI);
+
 	/** Broadcast after every change to the session or the model; panels rebuild from GetPanelModel(). */
 	FSimpleMulticastDelegate& OnStateChanged() { return StateChanged; }
 

@@ -326,8 +326,30 @@ namespace Physica::Lessons
 		int32 Challenges = 0;
 		ForEachObject(Reader, Object, TEXT("steps"), 1, [&](const FJsonObject& Item, const FString& Path)
 		{
-			Reader.CheckKnownKeys(Item, Path, { TEXT("id"), TEXT("kind"), TEXT("narration"), TEXT("action"), TEXT("question") });
+			Reader.CheckKnownKeys(Item, Path, { TEXT("id"), TEXT("kind"), TEXT("narration"), TEXT("action"), TEXT("question"), TEXT("terms") });
 			FPhysicaLessonStep Step;
+			// Optional "words to know" for the step, each a glossary term.
+			const TArray<TSharedPtr<FJsonValue>>* Terms = nullptr;
+			if (Item.TryGetArrayField(TEXT("terms"), Terms))
+			{
+				for (const TSharedPtr<FJsonValue>& Term : *Terms)
+				{
+					// A JSON number would convert to a string, so require a real string.
+					FString TermId;
+					if (!Term.IsValid() || Term->Type != EJson::String || !Term->TryGetString(TermId) || TermId.IsEmpty())
+					{
+						Reader.Error(ChildPath(Path, TEXT("terms")), TEXT("must be an array of glossary term ids"));
+					}
+					else if (Glossary && !Glossary->Find(TermId))
+					{
+						Reader.Error(ChildPath(Path, TEXT("terms")), FString::Printf(TEXT("no glossary term \"%s\""), *TermId));
+					}
+					else
+					{
+						Step.TermIds.Add(TermId);
+					}
+				}
+			}
 			if (Reader.ReadLocalId(Item, Path, TEXT("id"), Step.Id)
 				&& OutLesson.Steps.ContainsByPredicate([&Step](const FPhysicaLessonStep& Other) { return Other.Id == Step.Id; }))
 			{
@@ -371,7 +393,7 @@ namespace Physica::Lessons
 				if (const TSharedPtr<FJsonObject> Action = Reader.ReadObject(Item, Path, TEXT("action"), true))
 				{
 					const FString ActionPath = ChildPath(Path, TEXT("action"));
-					Reader.CheckKnownKeys(*Action, ActionPath, { TEXT("type"), TEXT("mode") });
+					Reader.CheckKnownKeys(*Action, ActionPath, { TEXT("type"), TEXT("mode"), TEXT("inputs") });
 					FString Type, Mode;
 					if (Reader.ReadString(*Action, ActionPath, TEXT("type"), Type, true) && Type != TEXT("run_mode"))
 					{
@@ -383,6 +405,38 @@ namespace Physica::Lessons
 						if (Experiment && !Experiment->FindMode(Step.ActionModeId))
 						{
 							Reader.Error(ChildPath(ActionPath, TEXT("mode")), FString::Printf(TEXT("experiment %s has no mode \"%s\""), *Experiment->Id, *Mode));
+						}
+					}
+					// Optional: the values the step asks for, in SI units, each a real input of the mode and within its bounds.
+					const TSharedPtr<FJsonObject>* Inputs = nullptr;
+					if (Action->TryGetObjectField(TEXT("inputs"), Inputs))
+					{
+						const FPhysicaExperimentMode* ActionMode = Experiment ? Experiment->FindMode(Step.ActionModeId) : nullptr;
+						for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Inputs)->Values)
+						{
+							const FString InputPath = ChildPath(ChildPath(ActionPath, TEXT("inputs")), *Entry.Key);
+							double Value = 0.0;
+							if (!Entry.Value.IsValid() || !Entry.Value->TryGetNumber(Value) || !FMath::IsFinite(Value))
+							{
+								Reader.Error(InputPath, TEXT("must be a finite number (SI units)"));
+								continue;
+							}
+							if (ActionMode)
+							{
+								const FPhysicaExperimentInput* Spec = ActionMode->Inputs.FindByPredicate(
+									[&Entry](const FPhysicaExperimentInput& In) { return In.Id == FName(*Entry.Key); });
+								if (!Spec)
+								{
+									Reader.Error(InputPath, FString::Printf(TEXT("mode \"%s\" has no input \"%s\""), *Mode, *Entry.Key));
+									continue;
+								}
+								if ((Spec->bHasMin && Value < Spec->Min) || (Spec->bHasMax && Value > Spec->Max))
+								{
+									Reader.Error(InputPath, TEXT("is outside the input's allowed range"));
+									continue;
+								}
+							}
+							Step.ActionInputs.Add({ FName(*Entry.Key), Value });
 						}
 					}
 				}

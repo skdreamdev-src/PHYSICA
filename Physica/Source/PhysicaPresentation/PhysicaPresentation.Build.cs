@@ -12,8 +12,9 @@ public class PhysicaPresentation : ModuleRules
 		FPSemantics = FPSemanticsMode.Precise;
 		// Slate, SlateCore and UMG: the exhibit panel widget and the console screen that shows it.
 		// PhysicaInteraction: the console dials and buttons implement the shared interaction contract.
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "PhysicaCore", "PhysicaExperiments", "PhysicaInteraction" });
+		// PhysicaEducation: the guided tour panel shows the exhibit's lesson.
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "PhysicaCore", "PhysicaExperiments", "PhysicaInteraction", "PhysicaEducation" });
 		// Json and RHI: the dev-only Physica.Showcase capture command (manifest, adapter name).
-		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicaEducation", "Json", "RHI" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Json", "RHI" });
 	}
 }

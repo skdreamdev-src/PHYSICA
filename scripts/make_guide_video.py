@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Make the "how to use PHYSICA" video from a Physica.RecordGuide recording.
+"""Make a video guide from a Physica.RecordGuide recording ("controls" or "explainer").
 
 Usage: python -I scripts/make_guide_video.py <recording dir with frames/ and guide.json> <output dir>
 
-Writes to the output dir:
-  PHYSICA_How_To_Use.mp4   title cards + the recorded visit + a controls summary (H.264, 20 fps, no sound)
+Writes to the output dir, for the controls video (explainer: PHYSICA_E_mc2_Explained.*):
+  PHYSICA_How_To_Use.mp4   title cards + the recorded visit + a summary (H.264, 20 fps, no sound)
   PHYSICA_How_To_Use.jpg   poster image
   PHYSICA_How_To_Use.srt   the captions as subtitles (the video also shows them on screen)
 
@@ -132,6 +132,42 @@ CARDS_AFTER = [
 ]
 
 
+def explainer_title() -> Image.Image:
+    image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, WIDTH, 10), fill=FOCUS)
+    draw.text((110, 250), "E = mc\u00b2", font=font("Bold", 120), fill=FOCUS)
+    draw.text((110, 400), "explained in plain words", font=font("Bold", 64), fill=TEXT)
+    draw.text((110, 500), "With PHYSICA's guided tour. There is no sound: read the text on screen.", font=font("Regular", 36), fill=SECONDARY)
+    return image
+
+
+# The idea in one minute: only the lesson's own statements (LES-REL-001) and exact conversions
+# (c is exact; c squared = 8.988 x 10^16 m^2/s^2; 1 kWh = 3.6 x 10^6 J).
+EXPLAINER_BEFORE = [
+    (explainer_title, 4.0, "E = mc\u00b2 explained in plain words, with PHYSICA's guided tour. There is no sound."),
+    (lambda: card("The idea in one minute", [
+        "E = mc\u00b2 says how much energy a mass is equivalent to. E is energy, m is mass, c is the speed of light.",
+        "c is 299,792,458 metres every second, and the formula squares it: about 90 quadrillion. So even 1 gram of mass is equivalent to about 90 trillion joules, as much as 25 million kilowatt-hours of electricity.",
+        "But everyday things do not release that energy. A reaction releases energy only from the small amount by which the total mass goes down. The rest of the mass is still there.",
+    ]), 16.0, "E = mc\u00b2 says how much energy a mass is equivalent to. 1 gram is equivalent to about 90 trillion joules, but a reaction releases only the energy of the small mass it loses."),
+]
+
+EXPLAINER_AFTER = [
+    (lambda: card("Try it yourself", [
+        "1.  Open D:\\PHYSICA and double-click  Play PHYSICA.bat",
+        "2.  Click  Start the guided tour  on the left of the screen.",
+        "3.  Follow the steps. If a step is hard, click  Do it for me.",
+        "Under every result, \"What this means\" puts the number in everyday terms.",
+    ]), 9.0, "Try it yourself: double-click Play PHYSICA.bat, then click Start the guided tour."),
+]
+
+VIDEOS = {
+    "controls": ("PHYSICA_How_To_Use", CARDS_BEFORE, CARDS_AFTER, 5),
+    "explainer": ("PHYSICA_E_mc2_Explained", EXPLAINER_BEFORE, EXPLAINER_AFTER, 4),
+}
+
+
 def srt_time(seconds: float) -> str:
     ms = int(round(seconds * 1000))
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
@@ -146,6 +182,7 @@ def main() -> int:
     if not ffmpeg:
         raise SystemExit("ffmpeg not found on PATH")
     guide = json.loads((recording / "guide.json").read_text(encoding="utf-8"))
+    base, cards_before, cards_after, poster_step = VIDEOS[guide.get("video", "controls")]
     frames = sorted((recording / "frames").glob("frame_*.png"))
     if not frames or len(frames) != guide["frames_requested"]:
         raise SystemExit(f"expected {guide['frames_requested']} frames, found {len(frames)}")
@@ -171,7 +208,7 @@ def main() -> int:
             emit(make(), round(seconds * FPS))
             subtitles.append((start, count / FPS, caption))
 
-        for make, seconds, caption in CARDS_BEFORE:
+        for make, seconds, caption in cards_before:
             add_card(make, seconds, caption)
         visit_start = count / FPS
         for frame in frames:
@@ -183,18 +220,18 @@ def main() -> int:
         for index, step in enumerate(steps):
             end = steps[index + 1]["start_s"] if index + 1 < len(steps) else len(frames) / FPS
             subtitles.append((visit_start + step["start_s"], visit_start + end, step["caption"]))
-        for make, seconds, caption in CARDS_AFTER:
+        for make, seconds, caption in cards_after:
             add_card(make, seconds, caption)
         clock = count / FPS
 
-        video = out / "PHYSICA_How_To_Use.mp4"
+        video = out / f"{base}.mp4"
         subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(tmp / "%06d.png"),
                         "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-pix_fmt", "yuv420p",
                         "-movflags", "+faststart", str(video)], check=True)
 
-    poster = Image.open(frames[min(len(frames) - 1, int((steps[5]["start_s"] + 3.0) * FPS))]).convert("RGB")
-    poster.save(out / "PHYSICA_How_To_Use.jpg", quality=88)
-    with (out / "PHYSICA_How_To_Use.srt").open("w", encoding="utf-8") as handle:
+    poster = Image.open(frames[min(len(frames) - 1, int((steps[poster_step]["start_s"] + 5.0) * FPS))]).convert("RGB")
+    poster.save(out / f"{base}.jpg", quality=88)
+    with (out / f"{base}.srt").open("w", encoding="utf-8") as handle:
         for number, (start, end, text) in enumerate(subtitles, start=1):
             handle.write(f"{number}\n{srt_time(start)} --> {srt_time(end)}\n{text}\n\n")
     size = video.stat().st_size / 1e6
