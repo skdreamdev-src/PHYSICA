@@ -7,6 +7,6 @@ public class PhysicaInteraction : ModuleRules
 	public PhysicaInteraction(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "PhysicaCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "PhysicaCore" });
 	}
 }

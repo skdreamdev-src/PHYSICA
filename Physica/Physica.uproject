@@ -40,6 +40,16 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "PhysicaAudio",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "PhysicaXR",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "PhysicaTests",
 			"Type": "DeveloperTool",
 			"LoadingPhase": "Default"
