@@ -29,7 +29,7 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 | Unreal automation tests `Physica.*` (headless) | **43 / 43 passed, 0 warnings** | same run, `automation/index.json` |
 | Python register-validator tests | 29 / 29 passed | same run |
 | Handoff, register and ASCII-source checks | Pass | same run |
-| Game target (`Physica.exe`) | Pass at Phase 1. Not rebuilt since four modules were added; rebuild before relying on it. | `TestResults/build-20261130-131954` |
+| Game target (`Physica.exe`), all ten modules | Pass, 93 s, no warnings | `TestResults/build-20261130-172637` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
 | Public publishing | **Blocked**: push authentication (see "Blockers") | `Artifacts/Logs/publish.log` |
 
@@ -63,7 +63,7 @@ The Status column states exactly which part of each Definition of Done has evide
 
 | Row | State |
 |---|---|
-| A-001 Clean build | Pass (editor). Game target needs a rebuild after the Phase 2 modules. |
+| A-001 Clean build | Pass (editor and game target) |
 | A-004 Asset records | Pass. No third-party assets; PH-REL-001 is original. |
 | A-006 Fidelity, units, assumptions, tests | Data done; review record pending |
 | A-007 1 g reference | **Pass** |
