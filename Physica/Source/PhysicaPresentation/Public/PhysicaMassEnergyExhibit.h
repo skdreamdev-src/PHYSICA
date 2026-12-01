@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PhysicaExperimentSession.h"
+#include "PhysicaExhibitPanel.h"
 #include "PhysicaVisualization.h"
 #include "PhysicaMassEnergyExhibit.generated.h"
 
@@ -61,6 +62,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Physica|Exhibit")
 	void ResetExperiment();
 
+	/** Changes the unit an input is shown and typed in. Only the input's listed display units are accepted. */
+	UFUNCTION(BlueprintCallable, Category = "Physica|Exhibit")
+	bool SetDisplayUnit(FName InputId, EPhysicaUnit Unit);
+
+	/** Clamped to the experiment's allowed range; returns the value applied (0 without a session). */
+	UFUNCTION(BlueprintCallable, Category = "Physica|Exhibit")
+	int32 SetSignificantFigures(int32 Requested);
+
+	/** Everything the desktop panel and the VR console show, built from the current session. */
+	Physica::Presentation::FExhibitPanelModel GetPanelModel() const;
+
+	/** Broadcast after every change to the session or the model; panels rebuild from GetPanelModel(). */
+	FSimpleMulticastDelegate& OnStateChanged() { return StateChanged; }
+
 	UFUNCTION(BlueprintPure, Category = "Physica|Exhibit")
 	double GetBeamTiltDegrees() const { return BeamTiltDegrees; }
 
@@ -90,4 +105,5 @@ private:
 	TUniquePtr<FPhysicaExperimentSession> Session;
 	Physica::Visualization::FMassAccounting MassAccounting;
 	double BeamTiltDegrees = 0.0;
+	FSimpleMulticastDelegate StateChanged;
 };

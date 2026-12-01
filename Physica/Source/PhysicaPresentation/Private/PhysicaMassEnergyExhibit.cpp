@@ -134,6 +134,26 @@ void APhysicaMassEnergyExhibit::ResetExperiment()
 	UpdateVisualState();
 }
 
+bool APhysicaMassEnergyExhibit::SetDisplayUnit(FName InputId, EPhysicaUnit Unit)
+{
+	const bool bOk = Session.IsValid() && Session->SetDisplayUnit(InputId, Unit);
+	UpdateVisualState();
+	return bOk;
+}
+
+int32 APhysicaMassEnergyExhibit::SetSignificantFigures(int32 Requested)
+{
+	const int32 Applied = Session.IsValid() ? Session->SetSignificantFigures(Requested) : 0;
+	UpdateVisualState();
+	return Applied;
+}
+
+Physica::Presentation::FExhibitPanelModel APhysicaMassEnergyExhibit::GetPanelModel() const
+{
+	return Session.IsValid() ? Physica::Presentation::MakeExhibitPanelModel(*Session)
+		: Physica::Presentation::MakeUnavailablePanelModel(ExperimentId);
+}
+
 void APhysicaMassEnergyExhibit::UpdateVisualState()
 {
 	MassAccounting = Physica::Visualization::FMassAccounting();
@@ -158,4 +178,5 @@ void APhysicaMassEnergyExhibit::UpdateVisualState()
 		// Pitch about the pivot: positive lowers the -X (initial-mass) pan.
 		BeamMesh->SetRelativeRotation(FRotator(BeamTiltDegrees, 0.0, 0.0));
 	}
+	StateChanged.Broadcast();
 }

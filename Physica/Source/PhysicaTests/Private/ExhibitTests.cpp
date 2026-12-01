@@ -87,12 +87,26 @@ bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("run without a session fails"), Exhibit->Run());
 	TestEqual(TEXT("beam level without a session"), Exhibit->GetBeamTiltDegrees(), 0.0);
 
+	// Without a session the panel has nothing to press and says so.
+	using Physica::Presentation::EPanelStatus;
+	TestTrue(TEXT("panel unavailable without a session"), Exhibit->GetPanelModel().Status == EPanelStatus::Unavailable
+		&& !Exhibit->GetPanelModel().bCanRun);
+	TestFalse(TEXT("no unit change without a session"), Exhibit->SetDisplayUnit(APhysicaMassEnergyExhibit::InitialMassInputId, EPhysicaUnit::Kilogram));
+	TestEqual(TEXT("no significant figures without a session"), Exhibit->SetSignificantFigures(5), 0);
+
 	// An experiment without the reaction mode is refused.
 	AddExpectedError(TEXT("has no reaction_mass_defect mode"), EAutomationExpectedErrorFlags::Contains, 1);
 	TestFalse(TEXT("REL-002 refused"), Exhibit->StartExperiment(*Rel002));
 	TestFalse(TEXT("still no session"), Exhibit->HasSession());
 
+	int32 StateChanges = 0;
+	const FDelegateHandle Listener = Exhibit->OnStateChanged().AddLambda([&StateChanges]() { ++StateChanges; });
+	ON_SCOPE_EXIT { Exhibit->OnStateChanged().Remove(Listener); };
+
 	TestTrue(TEXT("REL-001 accepted"), Exhibit->StartExperiment(*Rel001));
+	TestEqual(TEXT("start notifies the panel"), StateChanges, 1);
+	TestTrue(TEXT("panel ready after start"), Exhibit->GetPanelModel().Status == EPanelStatus::Ready && Exhibit->GetPanelModel().bCanRun);
+	TestEqual(TEXT("panel title"), Exhibit->GetPanelModel().Title.ToString(), Rel001->Title);
 
 	// Rest energy: a single mass, nothing to compare; the beam stays level after a run.
 	TestTrue(TEXT("rest energy mode"), Exhibit->SelectMode(TEXT("rest_energy")));
@@ -104,8 +118,21 @@ bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("level before running"), Exhibit->GetBeamTiltDegrees(), 0.0);
 	TestTrue(TEXT("initial 1 g"), Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::InitialMassInputId, 1.0));
 	TestTrue(TEXT("final 0.5 g"), Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::FinalMassInputId, 0.5));
+	const int32 ChangesBeforeRun = StateChanges;
 	TestTrue(TEXT("reaction runs"), Exhibit->Run());
+	TestEqual(TEXT("run notifies the panel"), StateChanges, ChangesBeforeRun + 1);
+	TestTrue(TEXT("panel shows the result"), Exhibit->GetPanelModel().Status == EPanelStatus::Succeeded
+		&& Exhibit->GetPanelModel().Outputs.Num() == 3);
 	TestTrue(TEXT("tilt is half of maximum"), FMath::IsNearlyEqual(Exhibit->GetBeamTiltDegrees(), 0.5 * Exhibit->MaxBeamTiltDegrees, 1e-9));
+
+	// Display settings change the text only: the result and the beam stay.
+	TestTrue(TEXT("show initial mass in mg"), Exhibit->SetDisplayUnit(APhysicaMassEnergyExhibit::InitialMassInputId, EPhysicaUnit::Milligram));
+	TestFalse(TEXT("energy unit refused for a mass"), Exhibit->SetDisplayUnit(APhysicaMassEnergyExhibit::InitialMassInputId, EPhysicaUnit::Joule));
+	TestEqual(TEXT("significant figures clamped"), Exhibit->SetSignificantFigures(1), Rel001->DisplaySignificantFigures.Min);
+	TestTrue(TEXT("result kept after display changes"), Exhibit->GetPanelModel().Status == EPanelStatus::Succeeded);
+	TestTrue(TEXT("tilt unchanged by display changes"), FMath::IsNearlyEqual(Exhibit->GetBeamTiltDegrees(), 0.5 * Exhibit->MaxBeamTiltDegrees, 1e-9));
+	TestTrue(TEXT("initial mass shown as 1000 mg"), Exhibit->GetPanelModel().Inputs.Num() == 2
+		&& FMath::IsNearlyEqual(Exhibit->GetPanelModel().Inputs[0].DisplayValue, 1000.0, 1e-9));
 	TestTrue(TEXT("mass accounting shown"), Exhibit->GetMassAccounting().bValid);
 	TestTrue(TEXT("beam component rotated to the tilt"), FMath::IsNearlyEqual(
 		Exhibit->GetBeamMesh()->GetRelativeRotation().Pitch, Exhibit->GetBeamTiltDegrees(), 1e-3));

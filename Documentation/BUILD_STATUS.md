@@ -25,13 +25,13 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 
 | Check | Result | Evidence |
 |---|---|---|
-| Editor build | Pass, no warnings | `TestResults/test-20261201-013608` |
-| Unreal automation tests `Physica.*` (headless) | **66 / 66 passed, 0 warnings** | same run, `automation/index.json` |
+| Editor build | Pass, no warnings | `TestResults/test-20261201-040247` |
+| Unreal automation tests `Physica.*` (headless) | **67 / 67 passed, 0 warnings** | same run, `automation/index.json` |
 | Data-driven experiment tests (inside `DataDrivenTestsPass`) | 49 / 49 across 9 experiments | same run |
 | Python tests (register validator, publish redaction) | 36 / 36 passed | `python -m unittest discover -s scripts/tests -t scripts`, 2026-12-01 |
 | Handoff, register and ASCII-source checks | Pass | same run |
-| Game target (`Physica.exe`), all ten modules | Pass, 77 s incremental, no warnings | `TestResults/build-20261201-013442` |
-| Game target, **Shipping** | Pass, 88 s, no warnings. The content catalog applies the release gate; the test module is excluded. Not packaged, not run (SM6 needs a GPU). | `TestResults/build-20261201-013346` |
+| Game target (`Physica.exe`), all ten modules | Pass, 48 s incremental, no warnings | `TestResults/build-20261201-040345` |
+| Game target, **Shipping** | Pass, 25 s incremental, no warnings. The content catalog applies the release gate; the test module is excluded. Not packaged, not run (SM6 needs a GPU). | `TestResults/build-20261201-040433` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
 | PH-REL-001 Unreal import (headless) | Pass: 3 meshes match Blender (size, pivot, triangles, materials, collision, sockets) | `TestResults/import-20261201-012806`; test `Physica.Assets.REL001.ImportMatchesBlenderReport` |
 | Public publishing | **Working** since 2026-12-01: all branches pushed; a fresh clone matched both heads and passed the LFS check. The exporter now refuses to publish if any committed text file contains a redaction target. | `Artifacts/Logs/publish.log`; D-015 |
@@ -56,7 +56,7 @@ The Status column states exactly which part of each Definition of Done has evide
 | P2-001, P2-002 | Atrium blockout and art | Not started | Needs D-006 |
 | P2-003 | Hero exhibit model | **Blockout v0.2, imported** | Scripted model and previews. The import is scripted and checked by a test against Blender's numbers: three meshes, with the carousel and beam on sockets. Missing: final modelling, textures, LODs, and a visual check in Unreal (needs D-006). |
 | P2-004 | Mass-energy calculator | Code and tests done; science review pending | Phase 1 |
-| P2-005 | Exhibit controls | **Session logic and exhibit actor done** | `FPhysicaExperimentSession` tests. `APhysicaMassEnergyExhibit` exposes mode, input, run and reset to Blueprints, and is tested in a world. Content comes from `UPhysicaContentSubsystem`. Missing: desktop panel and VR console UI. |
+| P2-005 | Exhibit controls | **Logic, actor and panel model done; no widgets** | `FPhysicaExperimentSession` tests. `APhysicaMassEnergyExhibit` exposes mode, input, unit, significant figures, run and reset to Blueprints, and is tested in a world. `MakeExhibitPanelModel` (`PhysicaExhibitPanel.h`) is the one model the desktop panel and the VR console both draw: mode choices with fidelity labels, input rows (value, unit choices, bounds in the display unit, problem message), Run/Reset state, a status line, result rows and the substituted equation (`Physica.Presentation.Exhibit.PanelModel`). Missing: the UMG widgets that draw it, and checking them on a display and in VR (D-006). |
 | P2-006 | Result visualization | **Data mappings done; beam tilt drives the model** | Tested mappings: proportional scale, mass accounting, graph and beam tilt. The beam tilt is review item REL-001-V01. Missing: energy arc, carousel motion, rendering and Niagara. |
 | P2-007 | Guided lesson | **Draft 0.1.0** | LES-REL-001 and glossary validated; runner walkthrough tested. Missing: physics and editorial review. |
 | P2-008 – P2-010 | Audio, VFX, slice QA | Not started | Need D-006, D-009, D-010 |
