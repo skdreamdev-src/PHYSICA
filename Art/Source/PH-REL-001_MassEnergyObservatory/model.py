@@ -203,15 +203,19 @@ for i in range(6):
 
 # Balance beam: separate object pivoting at the column top (tilt shows initial vs final mass).
 beam = box("GEO_BalanceBeam", (1.3, 0.06, 0.05), (0, 0, 1.22), M_TITANIUM, bevel=0.006)
+# Each pan hangs from a hook under the beam end. The pans are separate objects, not children of
+# the beam: on a real balance they hang straight down whatever the beam angle, so in Unreal they
+# follow the hook's position but never its rotation (visual review 2026-12-01, D-017).
+PAN_HOOK_Z = 1.21
 for side, x in (("L", -0.6), ("R", 0.6)):
-    parts = [
-        cylinder(f"DETAIL_PanHanger_{side}", 0.006, 0.26, (x, 0, 1.08), M_TITANIUM, vertices=12, collection="DETAIL", bevel=0.0),
-        cylinder(f"GEO_BalancePan_{side}", 0.16, 0.025, (x, 0, 0.94), M_TITANIUM, vertices=48),
-        cylinder(f"GEO_Counterweight_{side}", 0.05, 0.09, (x * 1.08, 0, 1.22), M_GRAPHITE, vertices=32, rotation=(0, math.radians(90), 0)),
-    ]
-    for part in parts:
-        part.parent = beam
-        part.matrix_parent_inverse = beam.matrix_world.inverted()
+    counterweight = cylinder(f"GEO_Counterweight_{side}", 0.05, 0.09, (x * 1.08, 0, 1.22), M_GRAPHITE, vertices=32,
+                             rotation=(0, math.radians(90), 0))
+    counterweight.parent = beam
+    counterweight.matrix_parent_inverse = beam.matrix_world.inverted()
+    pan = cylinder(f"GEO_BalancePan_{side}", 0.16, 0.025, (x, 0, 0.94), M_TITANIUM, vertices=48)
+    hanger = cylinder(f"DETAIL_PanHanger_{side}", 0.006, 0.26, (x, 0, 1.08), M_TITANIUM, vertices=12, collection="DETAIL", bevel=0.0)
+    hanger.parent = pan
+    hanger.matrix_parent_inverse = pan.matrix_world.inverted()
 
 # Capsule chamber: transparent protective enclosure over the sample, with metal end caps.
 cylinder("GEO_ChamberBaseCap", 0.34, 0.05, (0, 0, 1.30), M_GRAPHITE, vertices=64)
@@ -326,13 +330,21 @@ scene.view_settings.view_transform = "AgX"
 
 # ---------------------------------------------------------------- moving parts and sockets
 
-# The carousel and the balance beam move in Unreal, so each is exported as its own mesh with
-# its pivot at the origin. The base mesh carries a SOCKET_ empty at each pivot; Unreal's FBX
-# importer turns these into static mesh sockets the exhibit attaches the moving parts to.
+# The carousel, the balance beam and the pans move in Unreal, so each is exported as its own mesh
+# with its pivot at the origin. The base mesh carries a SOCKET_ empty at each pivot; Unreal's FBX
+# importer turns these into static mesh sockets the exhibit places the moving parts at.
+# export name: (root object, socket name, pivot). The two pans are identical, so one mesh serves
+# both; the right pan is not exported but still has its own hook socket.
 MOVING_PARTS = {
-    "SM_REL001_SampleCarousel": ("GEO_SampleCarousel", "Carousel"),
-    "SM_REL001_BalanceBeam": ("GEO_BalanceBeam", "BalancePivot"),
+    "SM_REL001_SampleCarousel": ("GEO_SampleCarousel", "Carousel", bpy.data.objects["GEO_SampleCarousel"].location.copy()),
+    "SM_REL001_BalanceBeam": ("GEO_BalanceBeam", "BalancePivot", bpy.data.objects["GEO_BalanceBeam"].location.copy()),
+    "SM_REL001_BalancePan": ("GEO_BalancePan_L", "PanHook_L", Vector((-0.6, 0, PAN_HOOK_Z))),
 }
+EXTRA_SOCKETS = {"PanHook_R": ("GEO_BalancePan_R", Vector((0.6, 0, PAN_HOOK_Z)))}
+# Fixed points: the centre of the console screen's top face, 1 mm above it, where Unreal shows the
+# exhibit panel. The screen is tilted by panel_tilt towards the visitor; Unreal uses that angle too.
+SCREEN_NORMAL = Vector((0, -math.sin(panel_tilt), math.cos(panel_tilt)))
+STATIC_SOCKETS = {"ConsoleScreen": Vector((-0.28, CONSOLE_Y + 0.05, 0.925)) + SCREEN_NORMAL * (0.006 + 0.001)}
 
 
 def family(root_name):
@@ -341,11 +353,12 @@ def family(root_name):
 
 
 sockets = []
-for _, (root_name, socket_name) in MOVING_PARTS.items():
+for socket_name, location in ([(n, pivot) for _, n, pivot in MOVING_PARTS.values()]
+                              + [(n, loc) for n, (_, loc) in EXTRA_SOCKETS.items()] + list(STATIC_SOCKETS.items())):
     socket = bpy.data.objects.new(f"SOCKET_{socket_name}", None)
     socket.empty_display_type = "ARROWS"
     socket.empty_display_size = 0.15
-    socket.location = bpy.data.objects[root_name].location.copy()
+    socket.location = location
     link(socket, "COLLISION")
     sockets.append(socket)
 
@@ -409,11 +422,15 @@ def export_report(objects, pivot):
             "collision_proxies": sum(1 for o in objects if o.name.startswith("UCX_"))}
 
 
-moving_names = {o.name for root_name, _ in MOVING_PARTS.values() for o in family(root_name)}
+moving_roots = [root_name for root_name, _, _ in MOVING_PARTS.values()] + [root for root, _ in EXTRA_SOCKETS.values()]
+moving_names = {o.name for root_name in moving_roots for o in family(root_name)}
 base_objects = [o for o in scene.objects if o.type == "MESH" and o.name not in moving_names]
 report["exports"] = {ASSET: export_report(base_objects, Vector((0, 0, 0)))}
-for export_name, (root_name, _) in MOVING_PARTS.items():
-    report["exports"][export_name] = export_report(family(root_name), bpy.data.objects[root_name].location.copy())
+for export_name, (root_name, _, pivot) in MOVING_PARTS.items():
+    report["exports"][export_name] = export_report(family(root_name), pivot)
+# How many times Unreal places each mesh: the pan mesh serves both pans.
+for export_name, entry in report["exports"].items():
+    entry["instances"] = 2 if export_name == "SM_REL001_BalancePan" else 1
 report["sockets"] = {s.name[len("SOCKET_"):]: [round(v, 4) for v in s.location] for s in sockets}
 
 # ---------------------------------------------------------------- save, export, render
@@ -437,13 +454,13 @@ def export_fbx(name, objects):
 
 
 export_fbx(ASSET, base_objects + sockets)
-for export_name, (root_name, _) in MOVING_PARTS.items():
+for export_name, (root_name, _, pivot) in MOVING_PARTS.items():
     root = bpy.data.objects[root_name]
-    pivot = root.location.copy()
-    root.location = (0, 0, 0)  # children follow their parent
+    original = root.location.copy()
+    root.location = original - pivot  # pivot to the origin; children follow their parent
     bpy.context.view_layer.update()
     export_fbx(export_name, family(root_name))
-    root.location = pivot
+    root.location = original
     bpy.context.view_layer.update()
 
 export_objects = [o for o in scene.objects if o.type == "MESH"]

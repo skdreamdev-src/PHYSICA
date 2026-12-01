@@ -12,7 +12,7 @@ public class PhysicaTests : ModuleRules
 		// differ from tested ones (Documentation/TECHNICAL_DECISIONS.md).
 		FPSemantics = FPSemanticsMode.Precise;
 		PrivateDependencyModuleNames.AddRange(new string[] {
-			"Core", "CoreUObject", "Engine", "Json",
+			"Core", "CoreUObject", "Engine", "Json", "UMG",
 			"PhysicaCore", "PhysicaPhysics", "PhysicaExperiments", "PhysicaInteraction", "PhysicaPresentation", "PhysicaEducation", "PhysicaAudio", "PhysicaXR" });
 	}
 }

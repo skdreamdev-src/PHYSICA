@@ -23,6 +23,8 @@
 
 **Summary:** The software toolchain is complete and works. The hardware is not suitable for most of the vertical slice. This machine can carry the work that does not need a real GPU, speakers or a headset: the C++ science core, tests, data validation, scripted Blender modelling, build automation and documentation. Everything visual, audible or VR-related needs different hardware (see `DECISIONS.md` D-006).
 
+**Update 2026-12-01 (D-017):** the owner chose not to provide hardware. Visual work now proceeds by rendering the real engine on this GPU in game mode (shader model 5, D3D11), with simulated headset views. This works: a set of 6 shots takes about 4 minutes. Audio, headset comfort and performance remain unverifiable here (`VISUAL_REVIEW.md`).
+
 ---
 
 ## 2. Hardware

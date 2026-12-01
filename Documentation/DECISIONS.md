@@ -256,3 +256,24 @@ Code for the desktop and XR adapters can be written and compiled early, but it w
 - Each world document lists further experiments that are not started.
 
 **Owner action:** confirm this exception, or ask for the files to be removed until the slice passes.
+
+### D-017 Visual review without development hardware. Status: **Approved** (owner instruction, 2026-12-01)
+
+**Owner instruction:** no hardware will be provided; "simulate it visually". This answers D-006 for now: development continues on this PC (Intel UHD 630, Remote Desktop, no headset).
+
+**Method:**
+- The dev-only console command `Physica.Showcase` (compiled out of Shipping) places the exhibit in the engine's lit template level, drives the real experiment session through its states and saves a screenshot per camera shot. `manifest.json` records what the exhibit and its panel model showed at each shot (mode, inputs, results, beam tilt).
+- `scripts/Capture-Showcase.ps1` runs it in game mode and copies the results to `TestResults/visual-<timestamp>/`.
+- **Desktop set:** 1600x900, first-person views from a standing eye height of 170 cm, plus an overview.
+- **Simulated headset set:** each eye rendered separately (1024x1024, 100-degree horizontal field of view, eyes 64 mm apart), at standing (165 cm) and seated (120 cm) eye heights.
+- **Rendering:** by default this PC's GPU at shader model 5 (D3D11). Microsoft's software Direct3D 12 renderer (WARP, `-Rhi warp`) is available for features the GPU lacks.
+
+**What this can check:** composition, scale, sightlines (standing and seated), whether parts are hidden or intersecting, which way the beam moves and whether a given difference is visible, and the panel text against the numbers.
+
+**What it cannot check, so these acceptance rows stay open:**
+- Comfort, presence and the sense of scale inside a headset; lens distortion; head and hand motion; controller reach in practice.
+- Frame rate and frame pacing. Numbers from this PC say nothing about target devices.
+- Final lighting and materials. Shader model 5 has no Nanite or virtual shadow maps, and colours viewed over Remote Desktop are not reliable.
+- Audio of any kind.
+
+**Consequence:** visual work can now be reviewed from screenshots (CLAUDE.md §1.3: "inspected" means these images were looked at, and the review says so). A release still needs at least one run on target-class hardware and a headset before the VR rows of the acceptance matrix can pass.

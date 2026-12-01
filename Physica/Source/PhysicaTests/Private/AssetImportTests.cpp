@@ -131,13 +131,16 @@ bool FPhysicaRel001ImportTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// The base, the sample carousel and the balance beam.
-	TestEqual(TEXT("three exported meshes"), (*Exports)->Values.Num(), 3);
+	// The base, the sample carousel, the balance beam and the pan (used for both pans).
+	TestEqual(TEXT("four exported meshes"), (*Exports)->Values.Num(), 4);
 	int32 TotalTriangles = 0;
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Export : (*Exports)->Values)
 	{
 		CheckImportedMesh(*this, Folder, Export.Key, *Export.Value->AsObject());
-		TotalTriangles += static_cast<int32>(Export.Value->AsObject()->GetNumberField(TEXT("render_tris")));
+		// A mesh placed more than once (the two pans share one) counts once per placement.
+		int32 Instances = 1;
+		Export.Value->AsObject()->TryGetNumberField(TEXT("instances"), Instances);
+		TotalTriangles += Instances * static_cast<int32>(Export.Value->AsObject()->GetNumberField(TEXT("render_tris")));
 	}
 	const TSharedPtr<FJsonObject>* Totals = nullptr;
 	if (Report->TryGetObjectField(TEXT("totals"), Totals))
@@ -158,11 +161,13 @@ bool FPhysicaRel001ImportTest::RunTest(const FString& Parameters)
 			{
 				continue;
 			}
+			// Blender +Y is Unreal -Y (the same mirror as the bounds check above). The report rounds
+			// to 0.1 mm, hence the 0.05 cm tolerance.
 			const TArray<TSharedPtr<FJsonValue>>& LocationM = Expected.Value->AsArray();
 			const FVector ExpectedCm = LocationM.Num() == 3
-				? FVector(LocationM[0]->AsNumber(), LocationM[1]->AsNumber(), LocationM[2]->AsNumber()) * 100.0
+				? FVector(LocationM[0]->AsNumber(), -LocationM[1]->AsNumber(), LocationM[2]->AsNumber()) * 100.0
 				: FVector(NAN);
-			TestTrue(FString::Printf(TEXT("socket %s at %s cm, Blender pivot %s cm"), *Expected.Key, *Socket->RelativeLocation.ToString(), *ExpectedCm.ToString()),
+			TestTrue(FString::Printf(TEXT("socket %s at %s cm, Blender pivot mirrored %s cm"), *Expected.Key, *Socket->RelativeLocation.ToString(), *ExpectedCm.ToString()),
 				Socket->RelativeLocation.Equals(ExpectedCm, 0.05));
 			// Socket rotation is not checked: the Blender pivots are unrotated, but the legacy FBX
 			// importer gives every socket a 180-degree flip (P=0 Y=180 R=180), whatever the export

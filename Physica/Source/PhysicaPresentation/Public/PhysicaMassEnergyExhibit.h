@@ -7,7 +7,10 @@
 #include "PhysicaVisualization.h"
 #include "PhysicaMassEnergyExhibit.generated.h"
 
+class SPhysicaExhibitPanel;
+class UStaticMesh;
 class UStaticMeshComponent;
+class UWidgetComponent;
 
 /**
  * The E=mc2 Mass-Energy Observatory (REL-001) as a placeable exhibit: the PH-REL-001 hero
@@ -36,6 +39,20 @@ public:
 	/** Experiment loaded from the content catalog at BeginPlay. */
 	UPROPERTY(EditAnywhere, Category = "Physica|Exhibit")
 	FString ExperimentId = TEXT("REL-001");
+
+	/** The PH-REL-001 meshes (Content/Art/Exhibits/REL001), loaded on construction. */
+	UPROPERTY(EditDefaultsOnly, Category = "Physica|Exhibit|Art")
+	TSoftObjectPtr<UStaticMesh> BaseMeshAsset;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Physica|Exhibit|Art")
+	TSoftObjectPtr<UStaticMesh> CarouselMeshAsset;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Physica|Exhibit|Art")
+	TSoftObjectPtr<UStaticMesh> BeamMeshAsset;
+
+	/** One mesh for both pans. */
+	UPROPERTY(EditDefaultsOnly, Category = "Physica|Exhibit|Art")
+	TSoftObjectPtr<UStaticMesh> PanMeshAsset;
 
 	/** Beam tilt at a 100% relative mass difference. */
 	UPROPERTY(EditAnywhere, Category = "Physica|Exhibit", meta = (ClampMin = "0", ClampMax = "30"))
@@ -84,13 +101,22 @@ public:
 	UStaticMeshComponent* GetBaseMesh() const { return BaseMesh; }
 	UStaticMeshComponent* GetCarouselMesh() const { return CarouselMesh; }
 	UStaticMeshComponent* GetBeamMesh() const { return BeamMesh; }
+	/** Left pan: the initial mass (-X, the visitor's left). */
+	UStaticMeshComponent* GetInitialPanMesh() const { return InitialPanMesh; }
+	/** Right pan: the final mass (+X). */
+	UStaticMeshComponent* GetFinalPanMesh() const { return FinalPanMesh; }
+	/** The console screen, showing the exhibit panel in the world (the VR console, and desktop up close). */
+	UWidgetComponent* GetConsoleScreen() const { return ConsoleScreen; }
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 
 private:
+	void LoadMeshes();
 	void PlaceMovingParts();
+	void PlacePans();
 	void UpdateVisualState();
 
 	UPROPERTY(VisibleAnywhere, Category = "Physica|Exhibit")
@@ -101,6 +127,23 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Physica|Exhibit")
 	TObjectPtr<UStaticMeshComponent> BeamMesh;
+
+	/** The pans hang from hooks at the beam ends: they follow the hooks but stay upright, as on a real balance. */
+	UPROPERTY(VisibleAnywhere, Category = "Physica|Exhibit")
+	TObjectPtr<UStaticMeshComponent> InitialPanMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Physica|Exhibit")
+	TObjectPtr<UStaticMeshComponent> FinalPanMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Physica|Exhibit")
+	TObjectPtr<UWidgetComponent> ConsoleScreen;
+
+	/** The Slate panel on the console screen (created at BeginPlay when Slate is running). */
+	TSharedPtr<SPhysicaExhibitPanel> ConsolePanel;
+
+	/** Hook positions relative to the beam pivot with the beam level (from the base mesh sockets). */
+	FVector InitialHookOffset = FVector(-60.0, 0.0, -1.0);
+	FVector FinalHookOffset = FVector(60.0, 0.0, -1.0);
 
 	TUniquePtr<FPhysicaExperimentSession> Session;
 	Physica::Visualization::FMassAccounting MassAccounting;

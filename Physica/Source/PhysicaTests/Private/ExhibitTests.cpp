@@ -3,6 +3,7 @@
 #include "PhysicaMassEnergyExhibit.h"
 #include "PhysicaVisualization.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Misc/ScopeExit.h"
@@ -81,6 +82,24 @@ bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("moving parts upright"), Exhibit->GetCarouselMesh()->GetRelativeRotation().IsNearlyZero(1e-3)
 		&& Exhibit->GetBeamMesh()->GetRelativeRotation().IsNearlyZero(1e-3));
 	TestTrue(TEXT("beam can move"), Exhibit->GetBeamMesh()->Mobility == EComponentMobility::Movable);
+	TestTrue(TEXT("both pans use the pan mesh"), Exhibit->GetInitialPanMesh()->GetStaticMesh().Get() != nullptr
+		&& Exhibit->GetInitialPanMesh()->GetStaticMesh() == Exhibit->GetFinalPanMesh()->GetStaticMesh());
+	TestTrue(TEXT("initial pan at its hook (-60, 0, 121)"), Exhibit->GetInitialPanMesh()->GetRelativeLocation().Equals(FVector(-60, 0, 121), 0.05));
+	TestTrue(TEXT("final pan at its hook (60, 0, 121)"), Exhibit->GetFinalPanMesh()->GetRelativeLocation().Equals(FVector(60, 0, 121), 0.05));
+	// The console screen shows the panel on the screen face, facing the visitor (+Y) up the 20-degree slope.
+	if (const UWidgetComponent* Screen = Exhibit->GetConsoleScreen())
+	{
+		const double Tilt = FMath::DegreesToRadians(20.0);
+		TestTrue(TEXT("console screen on the screen face"), Screen->GetRelativeLocation().Equals(FVector(-28.0, 270.24, 93.16), 0.05));
+		TestTrue(TEXT("console screen faces the visitor"), Screen->GetForwardVector().Equals(FVector(0.0, FMath::Sin(Tilt), FMath::Cos(Tilt)), 1e-4));
+		TestTrue(TEXT("console screen is 56 x 26 cm"), (Screen->GetDrawSize() * Screen->GetRelativeScale3D().Y).Equals(FVector2D(56.0, 26.0), 1e-3));
+	}
+	else
+	{
+		AddError(TEXT("no console screen"));
+	}
+	TestTrue(TEXT("pans are not children of the beam"), Exhibit->GetInitialPanMesh()->GetAttachParent() == Exhibit->GetBaseMesh()
+		&& Exhibit->GetFinalPanMesh()->GetAttachParent() == Exhibit->GetBaseMesh());
 
 	// No session in a world without a game instance; nothing moves.
 	TestFalse(TEXT("no session before start"), Exhibit->HasSession());
@@ -142,6 +161,15 @@ bool FPhysicaMassEnergyExhibitTest::RunTest(const FString& Parameters)
 	const double PivotZ = BeamToWorld.GetLocation().Z;
 	TestTrue(TEXT("initial-mass end lower than the pivot"), BeamToWorld.TransformPosition(FVector(-60, 0, 0)).Z < PivotZ - 1.0);
 	TestTrue(TEXT("final-mass end higher than the pivot"), BeamToWorld.TransformPosition(FVector(60, 0, 0)).Z > PivotZ + 1.0);
+
+	// The pans hang from the beam ends but stay upright, as on a real balance (visual review, D-017).
+	const UStaticMeshComponent* InitialPan = Exhibit->GetInitialPanMesh();
+	const UStaticMeshComponent* FinalPan = Exhibit->GetFinalPanMesh();
+	TestTrue(TEXT("pans stay upright while the beam tilts"), InitialPan->GetComponentRotation().IsNearlyZero(1e-3)
+		&& FinalPan->GetComponentRotation().IsNearlyZero(1e-3));
+	TestTrue(TEXT("initial pan follows its hook"), InitialPan->GetComponentLocation().Equals(BeamToWorld.TransformPosition(FVector(-60, 0, -1)), 0.05));
+	TestTrue(TEXT("final pan follows its hook"), FinalPan->GetComponentLocation().Equals(BeamToWorld.TransformPosition(FVector(60, 0, -1)), 0.05));
+	TestTrue(TEXT("initial pan lower than final pan"), InitialPan->GetComponentLocation().Z < FinalPan->GetComponentLocation().Z - 1.0);
 
 	// Changing an input clears the result, so the beam returns to level until the next run.
 	TestTrue(TEXT("edit final mass"), Exhibit->SetInputFromDisplay(APhysicaMassEnergyExhibit::FinalMassInputId, 0.75));

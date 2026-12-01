@@ -10,7 +10,9 @@ public class PhysicaPresentation : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		// Visual mappings must reproduce computed data exactly (Documentation/TECHNICAL_DECISIONS.md).
 		FPSemantics = FPSemanticsMode.Precise;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "PhysicaCore", "PhysicaExperiments" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicaEducation" });
+		// Slate, SlateCore and UMG: the exhibit panel widget and the console screen that shows it.
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "PhysicaCore", "PhysicaExperiments" });
+		// Json and RHI: the dev-only Physica.Showcase capture command (manifest, adapter name).
+		PrivateDependencyModuleNames.AddRange(new string[] { "PhysicaEducation", "Json", "RHI" });
 	}
 }

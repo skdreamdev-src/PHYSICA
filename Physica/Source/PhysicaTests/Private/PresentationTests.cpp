@@ -38,6 +38,21 @@ bool FPhysicaContrastTest::RunTest(const FString& Parameters)
 		}
 	}
 
+	// Exhibit panel buttons (SPhysicaExhibitPanel): a selected label is Background text on a Focus
+	// fill; an unselected button is TextPrimary on SurfaceRaised with a TextSecondary outline that
+	// must stand out from the panel's Surface (non-text contrast, 3:1).
+	for (const bool bHighContrast : { false, true })
+	{
+		const double Minimum = bHighContrast ? Tokens::MinTextContrastHighContrastMode : Tokens::MinTextContrast;
+		auto Ratio = [bHighContrast](EPhysicaColorRole A, EPhysicaColorRole B)
+		{
+			return Tokens::ContrastRatio(Tokens::GetColor(A, bHighContrast), Tokens::GetColor(B, bHighContrast));
+		};
+		TestTrue(TEXT("selected button label on the focus fill"), Ratio(EPhysicaColorRole::Background, EPhysicaColorRole::Focus) >= Minimum);
+		TestTrue(TEXT("button label on its fill"), Ratio(EPhysicaColorRole::TextPrimary, EPhysicaColorRole::SurfaceRaised) >= Minimum);
+		TestTrue(TEXT("button outline against the panel"), Ratio(EPhysicaColorRole::TextSecondary, EPhysicaColorRole::Surface) >= Tokens::MinComponentContrast);
+	}
+
 	TSet<uint32> Seen;
 	for (int32 Index = 0; Index < static_cast<int32>(EPhysicaAccent::Count); ++Index)
 	{

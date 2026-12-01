@@ -6,7 +6,7 @@
 - Phase 1 is merged into `master` (merge commit `976bad3`).
 - Phase 2 work is on `phase2/headless-slice`, not merged; it awaits owner review.
 
-**Overall:** the engine-side logic of the E=mc² slice exists and is tested. One signature experiment per world now also has tested calculations and draft data (D-016, proposed). The slice logic covers calculation, exhibit session, lesson, captions, audio buses, interaction, comfort, UI tokens and visual mappings. The hero model blockout is imported into Unreal. Its import is checked against Blender. An exhibit actor assembles it and tilts its balance beam from the experiment result. A content catalog now loads all science data at startup and applies the release gate in Shipping. **Nothing has been seen in a running level, heard, or tried on a headset.** The development hardware decision (D-006) still blocks that.
+**Overall:** the engine-side logic of the E=mc² slice exists and is tested. One signature experiment per world now also has tested calculations and draft data (D-016, proposed). The slice logic covers calculation, exhibit session, lesson, captions, audio buses, interaction, comfort, UI tokens and visual mappings. The hero model blockout is imported into Unreal. Its import is checked against Blender. An exhibit actor assembles it and tilts its balance beam from the experiment result. A content catalog now loads all science data at startup and applies the release gate in Shipping. The exhibit panel exists as a widget: a desktop overlay and the console screen in the world, both drawn from one model. **The exhibit has now been seen running:** the owner chose no hardware and simulated visual review (D-017), so the real engine renders it on this PC, including simulated headset views (`VISUAL_REVIEW.md`). Nothing has been heard or tried on a real headset; comfort, frame rate and final lighting still need hardware.
 
 ---
 
@@ -25,16 +25,17 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 
 | Check | Result | Evidence |
 |---|---|---|
-| Editor build | Pass, no warnings | `TestResults/test-20261201-040247` |
+| Editor build | Pass, no warnings | `TestResults/test-20261201-050422` |
 | Unreal automation tests `Physica.*` (headless) | **67 / 67 passed, 0 warnings** | same run, `automation/index.json` |
 | Data-driven experiment tests (inside `DataDrivenTestsPass`) | 49 / 49 across 9 experiments | same run |
 | Python tests (register validator, publish redaction) | 36 / 36 passed | `python -m unittest discover -s scripts/tests -t scripts`, 2026-12-01 |
 | Handoff, register and ASCII-source checks | Pass | same run |
-| Game target (`Physica.exe`), all ten modules | Pass, 48 s incremental, no warnings | `TestResults/build-20261201-040345` |
-| Game target, **Shipping** | Pass, 25 s incremental, no warnings. The content catalog applies the release gate; the test module is excluded. Not packaged, not run (SM6 needs a GPU). | `TestResults/build-20261201-040433` |
+| Game target (`Physica.exe`), all ten modules | Pass, 112 s incremental, no warnings | `TestResults/build-20261201-045858` |
+| Game target, **Shipping** | Pass, 49 s incremental, no warnings. `Physica.Showcase` is compiled out. The content catalog applies the release gate; the test module is excluded. Not packaged, not run (SM6 needs a GPU). | `TestResults/build-20261201-050051` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
-| PH-REL-001 Unreal import (headless) | Pass: 3 meshes match Blender (size, pivot, triangles, materials, collision, sockets) | `TestResults/import-20261201-012806`; test `Physica.Assets.REL001.ImportMatchesBlenderReport` |
+| PH-REL-001 Unreal import (headless) | Pass: 4 meshes match Blender (size, pivot, triangles, materials, collision, 5 sockets) | `TestResults/import-20261201-045511`; test `Physica.Assets.REL001.ImportMatchesBlenderReport` |
 | Public publishing | **Working** since 2026-12-01: all branches pushed; a fresh clone matched both heads and passed the LFS check. The exporter now refuses to publish if any committed text file contains a redaction target. | `Artifacts/Logs/publish.log`; D-015 |
+| **Visual review (simulated, D-017)** | Real engine on this PC's GPU (D3D11, shader model 5): 6 desktop shots and 3 simulated-headset stereo pairs, about 4 min per set. 12 findings: 3 fixed (pans, selected mark, button contrast), 2 confirmed OK, 7 open (VR legibility, decorative console controls, small-tilt visibility, glass material and others). | `Documentation/VISUAL_REVIEW.md`, `Documentation/VisualReview/2026-12-01/` |
 
 ## Backlog items
 
@@ -54,9 +55,9 @@ The Status column states exactly which part of each Definition of Done has evide
 | P1-012 | Voice playback | **Cue status only** | Narration lines are never "final" without recordings. Missing: audio, playback, caption sync (D-009). |
 | P1-013 | VR comfort | **Rules only** | `Physica.XR.Comfort`. Missing: pawn integration and headset QA. |
 | P2-001, P2-002 | Atrium blockout and art | Not started | Needs D-006 |
-| P2-003 | Hero exhibit model | **Blockout v0.2, imported** | Scripted model and previews. The import is scripted and checked by a test against Blender's numbers: three meshes, with the carousel and beam on sockets. Missing: final modelling, textures, LODs, and a visual check in Unreal (needs D-006). |
+| P2-003 | Hero exhibit model | **Blockout v0.2, imported and rendered** | Scripted model and previews. The import is scripted and checked by a test against Blender's numbers: four meshes (the pans hang from hooks and stay upright, VIS-001) and a console-screen socket. Rendered in Unreal and inspected (D-017). Missing: final modelling, textures, LODs, and a check of materials and lighting on target hardware. |
 | P2-004 | Mass-energy calculator | Code and tests done; science review pending | Phase 1 |
-| P2-005 | Exhibit controls | **Logic, actor and panel model done; no widgets** | `FPhysicaExperimentSession` tests. `APhysicaMassEnergyExhibit` exposes mode, input, unit, significant figures, run and reset to Blueprints, and is tested in a world. `MakeExhibitPanelModel` (`PhysicaExhibitPanel.h`) is the one model the desktop panel and the VR console both draw: mode choices with fidelity labels, input rows (value, unit choices, bounds in the display unit, problem message), Run/Reset state, a status line, result rows and the substituted equation (`Physica.Presentation.Exhibit.PanelModel`). Missing: the UMG widgets that draw it, and checking them on a display and in VR (D-006). |
+| P2-005 | Exhibit controls | **Built and rendered; VR legibility open** | `MakeExhibitPanelModel` is the one model behind both panels. `SPhysicaExhibitPanel` draws it: modes with fidelity labels, value entry, unit buttons, allowed range, Run/Reset, significant figures, status and results with the worked equation. On desktop it is a screen overlay; on the exhibit it is the console screen in the world (`UWidgetComponent` at the `ConsoleScreen` socket). Tested: the model (`Physica.Presentation.Exhibit.PanelModel`), the actor and the screen placement. Rendered and inspected (VISUAL_REVIEW.md). Missing: clicking through it in a running game (no input bindings yet), and VR legibility (VIS-005: the screen is too small for the full panel in a headset). |
 | P2-006 | Result visualization | **Data mappings done; beam tilt drives the model** | Tested mappings: proportional scale, mass accounting, graph and beam tilt. The beam tilt is review item REL-001-V01. Missing: energy arc, carousel motion, rendering and Niagara. |
 | P2-007 | Guided lesson | **Draft 0.1.0** | LES-REL-001 and glossary validated; runner walkthrough tested. Missing: physics and editorial review. |
 | P2-008 – P2-010 | Audio, VFX, slice QA | Not started | Need D-006, D-009, D-010 |
@@ -73,14 +74,14 @@ The Status column states exactly which part of each Definition of Done has evide
 | A-007 1 g reference | **Pass** |
 | A-008 Rest vs reaction energy | Code, data and lesson draft done (separate modes and functions, prediction and challenge). **Lesson review pending.** |
 | A-011 Reduced effects keeps meaning | Supported by design: the visual mappings are data and the effects only decorate them. Not testable until effects exist. |
-| A-013 Text scale, captions, contrast | Tokens and contrast rules exist; UI not built |
+| A-013 Text scale, captions, contrast | The panel uses the tokens; its button contrast is tested and was checked in renders. The text-scale and high-contrast options exist in the widget but have no settings screen yet; captions are not on screen. |
 | Others | Not started (need visual, audio, VR or packaged-build work) |
 
 ## Blockers and owner decisions
 
 | Item | Topic | Blocks |
 |---|---|---|
-| D-006 | Development hardware | All visual, audio and VR work |
+| D-006 | Development hardware | **Owner: no hardware (D-017).** Visual work proceeds with simulated review. Audio, headset comfort and performance stay unverifiable. |
 | D-007 | Target headset | XR tuning, VR acceptance |
 | D-008 | Commercial distribution | Final licence rules |
 | D-009 / D-010 | Voice and music | Narration and score |
@@ -107,7 +108,8 @@ No measurements, because there is no representative hardware.
 
 ## Known issues
 
-- Packaged builds target SM6 and will not render on this machine's iGPU.
+- Packaged builds target SM6 and will not render on this machine's iGPU. Game-mode renders from the editor (shader model 5) work (D-017).
+- VR: the console screen is too small for the whole panel in a headset (VIS-005), and its dials and buttons do nothing yet (VIS-006).
 - JSON learner text is not yet part of localisation (P4-004).
 - Pushing depends on two repository-local Git settings (credential helper and LFS access mode; D-015). They are not versioned, so a fresh clone needs them set again before it can publish.
 - In Shipping, the content catalog withholds every experiment until science review approves it. The E=mc² exhibit therefore stays inactive in a Shipping build today, and logs why.

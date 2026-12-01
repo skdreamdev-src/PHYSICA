@@ -727,13 +727,14 @@
       "M_REL001_SatinTitanium",
       "M_REL001_TactilePolymer"
     ],
-    "export/SM_REL001_MassEnergyObservatory.fbx": 1261308,
+    "export/SM_REL001_MassEnergyObservatory.fbx": 1263292,
     "export/SM_REL001_SampleCarousel.fbx": 88844,
-    "export/SM_REL001_BalanceBeam.fbx": 77692,
-    "export/SM_REL001_MassEnergyObservatory.glb": 1315156,
+    "export/SM_REL001_BalanceBeam.fbx": 43196,
+    "export/SM_REL001_BalancePan.fbx": 30076,
+    "export/SM_REL001_MassEnergyObservatory.glb": 1315208,
     "preview/preview.png": 998134,
     "preview/preview_clay.png": 1038292,
-    "source.blend": 356677
+    "source.blend": 356394
   },
   "problems": [],
   "exports": {
@@ -759,7 +760,8 @@
         "M_REL001_SatinTitanium",
         "M_REL001_TactilePolymer"
       ],
-      "collision_proxies": 3
+      "collision_proxies": 3,
+      "instances": 1
     },
     "SM_REL001_SampleCarousel": {
       "render_tris": 2852,
@@ -777,25 +779,45 @@
         "M_REL001_Ceramic",
         "M_REL001_SatinTitanium"
       ],
-      "collision_proxies": 0
+      "collision_proxies": 0,
+      "instances": 1
     },
     "SM_REL001_BalanceBeam": {
-      "render_tris": 2100,
+      "render_tris": 868,
       "bounds_m": [
-        1.52,
-        0.32,
-        0.342
+        1.386,
+        0.1,
+        0.1
       ],
       "bounds_min_m": [
-        -0.76,
-        -0.16,
-        -0.293
+        -0.693,
+        -0.05,
+        -0.05
       ],
       "materials": [
         "M_REL001_GraphiteComposite",
         "M_REL001_SatinTitanium"
       ],
-      "collision_proxies": 0
+      "collision_proxies": 0,
+      "instances": 1
+    },
+    "SM_REL001_BalancePan": {
+      "render_tris": 616,
+      "bounds_m": [
+        0.32,
+        0.32,
+        0.283
+      ],
+      "bounds_min_m": [
+        -0.16,
+        -0.16,
+        -0.283
+      ],
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "collision_proxies": 0,
+      "instances": 2
     }
   },
   "sockets": {
@@ -808,6 +830,21 @@
       0.0,
       0.0,
       1.22
+    ],
+    "PanHook_L": [
+      -0.6,
+      0.0,
+      1.21
+    ],
+    "PanHook_R": [
+      0.6,
+      0.0,
+      1.21
+    ],
+    "ConsoleScreen": [
+      -0.28,
+      -2.7024,
+      0.9316
     ]
   }
 }
