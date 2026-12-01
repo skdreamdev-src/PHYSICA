@@ -3,6 +3,7 @@
 #include "PhysicaExperimentData.h"
 #include "PhysicaLessonData.h"
 #include "PhysicaLessonRunner.h"
+#include "PhysicaReleaseGate.h"
 #include "PhysicaProjectSettings.h"
 #include "Save/PhysicaSaveTypes.h"
 #include "Dom/JsonObject.h"
@@ -298,6 +299,60 @@ bool FPhysicaLessonValidationTest::RunTest(const FString& Parameters)
 			AddInfo(Report.ToString());
 		}
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPhysicaReleaseGateTest, "Physica.Education.ReleaseGate.OnlyApprovedContentShips", PHYSICA_TEST_FLAGS)
+bool FPhysicaReleaseGateTest::RunTest(const FString& Parameters)
+{
+	using namespace Physica::Lessons;
+
+	// Tests never run in Shipping, so the gate is off here; content stays visible for review.
+	TestFalse(TEXT("gate is off outside Shipping"), ShouldEnforceReleaseGate());
+	TestTrue(TEXT("approved is releasable"), IsReleasable(EPhysicaReviewStatus::Approved));
+	TestFalse(TEXT("pending review is not"), IsReleasable(EPhysicaReviewStatus::PendingReview));
+	TestFalse(TEXT("draft is not"), IsReleasable(EPhysicaReviewStatus::Draft));
+
+	auto MakeExperiment = [](const TCHAR* Id, EPhysicaReviewStatus Status)
+	{
+		FPhysicaExperimentDefinition Experiment;
+		Experiment.Id = Id;
+		Experiment.ReviewStatus = Status;
+		return Experiment;
+	};
+	auto MakeLesson = [](const TCHAR* Id, const TCHAR* ExperimentId, EPhysicaReviewStatus Status)
+	{
+		FPhysicaLessonDefinition Lesson;
+		Lesson.Id = Id;
+		Lesson.ExperimentId = ExperimentId;
+		Lesson.ReviewStatus = Status;
+		return Lesson;
+	};
+
+	TArray<FPhysicaExperimentDefinition> Experiments = {
+		MakeExperiment(TEXT("EXP-A"), EPhysicaReviewStatus::Approved),
+		MakeExperiment(TEXT("EXP-B"), EPhysicaReviewStatus::PendingReview),
+		MakeExperiment(TEXT("EXP-C"), EPhysicaReviewStatus::Draft) };
+	TArray<FPhysicaLessonDefinition> Lessons = {
+		MakeLesson(TEXT("LES-A"), TEXT("EXP-A"), EPhysicaReviewStatus::Approved),       // kept
+		MakeLesson(TEXT("LES-A2"), TEXT("EXP-A"), EPhysicaReviewStatus::Draft),         // lesson not approved
+		MakeLesson(TEXT("LES-B"), TEXT("EXP-B"), EPhysicaReviewStatus::Approved) };     // experiment withheld
+
+	const FReleaseGateResult Result = ApplyReleaseGate(Experiments, Lessons);
+	TestEqual(TEXT("one experiment ships"), Experiments.Num(), 1);
+	TestEqual(TEXT("it is the approved one"), Experiments.Num() == 1 ? Experiments[0].Id : FString(), FString(TEXT("EXP-A")));
+	TestEqual(TEXT("one lesson ships"), Lessons.Num(), 1);
+	TestEqual(TEXT("it is the approved lesson of the approved experiment"), Lessons.Num() == 1 ? Lessons[0].Id : FString(), FString(TEXT("LES-A")));
+	TestTrue(TEXT("withheld experiments reported"), Result.RemovedExperimentIds == TArray<FString>{ TEXT("EXP-B"), TEXT("EXP-C") });
+	TestTrue(TEXT("withheld lessons reported"), Result.RemovedLessonIds == TArray<FString>{ TEXT("LES-A2"), TEXT("LES-B") });
+
+	// Today's project data: nothing has passed science review, so a Shipping build would show none of it.
+	FLessonFixture Project;
+	const int32 LoadedExperiments = Project.Experiments.Num();
+	TestTrue(TEXT("project data loaded"), LoadedExperiments >= 9 && Project.Lessons.Num() >= 1);
+	const FReleaseGateResult ProjectResult = ApplyReleaseGate(Project.Experiments, Project.Lessons);
+	TestEqual(TEXT("no project experiment is approved yet"), ProjectResult.RemovedExperimentIds.Num(), LoadedExperiments);
+	TestEqual(TEXT("no project lesson ships yet"), Project.Lessons.Num(), 0);
 	return true;
 }
 

@@ -46,6 +46,11 @@ Dependencies only point downward: Core ← Physics ← Experiments ← Education
 - **Shared reader:** the path-aware JSON reader lives in `PhysicaExperiments/Public/PhysicaJsonReader.h` and is used by the experiment, lesson and glossary parsers.
 - **Exhibit session:** `FPhysicaExperimentSession` keeps the mode, unit-aware input values, precision and last result. Editing an input clears the result, so a stale value is never shown. It produces learner-facing recovery messages and calculates nothing itself.
 - **Lessons:** schema `physica.lesson` v1 enforces the docs/01 section 6 structure (1–3 objectives, a prediction, a transfer challenge, three explanation levels, a limitation note, a final recap) and specific feedback for every answer option. A narration line counts as final only with recorded audio, timed captions and no placeholder flag.
+- **Release gate:**
+  - `PhysicaReleaseGate.h` in PhysicaEducation, the lowest module that knows both experiments and lessons.
+  - In Shipping (`UE_BUILD_SHIPPING`), only `approved` content reaches learners. Lessons whose experiment is withheld are withheld too.
+  - Loading still validates every file in every build; the gate only filters afterwards.
+  - The future content subsystem must call it.
 - **Data-driven tests.** Each definition carries its own acceptance tests with explicit tolerances. `Physica.Experiments.ProjectData.DataDrivenTestsPass` runs them all.
 - **World registry:** `Physica/Content/PhysicaData/Worlds.json`, an unchanged copy of the handoff's `config/world_registry.json`.
 - **Open item:** learner-facing text in JSON (titles, objectives, assumptions) is English source text. Unreal's localisation gatherer does not read it. Backlog P4-004 needs a gather step or a move to string tables.

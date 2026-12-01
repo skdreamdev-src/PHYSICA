@@ -8,7 +8,7 @@ Every factual claim an exhibit makes is recorded here before it ships (docs/08 "
 
 Claude Code can supply the first kind. It must never mark the second as done.
 
-**Release gate:** an experiment's `review_status` in its JSON file stays `draft` or `pending_review` until every one of its claims below is **Approved**. P5-002 will make release builds refuse anything that is not `approved`.
+**Release gate:** an experiment's `review_status` in its JSON file stays `draft` or `pending_review` until every one of its claims below is **Approved**. Shipping builds enforce this through `Physica::Lessons::ApplyReleaseGate`, which withholds every experiment and lesson that is not `approved`, and every lesson whose experiment is withheld (test `Physica.Education.ReleaseGate.OnlyApprovedContentShips`). The content subsystem that assembles the game must call it; that subsystem is not written yet.
 
 ## How to add a claim
 

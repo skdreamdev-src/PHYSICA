@@ -25,10 +25,10 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 
 | Check | Result | Evidence |
 |---|---|---|
-| Editor build | Pass, no warnings | `TestResults/test-20261130-181118` |
-| Unreal automation tests `Physica.*` (headless) | **59 / 59 passed, 0 warnings** | same run, `automation/index.json` |
+| Editor build | Pass, no warnings | `TestResults/test-20261130-181628` |
+| Unreal automation tests `Physica.*` (headless) | **60 / 60 passed, 0 warnings** | same run, `automation/index.json` |
 | Data-driven experiment tests (inside `DataDrivenTestsPass`) | 49 / 49 across 9 experiments | same run |
-| Python register-validator tests | 29 / 29 passed | same run |
+| Python register-validator tests | 29 / 29 passed | `TestResults/test-20261130-181118` |
 | Handoff, register and ASCII-source checks | Pass | same run |
 | Game target (`Physica.exe`), all ten modules | Pass, 37 s incremental, no warnings | `TestResults/build-20261130-181230` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
@@ -108,8 +108,8 @@ No measurements, because there is no representative hardware.
 
 - Packaged builds target SM6 and will not render on this machine's iGPU.
 - JSON learner text is not yet part of localisation (P4-004).
-- Auto-publish snapshots will add work-in-progress commits to public branches once pushing works (D-015).
-- The Stop hook was created after this session started. Open `/hooks` once, or restart Claude Code, for it to load.
+- Auto-publish snapshots are being committed locally after every turn (the Stop hook now runs), but none has been pushed (D-015).
+- The release gate exists and is tested, but nothing calls it yet: the content subsystem that would call it in Shipping is not written.
 
 ## Manual actions for the owner
 
