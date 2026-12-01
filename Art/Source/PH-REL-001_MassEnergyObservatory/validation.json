@@ -1,0 +1,737 @@
+{
+  "asset": "SM_REL001_MassEnergyObservatory",
+  "blender": "5.3.0",
+  "status": "procedural detail blockout v0.2 - not final art",
+  "objects": {
+    "DETAIL_CalibrationRingScale": {
+      "collection": "DETAIL",
+      "tris": 1440,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EngravedGold"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_CarouselHolder_01": {
+      "collection": "DETAIL",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_CarouselHolder_02": {
+      "collection": "DETAIL",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_CarouselHolder_03": {
+      "collection": "DETAIL",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_CarouselHolder_04": {
+      "collection": "DETAIL",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_CarouselHolder_05": {
+      "collection": "DETAIL",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_CarouselHolder_06": {
+      "collection": "DETAIL",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ChamberStay_01": {
+      "collection": "DETAIL",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ChamberStay_02": {
+      "collection": "DETAIL",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_ChamberStay_03": {
+      "collection": "DETAIL",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_PanHanger_L": {
+      "collection": "DETAIL",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_PanHanger_R": {
+      "collection": "DETAIL",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "DETAIL_PlinthScale": {
+      "collection": "DETAIL",
+      "tris": 2160,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EngravedGold"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_BalanceBeam": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_BalancePan_L": {
+      "collection": "GEO",
+      "tris": 572,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_BalancePan_R": {
+      "collection": "GEO",
+      "tris": 572,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_CalibrationRing": {
+      "collection": "GEO",
+      "tris": 4096,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_CentralColumn": {
+      "collection": "GEO",
+      "tris": 572,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ChamberBaseCap": {
+      "collection": "GEO",
+      "tris": 764,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ChamberGlass": {
+      "collection": "GEO",
+      "tris": 512,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_ProtectiveGlass"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ChamberTopCap": {
+      "collection": "GEO",
+      "tris": 764,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ColumnCollar": {
+      "collection": "GEO",
+      "tris": 572,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleButton_Reset": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleButton_Run": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleDesk": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleDial_01": {
+      "collection": "GEO",
+      "tris": 380,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleDial_02": {
+      "collection": "GEO",
+      "tris": 380,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleDial_03": {
+      "collection": "GEO",
+      "tris": 380,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleDial_04": {
+      "collection": "GEO",
+      "tris": 380,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleLeg_L": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleLeg_R": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsolePanel": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_TactilePolymer"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_ConsoleScreen": {
+      "collection": "GEO",
+      "tris": 108,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_ConsoleScreen"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_Counterweight_L": {
+      "collection": "GEO",
+      "tris": 380,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_Counterweight_R": {
+      "collection": "GEO",
+      "tris": 380,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArcCarrier": {
+      "collection": "GEO",
+      "tris": 2388,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_01": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_02": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_03": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_04": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_05": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_06": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_07": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_08": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_09": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_10": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_11": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_12": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_13": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_14": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_15": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_16": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_17": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_18": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_19": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_20": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_21": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_22": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_23": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_EnergyArc_24": {
+      "collection": "GEO",
+      "tris": 228,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_EnergyArcData"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_Plinth": {
+      "collection": "GEO",
+      "tris": 1532,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_GraphiteComposite"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_PlinthDeck": {
+      "collection": "GEO",
+      "tris": 1532,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_RingPost_01": {
+      "collection": "GEO",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_RingPost_02": {
+      "collection": "GEO",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_RingPost_03": {
+      "collection": "GEO",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_RingPost_04": {
+      "collection": "GEO",
+      "tris": 284,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_SatinTitanium"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_SampleCapsule": {
+      "collection": "GEO",
+      "tris": 2208,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "GEO_SampleCarousel": {
+      "collection": "GEO",
+      "tris": 1148,
+      "non_manifold_edges": 0,
+      "materials": [
+        "M_REL001_Ceramic"
+      ],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_SM_REL001_MassEnergyObservatory_00": {
+      "collection": "COLLISION",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_SM_REL001_MassEnergyObservatory_01": {
+      "collection": "COLLISION",
+      "tris": 44,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    },
+    "UCX_SM_REL001_MassEnergyObservatory_02": {
+      "collection": "COLLISION",
+      "tris": 12,
+      "non_manifold_edges": 0,
+      "materials": [],
+      "uv_layers": 1,
+      "scale_applied": true
+    }
+  },
+  "totals": {
+    "render_tris": 32508,
+    "mesh_objects": 71,
+    "collision_proxies": 3,
+    "bounds_m": [
+      4.2,
+      5.125,
+      1.875
+    ],
+    "materials": [
+      "M_REL001_Ceramic",
+      "M_REL001_ConsoleScreen",
+      "M_REL001_EnergyArcData",
+      "M_REL001_EngravedGold",
+      "M_REL001_GraphiteComposite",
+      "M_REL001_ProtectiveGlass",
+      "M_REL001_SatinTitanium",
+      "M_REL001_TactilePolymer"
+    ],
+    "export/SM_REL001_MassEnergyObservatory.fbx": 1398316,
+    "export/SM_REL001_MassEnergyObservatory.glb": 1315220,
+    "preview/preview.png": 998134,
+    "preview/preview_clay.png": 1038292,
+    "source.blend": 356414
+  },
+  "problems": []
+}
