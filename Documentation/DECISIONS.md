@@ -193,10 +193,21 @@ Code for the desktop and XR adapters can be written and compiled early, but it w
 - The repository history grows with each version of the session log.
 - No licence file is included, so the code is "all rights reserved" by default until the owner chooses a licence.
 
-**Blocker (2026-11-30):** pushing fails.
-- The GitHub CLI stores this account's token under its previous login name, so a lookup by `skdreamdev-src` finds no credential.
-- Pointing the remote at the stored entry was refused by Claude Code's safety check as possible unauthorized access.
-- **Needs the owner:** re-authenticate the GitHub CLI as `skdreamdev-src` (`gh auth login`), or explicitly approve using the stored credential.
+**Blocker (2026-11-30), resolved 2026-12-01:** pushing failed.
+- The GitHub CLI held no `skdreamdev-src` login. Using another account's stored token was refused by Claude Code's safety check, and was not attempted again.
+- **Fix:** the owner signed `skdreamdev-src` in to Git Credential Manager (`git credential-manager github login --username skdreamdev-src`). The token was checked against the GitHub API: login `skdreamdev-src`, push and admin rights on the repository.
+- **Repository-local Git settings** (in `.git/config`, so not versioned; repeat them on a fresh clone):
+  - `credential.https://github.com.helper` is reset and set to `manager`. The global config sends github.com to the GitHub CLI helper only, which has no `skdreamdev-src` login.
+  - `lfs.https://github.com/skdreamdev-src/PHYSICA.git/info/lfs.access = basic`. Git LFS had cached "no auth" for this public repository, so its lock check reached GitHub without credentials and was refused.
+- **First push:** 2026-12-01, `master` and `phase2/headless-slice`. A fresh clone from GitHub matched both branch heads, downloaded all 27 LFS files, and passed `git lfs fsck`.
+
+**Redaction fixes found during that check (2026-12-01):**
+- A code comment in the exporter named a local folder word. It was removed, but it remains in earlier public commits. Removing it from history would need a rewrite and a force push, which is the owner's call.
+- The exporter now also scans every text file the publisher would commit, not just the session log, and refuses to publish if a target is found. Reports name the file and the kind of finding, never the text itself.
+- Matching the exact computer and Remote Desktop client names never worked: an earlier scripted edit had replaced `\b` with backspace characters. No name leaked: this PC's name is a generic word that is deliberately kept, and the client name matches the default `DESKTOP-...` pattern, which worked. Fixed and covered by tests.
+- Private repository names are now matched whole. Their parts are ordinary words ("template", "universe") that were blanking unrelated text in the session log.
+- `name@github.com` in a Git remote URL is no longer treated as an email address. It was blanking the public account name `skdreamdev-src`.
+- Git commits are authored as `justindreamdev-sketch` (this PC's global Git identity). That name is public in the commit history, so the exporter keeps it. Changing the author of existing commits would need a history rewrite: the owner's call.
 
 ## Phase 2 decisions
 

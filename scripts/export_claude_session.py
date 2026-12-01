@@ -6,11 +6,13 @@ Redaction targets are derived at run time, so this public script never contains 
   * email addresses (except GitHub no-reply and noreply@anthropic.com addresses, which are public by design);
   * this PC's computer name, the Remote Desktop client name, and default Windows host names (DESKTOP-..., LAPTOP-..., WIN-...);
   * words from the local folder names above the repository (e.g. client or marketplace names);
-  * names of the publishing account's private GitHub repositories, and other logged-in GitHub accounts;
+  * names of the publishing account's private GitHub repositories (whole names only), and other
+    logged-in GitHub accounts (Git commit author names are kept: they are public in the history anyway);
   * GitHub tokens, should any ever appear;
   * extra terms listed one per line in .publish/redact-terms.local.txt (git-ignored).
-After redacting, the output is re-scanned; if any target remains, nothing is written and the
-exit code is 1, so the publisher will not push.
+After redacting, the output is re-scanned, and so is every other text file the publisher would
+commit; if any target remains anywhere, nothing is written and the exit code is 1, so the
+publisher will not push. Reports name the file and the kind of finding, never the text itself.
 
 Usage: python -I scripts/export_claude_session.py [--account skdreamdev-src]
 """
@@ -28,7 +30,9 @@ REPO = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO / "ClaudeSessions"
 LOCAL_DIR = REPO / ".publish"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-ALLOWED_EMAIL = re.compile(r"(@users\.noreply\.github\.com|^noreply@anthropic\.com)$", re.IGNORECASE)
+# "name@github.com" is the user name in a Git remote URL (https://name@github.com/...), not a
+# mailbox; other accounts' names are still caught by the account terms after this step.
+ALLOWED_EMAIL = re.compile(r"(@users\.noreply\.github\.com|@github\.com|^noreply@anthropic\.com)$", re.IGNORECASE)
 # No leading word boundary: in JSON logs a name often follows an escaped newline ("\\n").
 HOST_PATTERN = re.compile(r"(?:DESKTOP|LAPTOP|WIN)-[A-Z0-9]{5,15}(?![a-z0-9])")
 TOKEN = re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b")
@@ -109,7 +113,7 @@ def build_term_pattern(terms: set[str]) -> re.Pattern[str] | None:
     terms = {t for t in terms if len(t) >= 3}
     if not terms:
         return None
-    # Longest first so "Quarrybuild.com" style terms win over their parts.
+    # Longest first so a dotted term such as "Example.com" wins over its parts.
     alternatives = sorted((re.escape(t) for t in terms), key=len, reverse=True)
     return re.compile("|".join(alternatives), re.IGNORECASE)
 
@@ -119,7 +123,7 @@ def redact(text: str, term_pattern: re.Pattern[str] | None, hosts: set[str]) -> 
     text = EMAIL.sub(lambda m: m.group(0) if ALLOWED_EMAIL.search(m.group(0)) else "<redacted-email>", text)
     text = HOST_PATTERN.sub("<redacted-computer>", text)
     for host in sorted(hosts, key=len, reverse=True):
-        text = re.sub(r"" + re.escape(host) + r"", "<redacted-computer>", text)
+        text = re.sub(re.escape(host), "<redacted-computer>", text, flags=re.IGNORECASE)
     if term_pattern:
         text = term_pattern.sub("<redacted>", text)
     return text
@@ -130,11 +134,39 @@ def leaks(text: str, term_pattern: re.Pattern[str] | None, hosts: set[str]) -> l
     if TOKEN.search(text):
         found.append("token")
     found += [m.group(0) for m in EMAIL.finditer(text) if not ALLOWED_EMAIL.search(m.group(0))][:3]
-    if HOST_PATTERN.search(text) or any(re.search(r"" + re.escape(h) + r"", text) for h in hosts):
+    if HOST_PATTERN.search(text) or any(re.search(re.escape(h), text, re.IGNORECASE) for h in hosts):
         found.append("computer name")
     if term_pattern and term_pattern.search(text):
         found.append("redaction term")
     return found
+
+
+def leak_kinds(text: str, term_pattern: re.Pattern[str] | None, hosts: set[str]) -> set[str]:
+    """Like leaks(), but only the kind of each finding, so the report itself reveals nothing."""
+    return {"email" if "@" in found else found for found in leaks(text, term_pattern, hosts)}
+
+
+def scan_tree(term_pattern: re.Pattern[str] | None, hosts: set[str]) -> list[str]:
+    """Text files the publisher would commit (tracked, or new and not ignored) that still contain a target.
+
+    ClaudeSessions/ is skipped: those files are produced and checked by this script. Binary files
+    (LFS assets) are skipped as well.
+    """
+    listing = run(["git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+    problems = []
+    for rel in sorted({name for name in listing.split("\0") if name}):
+        if rel.startswith("ClaudeSessions/"):
+            continue
+        try:
+            data = (REPO / rel).read_bytes()
+        except OSError:
+            continue  # deleted in the working tree; the deletion is what gets published
+        if b"\0" in data[:8192]:
+            continue
+        kinds = leak_kinds(data.decode("utf-8", errors="replace"), term_pattern, hosts)
+        if kinds:
+            problems.append(f"{rel} ({', '.join(sorted(kinds))})")
+    return problems
 
 
 def markdown_transcript(jsonl: str) -> str:
@@ -185,25 +217,36 @@ def main() -> int:
         return 0
 
     keep_accounts = {args.account.lower()} | commit_authors()
-    terms = folder_words(real_repo) | private_repo_names(args.account) | other_accounts(keep_accounts) | extra_terms()
+    terms = folder_words(real_repo) | other_accounts(keep_accounts) | extra_terms()
     terms |= {folder.name for folder in folders}  # the sanitized project-folder name itself
     terms = expand_terms(terms)
+    # Private repository names are matched whole: their parts are ordinary words ("template",
+    # "universe", ...) that would blank unrelated text and flag half the repository.
+    terms |= private_repo_names(args.account)
     hosts = {h for h in (os.environ.get("COMPUTERNAME", ""), os.environ.get("CLIENTNAME", ""))
              if len(h) >= 3 and h.lower() not in GENERIC_HOSTS}
 
     OUT_DIR.mkdir(exist_ok=True)
     pending: dict[Path, str] = {}
+    private_names: set[str] = set()
     for session in sessions:
         original = session.read_text(encoding="utf-8", errors="replace")
+        private_names |= email_local_parts(original)
         session_pattern = build_term_pattern(terms | email_local_parts(original))
         text = redact(original, session_pattern, hosts)
         markdown = markdown_transcript(text)
         for name, body in ((session.stem + ".jsonl", text), (session.stem + ".md", markdown)):
-            problems = leaks(body, session_pattern, hosts)
+            problems = leak_kinds(body, session_pattern, hosts)
             if problems:
-                print(f"ERROR: redaction incomplete in {name}: {', '.join(problems)}; nothing written.")
+                print(f"ERROR: redaction incomplete in {name}: {', '.join(sorted(problems))}; nothing written.")
                 return 1
             pending[OUT_DIR / name] = body
+
+    # The rest of the repository is published too; a slip in a source comment is just as public.
+    tree_problems = scan_tree(build_term_pattern(terms | private_names), hosts)
+    if tree_problems:
+        print("ERROR: files to be published contain redaction targets; nothing written. " + "; ".join(tree_problems))
+        return 1
 
     for path, body in pending.items():
         path.write_text(body, encoding="utf-8", newline="\n")

@@ -28,13 +28,13 @@ blender -b --factory-startup --python-exit-code 1 --python Art\Source\PH-REL-001
 | Editor build | Pass, no warnings | `TestResults/test-20261201-013608` |
 | Unreal automation tests `Physica.*` (headless) | **66 / 66 passed, 0 warnings** | same run, `automation/index.json` |
 | Data-driven experiment tests (inside `DataDrivenTestsPass`) | 49 / 49 across 9 experiments | same run |
-| Python register-validator tests | 29 / 29 passed | `TestResults/test-20261201-013608` |
+| Python tests (register validator, publish redaction) | 36 / 36 passed | `python -m unittest discover -s scripts/tests -t scripts`, 2026-12-01 |
 | Handoff, register and ASCII-source checks | Pass | same run |
 | Game target (`Physica.exe`), all ten modules | Pass, 77 s incremental, no warnings | `TestResults/build-20261201-013442` |
 | Game target, **Shipping** | Pass, 88 s, no warnings. The content catalog applies the release gate; the test module is excluded. Not packaged, not run (SM6 needs a GPU). | `TestResults/build-20261201-013346` |
 | PH-REL-001 Blender build | Pass: 71 meshes, 32.5k triangles, 0 automated problems; previews inspected | `Art/Source/PH-REL-001_MassEnergyObservatory/validation.md` |
 | PH-REL-001 Unreal import (headless) | Pass: 3 meshes match Blender (size, pivot, triangles, materials, collision, sockets) | `TestResults/import-20261201-012806`; test `Physica.Assets.REL001.ImportMatchesBlenderReport` |
-| Public publishing | **Blocked**: push authentication (see "Blockers") | `Artifacts/Logs/publish.log` |
+| Public publishing | **Working** since 2026-12-01: all branches pushed; a fresh clone matched both heads and passed the LFS check. The exporter now refuses to publish if any committed text file contains a redaction target. | `Artifacts/Logs/publish.log`; D-015 |
 
 ## Backlog items
 
@@ -84,7 +84,6 @@ The Status column states exactly which part of each Definition of Done has evide
 | D-007 | Target headset | XR tuning, VR acceptance |
 | D-008 | Commercial distribution | Final licence rules |
 | D-009 / D-010 | Voice and music | Narration and score |
-| **D-015 publishing** | GitHub credentials | Every push. Either re-authenticate the GitHub CLI as `skdreamdev-src`, or approve using the stored credential. |
 | Reviews | D-013, TECHNICAL_DECISIONS, science claims | Merge and release |
 | **D-016** | World science before the slice gate | Keeping or removing the eight world experiments |
 
@@ -110,14 +109,14 @@ No measurements, because there is no representative hardware.
 
 - Packaged builds target SM6 and will not render on this machine's iGPU.
 - JSON learner text is not yet part of localisation (P4-004).
-- Auto-publish snapshots are being committed locally after every turn (the Stop hook now runs), but none has been pushed (D-015).
+- Pushing depends on two repository-local Git settings (credential helper and LFS access mode; D-015). They are not versioned, so a fresh clone needs them set again before it can publish.
 - In Shipping, the content catalog withholds every experiment until science review approves it. The E=mc² exhibit therefore stays inactive in a Shipping build today, and logs why.
 - The legacy FBX importer flips each socket by 180°. The exhibit uses socket positions only (`validation.md`).
 - The imported materials are flat colours, not production materials.
 
 ## Manual actions for the owner
 
-1. **Fix GitHub authentication** for `skdreamdev-src` (D-015), so the hook and the daily task can push.
-2. Decide D-006 to D-010.
-3. Review D-013, D-015, **D-016**, `TECHNICAL_DECISIONS.md` and `SCIENTIFIC_REVIEW_LOG.md`, then merge `phase2/headless-slice`.
-4. Optionally, move the repository to a short path (D-014).
+1. Decide D-006 to D-010.
+2. Review D-013, D-015, **D-016**, `TECHNICAL_DECISIONS.md` and `SCIENTIFIC_REVIEW_LOG.md`, then merge `phase2/headless-slice`.
+3. Optionally, move the repository to a short path (D-014).
+4. Optionally (D-015), choose a licence for the public repository, and decide whether to rewrite history to change the commit author or remove one early folder-name comment.
