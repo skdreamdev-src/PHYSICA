@@ -1,4 +1,25 @@
 # PHYSICA: THE LIVING UNIVERSE
+
+## See it working (updated 2026-12-01)
+
+The flagship E = mc² exhibit (REL-001, Mass-Energy Observatory) is **playable on desktop** in Unreal Engine 5.8, with a guided tour in plain words. Full evidence (videos, screenshots, test results and what is still missing): **[Documentation/EVIDENCE.md](Documentation/EVIDENCE.md)**.
+
+![The guided tour in the running game: pressing Run, answering a question, and "Do it for me"](Documentation/Evidence/2026-12-01/explainer_preview.gif)
+
+| | |
+|---|---|
+| [![After Run: the result and "What this means"](Documentation/Evidence/2026-12-01/E03_result_what_this_means.jpg)](Documentation/Evidence/2026-12-01/E03_result_what_this_means.jpg) | [![Reaction mode on the console and the panel](Documentation/Evidence/2026-12-01/C04_reaction_result.jpg)](Documentation/Evidence/2026-12-01/C04_reaction_result.jpg) |
+| A result, explained in everyday terms | Reaction mode: only the lost mass gives the energy released |
+
+- **Videos:** [E = mc² explained in plain words](https://github.com/skdreamdev-src/PHYSICA/blob/phase2/headless-slice/Documentation/Guide/PHYSICA_E_mc2_Explained.mp4) (2 min 40 s) and [How to use the program](https://github.com/skdreamdev-src/PHYSICA/blob/phase2/headless-slice/Documentation/Guide/PHYSICA_How_To_Use.mp4) (1 min 55 s), both recorded from the running game.
+- **Tests:** 80 of 80 Unreal automation tests pass; editor, game and shipping builds have 0 warnings.
+- **Not done yet:** final art, sound, a real VR headset test, and the physicist's review.
+- **Code:** branch [`phase2/headless-slice`](https://github.com/skdreamdev-src/PHYSICA/tree/phase2/headless-slice), waiting for the owner's review before it is merged into `master`.
+
+The rest of this file is the original planning handoff (version 1.2.0, 2026-11-30), kept as delivered. Its "Status" line describes the package before development started.
+
+---
+
 ## Claude Code end-to-end development handoff
 
 **Package version:** 1.2.0  
