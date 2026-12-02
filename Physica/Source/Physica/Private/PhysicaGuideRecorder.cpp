@@ -8,7 +8,9 @@
 // Two videos: "controls" (how to use the program; the tour is hidden) and "explainer" (E = mc2
 // in plain words, following the guided tour step by step).
 //
-// Usage (dev builds only):  Physica.RecordGuide [controls|explainer] [quit]
+// Usage (dev builds only):  Physica.RecordGuide [controls|explainer] [from=N] [quit]
+// from=N keeps frames 0..N-1 of an earlier recording of the same build and content: the visit is
+// replayed (fixed time step, scripted actions) and only frames from N on are saved again.
 // Output: <Project>/Saved/Guide/<video>/frames/frame_NNNNN.png and guide.json
 
 #if !UE_BUILD_SHIPPING
@@ -80,7 +82,8 @@ namespace
 			TFunction<void(FGuideRecorder&, float)> Update;
 		};
 
-		FGuideRecorder(UWorld* InWorld, FString InVideo, bool bInQuit) : World(InWorld), Video(MoveTemp(InVideo)), bQuit(bInQuit)
+		FGuideRecorder(UWorld* InWorld, FString InVideo, int32 InResumeFrom, bool bInQuit)
+			: World(InWorld), Video(MoveTemp(InVideo)), ResumeFrom(FMath::Max(0, InResumeFrom)), bQuit(bInQuit)
 		{
 			OutDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Guide") / Video);
 		}
@@ -117,8 +120,10 @@ namespace
 				UE_LOG(LogPhysica, Error, TEXT("Physica.RecordGuide: the explainer needs the guided tour (a lesson for the exhibit)."));
 				return false;
 			}
-			IFileManager::Get().DeleteDirectory(*OutDir, false, true);
-			IFileManager::Get().MakeDirectory(*(OutDir / TEXT("frames")), true);
+			if (!PrepareFrames())
+			{
+				return false;
+			}
 			GEngine->bEnableOnScreenDebugMessages = false;
 			BuildSteps();
 			BuildOverlay();
@@ -128,6 +133,40 @@ namespace
 			TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
 				[Self = AsShared()](float) { return Self->Tick(); }));
 			UE_LOG(LogPhysica, Display, TEXT("Physica.RecordGuide: %d steps into %s"), Steps.Num(), *OutDir);
+			return true;
+		}
+
+		/** A fresh frames folder, or (resume) the kept frames 0..ResumeFrom-1 with everything after them removed. */
+		bool PrepareFrames()
+		{
+			const FString FramesDir = OutDir / TEXT("frames");
+			if (ResumeFrom == 0)
+			{
+				IFileManager::Get().DeleteDirectory(*OutDir, false, true);
+				return IFileManager::Get().MakeDirectory(*FramesDir, true);
+			}
+			IFileManager::Get().Delete(*(OutDir / TEXT("guide.json")), false, true, true);
+			TArray<FString> Files;
+			IFileManager::Get().FindFiles(Files, *(FramesDir / TEXT("frame_*.png")), true, false);
+			int32 Kept = 0;
+			for (const FString& Name : Files)
+			{
+				const int32 Index = FCString::Atoi(*Name.Mid(6, 5));
+				if (Index >= ResumeFrom)
+				{
+					IFileManager::Get().Delete(*(FramesDir / Name), false, true, true);
+				}
+				else if (IFileManager::Get().FileSize(*(FramesDir / Name)) > 0)
+				{
+					++Kept;
+				}
+			}
+			if (Kept != ResumeFrom)
+			{
+				UE_LOG(LogPhysica, Error, TEXT("Physica.RecordGuide: from=%d needs frames 0 to %d in %s; found %d."), ResumeFrom, ResumeFrom - 1, *FramesDir, Kept);
+				return false;
+			}
+			UE_LOG(LogPhysica, Display, TEXT("Physica.RecordGuide: keeping frames 0 to %d; replaying to there without saving."), ResumeFrom - 1);
 			return true;
 		}
 
@@ -557,8 +596,11 @@ namespace
 					++StepIndex;
 					StepFrame = 0;
 				}
-				const FString File = OutDir / TEXT("frames") / FString::Printf(TEXT("frame_%05d.png"), RecordedFrames);
-				FScreenshotRequest::RequestScreenshot(File, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
+				if (RecordedFrames >= ResumeFrom)
+				{
+					const FString File = OutDir / TEXT("frames") / FString::Printf(TEXT("frame_%05d.png"), RecordedFrames);
+					FScreenshotRequest::RequestScreenshot(File, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
+				}
 				++RecordedFrames;
 				return true;
 			}
@@ -624,6 +666,7 @@ namespace
 
 	private:
 		FString Video;
+		int32 ResumeFrom = 0;
 		bool bQuit = false;
 		FString OutDir;
 		TArray<FStep> Steps;
@@ -652,7 +695,15 @@ namespace
 	{
 		const bool bQuit = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("quit"), ESearchCase::IgnoreCase); });
 		const bool bExplainer = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("explainer"), ESearchCase::IgnoreCase); });
-		const TSharedRef<FGuideRecorder> Recorder = MakeShared<FGuideRecorder>(World, bExplainer ? TEXT("explainer") : TEXT("controls"), bQuit);
+		int32 ResumeFrom = 0;
+		for (const FString& A : Args)
+		{
+			if (A.StartsWith(TEXT("from="), ESearchCase::IgnoreCase))
+			{
+				ResumeFrom = FCString::Atoi(*A.Mid(5));
+			}
+		}
+		const TSharedRef<FGuideRecorder> Recorder = MakeShared<FGuideRecorder>(World, bExplainer ? TEXT("explainer") : TEXT("controls"), ResumeFrom, bQuit);
 		if (!Recorder->Begin() && bQuit)
 		{
 			FPlatformMisc::RequestExitWithStatus(false, 1);
@@ -698,7 +749,7 @@ namespace
 
 	FAutoConsoleCommandWithWorldAndArgs GRecordGuideCommand(
 		TEXT("Physica.RecordGuide"),
-		TEXT("Records the frames of a video guide (scripted visit with captions). Args: [controls|explainer] [quit]. Output: Saved/Guide/<video>/."),
+		TEXT("Records the frames of a video guide (scripted visit with captions). Args: [controls|explainer] [from=N] [quit]. Output: Saved/Guide/<video>/."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunRecordGuide));
 }
 
