@@ -29,6 +29,7 @@
     {
       "id": "mass_difference",
       "term": "Mass difference (mass defect)",
+      "symbol": "Δm",
       "definition": "The amount by which the total rest mass of everything after a reaction is smaller than before. Multiplied by c², it equals the energy released, when every product is counted.",
       "unit": "kg",
       "related": ["rest_energy", "rest_mass"]

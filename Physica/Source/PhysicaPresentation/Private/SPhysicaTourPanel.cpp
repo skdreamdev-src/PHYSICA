@@ -247,10 +247,15 @@ void SPhysicaTourPanel::Refresh()
 					.BorderBackgroundColor(Color(EPhysicaColorRole::SurfaceRaised))
 					.Padding(Spacing(2))
 					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Symbol.IsEmpty() ? Term.Name : Term.Symbol, EPhysicaTextStyle::Display, EPhysicaColorRole::Focus, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Name, EPhysicaTextStyle::Body, EPhysicaColorRole::TextPrimary, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Unit, EPhysicaTextStyle::Body, EPhysicaColorRole::TextSecondary) ]
+						// A term without a symbol shows its name large instead, at a size that fits the tile.
+						Term.Symbol.IsEmpty()
+						? StaticCastSharedRef<SWidget>(SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Name, EPhysicaTextStyle::Subtitle, EPhysicaColorRole::Focus, true) ]
+							+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Unit, EPhysicaTextStyle::Body, EPhysicaColorRole::TextSecondary) ])
+						: StaticCastSharedRef<SWidget>(SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Symbol, EPhysicaTextStyle::Display, EPhysicaColorRole::Focus, true) ]
+							+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Name, EPhysicaTextStyle::Body, EPhysicaColorRole::TextPrimary, true) ]
+							+ SVerticalBox::Slot().AutoHeight()[ MakeText(Term.Unit, EPhysicaTextStyle::Body, EPhysicaColorRole::TextSecondary) ])
 					]
 				]
 			];

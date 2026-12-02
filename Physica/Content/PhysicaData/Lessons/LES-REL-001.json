@@ -67,6 +67,6 @@
     "investigate": "Units: kg × (m/s)² = kg·m²/s², which is the joule. c is exactly 299,792,458 m/s by the definition of the metre, so the calculation uses it without rounding; results are rounded only for display, to the number of significant figures you choose. The reaction formula holds only when the initial and final masses include every particle and product. The released energy appears as kinetic energy of the products and as radiation. When the two masses differ by less than about 2 × 10⁻¹⁶ of the larger mass, the difference is below the precision of the calculation, and the exhibit says so. The default reaction values are a numerical example, not a real reaction."
   },
   "limitation_note": "Rest energy is not energy you can extract from an ordinary object. The exhibit's light effects explain the idea; they do not show mass turning into a cloud of energy, and the mass after a reaction is always shown.",
-  "recap": "Rest energy: E0 = mc², using the whole mass. Energy released in a reaction: (m_initial − m_final)c², using only the decrease in total rest mass. In ordinary processes, the energy equivalent of the whole object is not released.",
+  "recap": "Rest energy: E0 = mc², using the whole mass. Energy released by a reaction: only the mass it loses, times c², which is a small part. In ordinary processes, the energy equivalent of the whole object is not released.",
   "references": ["https://physics.nist.gov/cuu/Constants/Value/c.html"]
 }

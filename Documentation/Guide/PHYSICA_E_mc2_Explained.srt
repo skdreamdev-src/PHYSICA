@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:04,000
+E = mc² explained in plain words, with PHYSICA's guided tour. There is no sound.
+
+2
+00:00:04,000 --> 00:00:20,000
+E = mc² says how much energy a mass is equivalent to. 1 gram is equivalent to about 90 trillion joules, but a reaction releases only the energy of the small mass it loses.
+
+3
+00:00:20,000 --> 00:00:26,000
+PHYSICA has a guided tour. It explains the exhibit in plain words, one step at a time.
+
+4
+00:00:26,000 --> 00:00:31,000
+Click "Start the guided tour".
+
+5
+00:00:31,000 --> 00:00:40,000
+
+
+6
+00:00:40,000 --> 00:00:52,000
+The letters of E = mc², as words to know.
+
+7
+00:00:52,000 --> 00:01:04,000
+Try it: point at Run on the console and click. The panel on the right explains the result in everyday words.
+
+8
+00:01:04,000 --> 00:01:15,000
+
+
+9
+00:01:15,000 --> 00:01:26,000
+Choose an answer. Every answer gets a friendly explanation.
+
+10
+00:01:26,000 --> 00:01:39,000
+Turn the Mass dial to 2 g with the mouse wheel, then click Run.
+
+11
+00:01:39,000 --> 00:01:50,000
+Or let the tour do it for you: "Do it for me".
+
+12
+00:01:50,000 --> 00:02:02,000
+The balance tips towards the heavier starting mass.
+
+13
+00:02:02,000 --> 00:02:14,000
+Check yourself with one more question.
+
+14
+00:02:14,000 --> 00:02:24,000
+
+
+15
+00:02:24,000 --> 00:02:31,000
+Done. Start again whenever you like, or explore on your own.
+
+16
+00:02:31,000 --> 00:02:40,000
+Try it yourself: double-click Play PHYSICA.bat, then click Start the guided tour.
+

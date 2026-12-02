@@ -46,7 +46,7 @@ Sources listed below come from the handoff (`docs/references/REFERENCES.md`, `co
 
 Sources: lesson file `Physica/Content/PhysicaData/Lessons/LES-REL-001.json`, glossary `Physica/Content/PhysicaData/Glossary.json`.
 Both are `pending_review`, and only the claims that go beyond C01–C07 are listed.
-Draft 0.2.0 (2026-12-01) changed wording only, for readers with no physics: n02 and n04 use symbols and plain numbers instead of spoken forms, n03 names the Mass dial and the panel (the build has no slider), and the two correct-answer feedbacks no longer repeat their explanations. No claim changed.
+Draft 0.2.0 (2026-12-01) changed wording only, for readers with no physics: n02 and n04 use symbols and plain numbers instead of spoken forms, n03 names the Mass dial and the panel (the build has no slider), the two correct-answer feedbacks no longer repeat their explanations, the recap says "only the mass it loses, times c²" instead of "(m_initial − m_final)c²", and the glossary gives the mass difference the symbol Δm. No claim changed.
 
 | Claim ID | Statement | Where used | Source | Accessed | Supports | Implementation evidence | Reviewer | Status |
 |---|---|---|---|---|---|---|---|---|
