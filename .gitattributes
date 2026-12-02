@@ -42,3 +42,9 @@
 *.otf    filter=lfs diff=lfs merge=lfs -text
 *.zip    filter=lfs diff=lfs merge=lfs -text
 *.7z     filter=lfs diff=lfs merge=lfs -text
+
+# Evidence shown on the GitHub pages (README.md, Documentation/EVIDENCE.md): plain Git, so the
+# images display for every visitor without using the Git LFS bandwidth quota. Keep them small.
+Documentation/Evidence/**/*.jpg -filter binary
+Documentation/Evidence/**/*.png -filter binary
+Documentation/Evidence/**/*.gif -filter binary
